@@ -476,7 +476,7 @@ quand l'accueil écrit chaque langue dans la sienne pour qu'on reconnaisse la si
 autonymes est désormais partagée ([`langues.ts`](../src/shared/i18n/langues.ts)). Vérifié sur `ukit` :
 français → anglais → espagnol → français, le ruban suit à chaque fois sans relance.
 
-### Des cours du matin absents le jour même — rapporté deux fois, Android 16, le 2026-09-30
+### Des cours du matin absents le jour même — rapporté deux fois, Android 16, le 2026-09-30 ; une réponse le 2026-11-30
 
 Deux retours : l'un avec un lien d'abonnement collé, l'autre sur Celcat. **Non reproduit** au lot 1,
 le 2026-11-10. Essayé sur `ukit-a8` (Android 9) puis `ukit` (Android 15, le plus proche d'Android 16
@@ -498,6 +498,15 @@ cours du matin reviennent en tirant l'écran ou en fermant l'application ; une c
 moment où ils manquent ; pour le lien collé, le site qui le fournit (une source qui exporterait « à
 partir de maintenant » expliquerait tout et ne serait pas dans UKit) ; et pour les deux, le fuseau
 du téléphone (Réglages, Date et heure).
+
+*Le 2026-11-30, l'utilisateur du lien collé a répondu (relevé des mails du 2026-12-01).* Son lien
+vient du Celcat de son propre établissement, pas de celui du Collège ST que porte le catalogue ; le
+défaut est toujours là ; tirer l'écran ne ramène pas les cours du matin. Cela va dans le sens d'une
+source qui n'exporte qu'« à partir de maintenant » : la cause serait hors de UKit. Demandé le
+2026-12-01, réponse attendue : les cours disparaissent-ils une fois passés, ou manquent-ils dès le
+matin ? et une capture au moment où ça arrive. **À décider par le propriétaire du produit** : le
+contourner dans UKit en gardant, au rafraîchissement d'un lien collé, les cours du jour déjà reçus.
+Le prix : un cours annulé dans la journée resterait affiché jusqu'au lendemain sur ces sources-là.
 
 ### La liste des groupes est vide sur un Android 8.0 — rapporté le 2026-09-30
 
