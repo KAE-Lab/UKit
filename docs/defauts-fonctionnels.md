@@ -476,7 +476,7 @@ quand l'accueil écrit chaque langue dans la sienne pour qu'on reconnaisse la si
 autonymes est désormais partagée ([`langues.ts`](../src/shared/i18n/langues.ts)). Vérifié sur `ukit` :
 français → anglais → espagnol → français, le ruban suit à chaque fois sans relance.
 
-### Des cours du matin absents le jour même — rapporté deux fois, Android 16, le 2026-09-30 ; une réponse le 2026-11-30
+### Des cours du matin absents le jour même — rapporté deux fois, Android 16, le 2026-09-30 ; réponses les 2026-11-30 et 2026-12-01
 
 Deux retours : l'un avec un lien d'abonnement collé, l'autre sur Celcat. **Non reproduit** au lot 1,
 le 2026-11-10. Essayé sur `ukit-a8` (Android 9) puis `ukit` (Android 15, le plus proche d'Android 16
@@ -507,6 +507,13 @@ source qui n'exporte qu'« à partir de maintenant » : la cause serait hors de 
 matin ? et une capture au moment où ça arrive. **À décider par le propriétaire du produit** : le
 contourner dans UKit en gardant, au rafraîchissement d'un lien collé, les cours du jour déjà reçus.
 Le prix : un cours annulé dans la journée resterait affiché jusqu'au lendemain sur ces sources-là.
+
+*Le 2026-12-01, seconde réponse* : les cours du matin manquent **avant même de commencer**, pas
+seulement une fois passés. La piste « à partir de maintenant » s'affaiblit (un cours à venir y
+figurerait), et le contournement ci-dessus ne vaut que si ces cours étaient dans une lecture
+précédente : il attend. Ce qui départage : si les cours du lendemain matin paraissent la veille au
+soir (la source les donne puis les retire, ou ne les donne jamais), et le fuseau du téléphone (un
+décalage déplacerait le début de la journée). Une capture est promise pour la prochaine fois.
 
 ### La liste des groupes est vide sur un Android 8.0 — rapporté le 2026-09-30
 
