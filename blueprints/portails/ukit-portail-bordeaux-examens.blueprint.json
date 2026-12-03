@@ -100,9 +100,9 @@
      "note": "Le titre de la page, « Votre planning d'examens » : il ne prouve que la page. C'est une ligne du tableau qui prouve une epreuve."
     },
     "nombre": {
-     "selector": "table.ps-table tbody tr",
+     "selector": "table.ps-table tbody tr td:nth-child(8)",
      "as": "count",
-     "note": "Les epreuves programmees, PASSEES COMPRISES si la page les garde : le Blueprint n'a pas l'heure de l'appareil, et ce que la page fait d'une epreuve passee n'a pas encore ete vu (lot 8, limites). ZERO ne descend jamais en sortie : voir `outputs`."
+     "note": "Une epreuve est une ligne a huit cellules : on compte les huitiemes. Une ligne de message (une seule cellule en `colspan`, la forme habituelle d'un tableau vide) ne compte pas. PASSEES COMPRISES si la page les garde : le Blueprint n'a pas l'heure de l'appareil, et ce que la page fait d'une epreuve passee n'a pas encore ete vu (lot 8, limites). ZERO ne descend jamais en sortie : voir `outputs`."
     },
     "quand": {
      "selector": "table.ps-table tbody tr:first-child td:first-child",
