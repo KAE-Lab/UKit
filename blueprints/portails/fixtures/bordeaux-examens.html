@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<!--
+  origin: recorded, anonymised
+  source: GET https://apogee.u-bordeaux.fr/planning/ (atteinte par index.php?srv=RE02 apres le CAS)
+  date: 2026-12-03, statut 200, text/html; charset=utf-8, PortailScol (« Planning des examens »)
+  Le balisage est celui du serveur, octet pour octet hors valeurs : nom, initiales, numero etudiant,
+  dates, heures, durees, intitules, codes, batiments, salles, places et numero d'anonymat sont
+  inventes. Six epreuves comme la capture ; un meme numero d'anonymat sur toutes les lignes, comme
+  la capture. Voir docs/sources-externes.md, section 12.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planning personnel</title>
+  <link rel="shortcut icon" href="/img/favicon_ub.ico">
+  <link rel="stylesheet" href="/styles/modern.css">
+  <style>
+    :root {
+      --ps-primary: #002D72;      --ps-primary-hover: #001E4D;      --ps-secondary: #A6192E;      --ps-secondary-hover: #7E1221;      --ps-title-1: #0F172A;      --ps-title-2: #1E293B;      --ps-gray: #CBD5E1;      --ps-info-bg: #EFF6FF;    }
+  </style>
+  <script defer src="/scripts/modern.js"></script>
+</head>
+<body>
+
+<header class="ps-header">
+  <div class="ps-header-inner">
+    <a href="index.php" class="ps-brand" title="Planning des examens">
+              <img src="/img/Universite_Bordeaux_RVB-07.jpg" alt="Logo de l'établissement" class="ps-brand-img">
+        <span class="ps-brand-divider" aria-hidden="true"></span>
+            <div class="ps-brand-title">
+        <span class="ps-brand-service">Planning des examens</span>
+              </div>
+    </a>
+
+          <div class="ps-user-badge">
+        <div class="ps-user-avatar">CM</div>
+        <div class="ps-user-info">
+          <span class="ps-user-name">Camille MARTIN</span>
+          <span class="ps-user-code">N° 22004571</span>
+        </div>
+      </div>
+      </div>
+</header>
+
+<main class="ps-container">
+
+<div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+  <div>
+    <h1>Votre planning d'examens</h1>
+    <p class="ps-text-muted" style="margin-top: -0.75rem;">Consultez vos dates, horaires, bâtiments, salles et places.</p>
+  </div>
+  <div class="ps-print-hide">
+    <button type="button" class="ps-btn ps-btn-outline" data-action="print">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+      Imprimer / PDF
+    </button>
+  </div>
+</div>
+
+  <div class="ps-table-toolbar">
+    <div class="ps-text-muted" style="font-size: 0.9rem;">
+      <strong>6</strong> épreuve(s) programmée(s)
+    </div>
+    <div class="ps-text-light ps-print-hide" style="font-size: 0.825rem;">
+      Cliquez sur <strong>Date</strong> ou <strong>Épreuve / Matière</strong> pour trier
+    </div>
+  </div>
+
+  <div class="ps-table-wrapper">
+  <table class="ps-table" data-sortable>
+    <thead>
+      <tr>
+        <th data-sort-type="date" data-sort-default="asc">Date</th>
+        <th>Heure début</th>
+        <th>Durée</th>
+        <th data-sort-type="text">Épreuve / Matière</th>
+        <th>Bâtiment</th>
+        <th>Salle</th>
+        <th class="ps-th-center">Place</th>        <th class="ps-th-center">N° Anonymat</th>      </tr>
+    </thead>
+    <tbody>
+          <tr>
+        <td data-sort-value="07/12/2026 08h30">
+          <span class="ps-badge ps-badge-neutral" style="font-size: 0.85rem;">
+            07/12/2026
+          </span>
+        </td>
+        <td><strong>08h30</strong></td>
+        <td><span class="ps-text-muted">2h00mn</span></td>
+        <td><strong>Algèbre linéaire et géométrie EX (4TMA301EX)</strong></td>
+        <td>Collège ST_A22</td>
+        <td><span class="ps-badge ps-badge-info">Amphi A22 PAIR</span></td>
+                  <td style="text-align: center;">
+                          <span class="ps-badge ps-badge-success" style="font-size: 0.9rem;">37</span>
+                      </td>
+                          <td style="text-align: center;">
+            <code>118</code>
+          </td>
+              </tr>
+          <tr>
+        <td data-sort-value="07/12/2026 14h00">
+          <span class="ps-badge ps-badge-neutral" style="font-size: 0.85rem;">
+            07/12/2026
+          </span>
+        </td>
+        <td><strong>14h00</strong></td>
+        <td><span class="ps-text-muted">1h00mn</span></td>
+        <td><strong>Probabilités et statistiques EX (4TMA302EX)</strong></td>
+        <td>Collège ST_A29</td>
+        <td><span class="ps-badge ps-badge-info">Bâtiment A29 Salle 101 à 104 n° impairs</span></td>
+                  <td style="text-align: center;">
+                          <span class="ps-badge ps-badge-success" style="font-size: 0.9rem;">203</span>
+                      </td>
+                          <td style="text-align: center;">
+            <code>118</code>
+          </td>
+              </tr>
+          <tr>
+        <td data-sort-value="09/12/2026 10h00">
+          <span class="ps-badge ps-badge-neutral" style="font-size: 0.85rem;">
+            09/12/2026
+          </span>
+        </td>
+        <td><strong>10h00</strong></td>
+        <td><span class="ps-text-muted">2h30mn</span></td>
+        <td><strong>Programmation fonctionnelle EX (4TIN305EX)</strong></td>
+        <td>Collège ST_A28</td>
+        <td><span class="ps-badge ps-badge-info">Amphi A28 IMPAIR</span></td>
+                  <td style="text-align: center;">
+                          <span class="ps-badge ps-badge-success" style="font-size: 0.9rem;">91</span>
+                      </td>
+                          <td style="text-align: center;">
+            <code>118</code>
+          </td>
+              </tr>
+          <tr>
+        <td data-sort-value="10/12/2026 08h30">
+          <span class="ps-badge ps-badge-neutral" style="font-size: 0.85rem;">
+            10/12/2026
+          </span>
+        </td>
+        <td><strong>08h30</strong></td>
+        <td><span class="ps-text-muted">1h00mn</span></td>
+        <td><strong>Anglais scientifique EX (4TLA301EX)</strong></td>
+        <td>Collège ST_A29</td>
+        <td><span class="ps-badge ps-badge-info">Bâtiment A29 Salle 101 à 104 n° impairs</span></td>
+                  <td style="text-align: center;">
+                          <span class="ps-badge ps-badge-success" style="font-size: 0.9rem;">64</span>
+                      </td>
+                          <td style="text-align: center;">
+            <code>118</code>
+          </td>
+              </tr>
+          <tr>
+        <td data-sort-value="17/12/2026 14h00">
+          <span class="ps-badge ps-badge-neutral" style="font-size: 0.85rem;">
+            17/12/2026
+          </span>
+        </td>
+        <td><strong>14h00</strong></td>
+        <td><span class="ps-text-muted">2h00mn</span></td>
+        <td><strong>Électronique numérique EX (4TPH304EX)</strong></td>
+        <td>Collège ST_B4</td>
+        <td><span class="ps-badge ps-badge-info">Grand Amphi de Physique 2 (GAP2)</span></td>
+                  <td style="text-align: center;">
+                          <span class="ps-badge ps-badge-success" style="font-size: 0.9rem;">152</span>
+                      </td>
+                          <td style="text-align: center;">
+            <code>118</code>
+          </td>
+              </tr>
+          <tr>
+        <td data-sort-value="18/12/2026 13h30">
+          <span class="ps-badge ps-badge-neutral" style="font-size: 0.85rem;">
+            18/12/2026
+          </span>
+        </td>
+        <td><strong>13h30</strong></td>
+        <td><span class="ps-text-muted">4h00mn</span></td>
+        <td><strong>Bases de données EX (4TIN306EX)</strong></td>
+        <td>Collège ST_A22</td>
+        <td><span class="ps-badge ps-badge-info">Amphi A22 PAIR</span></td>
+                  <td style="text-align: center;">
+                          <span class="ps-badge ps-badge-success" style="font-size: 0.9rem;">9</span>
+                      </td>
+                          <td style="text-align: center;">
+            <code>118</code>
+          </td>
+              </tr>
+        </tbody>
+  </table>
+</div>
+
+</main>
+
+<footer class="ps-footer">
+  <div class="ps-footer-inner">
+    <div class="ps-footer-links">
+              <a href="mailto:scolarite@u-bordeaux.fr">Contacter la scolarité</a>
+          </div>
+    <div class="ps-footer-copy">
+      &copy; 2026 &bull; Scolarité &bull; UB
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

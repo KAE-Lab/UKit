@@ -52,6 +52,9 @@
     "ukit.portail.bordeaux.moodle": {
         "version": "3"
     },
+    "ukit.portail.bordeaux.examens": {
+        "version": "1"
+    },
     "ukit.portail.bordeaux-inp.documents": {
         "version": "2"
     },

@@ -1,0 +1,132 @@
+{
+ "aetherius": "1.0",
+ "name": "ukit.portail.bordeaux.examens",
+ "description": "Le WIDGET Examens du COLLEGE SCIENCES ET TECHNOLOGIES : le planning des examens d'Apogee — combien d'epreuves sont programmees, et laquelle vient en premier. SONDE LE 2026-12-03, en periode de partiels, sur un compte etudiant reel (docs/sources-externes.md, section 12) : la page n'est remplie qu'en periode d'epreuves, et la sonde du 2026-08-28 n'avait rien trouve a lire. Il part du SERVICE que l'intranet nomme « Calendrier des examens » (index.php?srv=RE02) et non de /planning/, qui renvoie a la racine sans session PHP : le repartiteur tente d'abord le CAS en `gateway=true` — une session CAS ouverte le traverse sans formulaire, mesure en 1,3 s —, puis demande le formulaire, puis atterrit sur /planning/ (« Planning personnel »). LA PAGE EST RENDUE PAR LE SERVEUR : un tableau `table.ps-table`, une ligne par epreuve, huit colonnes dans cet ordre — Date (`dd/mm/aaaa`, avec `data-sort-value` « dd/mm/aaaa HHhMM »), Heure debut (« 09h00 »), Duree (« 1h30mn »), Epreuve / Matiere (« Libelle EX (CODE) »), Batiment (« College ST_A9 »), Salle, Place, N° Anonymat. Le serveur les rend DEJA dans l'ordre chronologique ; le script de la page ne retrie qu'au clic. Les selecteurs sont du CSS standard, ancres sur les classes de l'application (`ps-`) : aucune position de colonne n'est lue sauf la premiere et la quatrieme, et une colonne deplacee rendrait un detail faux, pas un compte faux — le compte ne lit que les lignes. Ce qu'on ne sait pas, faute de l'avoir vu : la page VIDE. Trois lectures en decoulent, de la plus sure a la moins sure : un tableau avec des lignes donne leur nombre ; un tableau SANS ligne donne zero, « aucun examen prevu » ; une page SANS tableau — la page vide qu'on n'a pas vue, ou un message d'erreur dans le gabarit — ne donne NI repere NI nombre, et la rangee redevient une porte. Un « aucun examen » faux est la pire sortie possible de ce fichier : un etudiant qui le croirait manquerait une epreuve. Le dorsal PHP qui sert cette page est tombe le 2026-12-03 de 12 h a 14 h 08 (502 du frontal apres 50 s, vu de cinq reseaux) : un echec ici est le plus souvent une panne de la source, d'ou EXAMENS_INDISPONIBLE, reessayable. Les sorties portent les noms GENERIQUES du contrat de widget (repere / nombre / detail).",
+ "act": "continuum",
+ "secrets": [
+  "portail_user",
+  "portail_pass"
+ ],
+ "vars": {
+  "examens": "https://apogee.u-bordeaux.fr/index.php?srv=RE02"
+ },
+ "options": {
+  "timeout_ms": 30000,
+  "debug": false,
+  "stealth": {
+   "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+  },
+  "session": {
+   "persist": true
+  }
+ },
+ "steps": [
+  {
+   "action": "navigate",
+   "url": "{{ vars.examens }}",
+   "note": "Le repartiteur d'Apogee, l'adresse que l'intranet et le catalogue (`services.examens`) publient. Il rebondit deux a quatre fois : CAS en gateway, retour, formulaire ou ticket, /planning/."
+  },
+  {
+   "action": "wait",
+   "ms": 4000,
+   "note": "Un `navigate` qui REBONDIT : la premiere operation injectee se perd si le document est remplace sous elle (docs/blueprints.md, « Attendre »). La meme pause que Moodle et la messagerie, mesuree sur appareil le 2026-09-04 ; la cascade mesuree ici au poste tient en 0,3 s (session PHP), 1,3 s (session CAS) et 3,2 s (formulaire soumis compris)."
+  },
+  {
+   "action": "wait_for",
+   "selector": "#username, main.ps-container h1",
+   "timeout_ms": 20000,
+   "on_timeout": "fail:EXAMENS_INDISPONIBLE",
+   "note": "« Le formulaire, ou la page utile ». Le code nomme la source et non le CAS : le CAS repondait pendant toute la panne du 2026-12-03, c'est le dorsal d'Apogee qui ne rendait rien."
+  },
+  {
+   "id": "porte",
+   "action": "extract",
+   "timeout_ms": 5000,
+   "outputs": {
+    "formulaire": {
+     "selector": "#username",
+     "as": "count",
+     "note": "`as: count` ne leve jamais. Avec une session CAS ouverte — le cas ordinaire, la session persiste —, le passage en `gateway=true` rend un ticket sans afficher de formulaire."
+    }
+   }
+  },
+  {
+   "action": "fill",
+   "when": "{{ steps.porte.formulaire > 0 }}",
+   "selector": "#username",
+   "value": "{{ secrets.portail_user }}"
+  },
+  {
+   "action": "fill",
+   "when": "{{ steps.porte.formulaire > 0 }}",
+   "selector": "#password",
+   "value": "{{ secrets.portail_pass }}"
+  },
+  {
+   "action": "click",
+   "when": "{{ steps.porte.formulaire > 0 }}",
+   "selector": "input[type=submit]"
+  },
+  {
+   "action": "wait",
+   "when": "{{ steps.porte.formulaire > 0 }}",
+   "ms": 5000,
+   "note": "La cascade apres soumission, ou une operation se perd en silence sur un appareil. La valeur de Moodle et de la messagerie ; payee seulement si l'on s'est reellement authentifie."
+  },
+  {
+   "action": "wait_for",
+   "when": "{{ steps.porte.formulaire > 0 }}",
+   "selector": "#loginErrorsPanel",
+   "state": "detached",
+   "timeout_ms": 2000,
+   "on_timeout": "fail:LOGIN_FAILED",
+   "note": "Le panneau d'erreur du CAS : absent de la page propre, present des qu'il refuse (mesure le 2026-08-09, le meme CAS)."
+  },
+  {
+   "action": "wait_for",
+   "selector": "main.ps-container h1",
+   "timeout_ms": 30000,
+   "on_timeout": "fail:EXAMENS_INDISPONIBLE",
+   "note": "Le titre de la page (« Votre planning d'examens ») : la preuve que le planning a rendu, avec ou sans epreuve."
+  },
+  {
+   "id": "planning",
+   "action": "extract",
+   "timeout_ms": 5000,
+   "outputs": {
+    "titre": {
+     "selector": "main.ps-container h1",
+     "as": "text",
+     "note": "Le titre de la page, « Votre planning d'examens » : present quel que soit le contenu, il ne prouve que la page. C'est le tableau qui prouve le planning (`colonnes`)."
+    },
+    "colonnes": {
+     "selector": "table.ps-table thead th",
+     "as": "count",
+     "note": "Les en-tetes du tableau. ZERO veut dire « pas de tableau », et c'est la page qu'on n'a JAMAIS VUE : la page vide, ou un message d'erreur dans le gabarit. Les sorties en font alors une lecture SANS repere ni nombre — la rangee redevient une porte — au lieu d'un « aucun examen » qui pourrait etre faux."
+    },
+    "nombre": {
+     "selector": "table.ps-table tbody tr",
+     "as": "count",
+     "note": "Les epreuves programmees, PASSEES COMPRISES si la page les garde : le Blueprint n'a pas l'heure de l'appareil, et ce que la page fait d'une epreuve passee n'a pas encore ete vu (lot 8, limites)."
+    },
+    "quand": {
+     "selector": "table.ps-table tbody tr:first-child td:first-child",
+     "as": "list",
+     "item": "attr",
+     "attr": "data-sort-value",
+     "note": "La date et l'heure de la premiere epreuve en une seule valeur, « dd/mm/aaaa HHhMM » — celle que le tri de la page lit. `list` : un tableau vide rend [] au lieu de lever."
+    },
+    "epreuve": {
+     "selector": "table.ps-table tbody tr:first-child td:nth-child(4)",
+     "as": "list",
+     "note": "Le libelle de la premiere epreuve, tel que la page l'ecrit : intitule, nature, code."
+    }
+   }
+  }
+ ],
+ "outputs": {
+  "repere": "{{ steps.planning.titre if steps.planning.colonnes > 0 else '' }}",
+  "nombre": "{{ steps.planning.nombre if steps.planning.colonnes > 0 else none }}",
+  "detail": "{{ (steps.planning.quand | first) ~ ' — ' ~ (steps.planning.epreuve | first) if steps.planning.nombre > 0 else '' }}"
+ }
+}
