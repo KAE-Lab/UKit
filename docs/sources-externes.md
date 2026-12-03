@@ -1163,7 +1163,8 @@ page fait d'une épreuve passée.
 
 **Le Blueprint** : [`ukit.portail.bordeaux.examens`](../blueprints/portails/ukit-portail-bordeaux-examens.blueprint.json),
 le widget de la rangée « Examens ». Il ne lit que trois choses : le titre (le repère), le nombre de
-lignes, et la date, l'heure et l'intitulé de la première. Le nom, le numéro, les salles et le numéro
+lignes à huit cellules, et la date, l'heure et l'intitulé de la première ; sans ligne, il ne conclut
+rien. Le nom, le numéro, les salles et le numéro
 d'anonymat restent sur la page. Sa fixture, le balisage du serveur avec des valeurs inventées :
 [`fixtures/bordeaux-examens.html`](../blueprints/portails/fixtures/bordeaux-examens.html).
 
