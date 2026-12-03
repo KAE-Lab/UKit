@@ -47,20 +47,24 @@ aucune date, heure, durée, intitulé, bâtiment, salle, place ni numéro en com
 ### 2. Le Blueprint
 
 [`ukit.portail.bordeaux.examens`](../../blueprints/portails/ukit-portail-bordeaux-examens.blueprint.json),
-version 1, **sans `min_engine`**. Le parcours de connexion est celui de Moodle et de la messagerie
-(pause après le `navigate` qui rebondit, union « formulaire ou page utile », garde
-`#loginErrorsPanel`) ; la lecture tient en cinq valeurs — le titre, le nombre d'en-têtes et de lignes
-du tableau, la date et l'intitulé de la première ligne — projetées sur le contrat des widgets
-(`repere`, `nombre`, `detail`).
+version 1, **sans `min_engine`**. Le parcours de connexion est celui de Moodle (pause après le
+`navigate` qui rebondit, union « formulaire ou page utile », garde `#loginErrorsPanel`, une seule
+attente de la page utile pour les deux branches) ; la lecture tient en quatre valeurs — le titre, le
+nombre de lignes du tableau, la date et l'intitulé de la première — projetées sur le contrat des
+widgets (`repere`, `nombre`, `detail`).
 
-**Trois lectures, de la plus sûre à la moins sûre**, parce que la page vide n'a jamais été vue :
+**Zéro n'est jamais une réponse.** Un tableau vide ou absent ne distingue pas « rien de prévu » de
+« rien de publié encore » : un master dont la session est en janvier, n'importe qui en avril avant le
+planning de mai. « Aucun examen prévu » y serait la pire sortie possible — un étudiant qui le croirait
+manquerait une épreuve. Corrigé à la relecture : la première version disait zéro devant un tableau
+sans ligne.
 
 | La page | Sorties | La rangée |
 |---|---|---|
 | un tableau avec des lignes | `nombre` = les lignes, `detail` = la première | « 6 examens à venir », la première dessous |
-| un tableau sans ligne | `nombre` = 0 | « Aucun examen prévu » |
-| le gabarit **sans tableau** (la page vide qu'on n'a pas vue, ou une erreur dans le gabarit) | ni repère ni nombre | une porte : « Examens », « Dates d'examens » |
-| autre chose que le planning (le `502`, une page du CAS) | échec `EXAMENS_INDISPONIBLE` | « indisponible », réessayable |
+| un tableau sans ligne, ou pas de tableau (la page vide qu'on n'a pas vue, une erreur dans le gabarit) | ni repère ni nombre | une porte : « Examens », « Dates d'examens » |
+| une page rendue qui n'est ni le formulaire ni le planning | échec `EXAMENS_INDISPONIBLE` | « indisponible », réessayable depuis la 6.1 |
+| un dorsal muet, comme le 2026-12-03 (`502` au bout de 50 s) | le `navigate` cède à 30 s, `unavailable` | « indisponible » ou « portail lent » (6.3), réessayable |
 
 **`min_engine` absent, et c'est le juste.** Le fichier n'emploie que le vocabulaire du moteur `0.5.0`
 — `extract` en `count`, `list` (avec `item: attr`) et `text`, gardes `when`, filtre `first`,
@@ -88,9 +92,10 @@ version :
 
 | Version | Moteur | Ce qui se passe |
 |---|---|---|
-| 6.3.x | `0.5.10` | Le registre juge l'entrée sur le manifeste, la télécharge une fois (6 Ko), l'adopte : nom sous `ukit.portail.`, secrets `portail_user` / `portail_pass` ouverts aux portails ajoutés. La rangée s'allume à la lecture suivante des widgets (péremption de 12 h, ou une connexion, ou « Actualiser ») |
+| 6.3.x | `0.5.10` | Le registre juge l'entrée sur le manifeste, la télécharge une fois (7 Ko), l'adopte : nom sous `ukit.portail.`, secrets `portail_user` / `portail_pass` ouverts aux portails ajoutés. La rangée, qui n'a encore aucune valeur, se lit au rafraîchissement suivant des widgets (lancement, retour au premier plan) ; ensuite tous les 12 h |
 | 6.2.2 | `0.5.9` | Le même chemin. Ce moteur télécharge avant de juger, mais saute une entrée déjà en cache à la même version et à la même empreinte : un téléchargement par appareil, pas un par rafraîchissement. La définition du widget, sa porte et la projection sont celles de la 6.3 |
-| 6.0 à 6.2.1 | `0.5.5` à `0.5.9` | Le même chemin, le vocabulaire du fichier existant depuis `0.5.0` |
+| 6.1 à 6.2.1 | `0.5.9` | Le même chemin, le vocabulaire du fichier existant depuis `0.5.0` |
+| 6.0.x | `0.5.5` | Le même chemin ; mais `EXAMENS_INDISPONIBLE` y prend le message générique, non réessayable : la règle `_INDISPONIBLE` est arrivée en 6.1 |
 | 7.0 | `0.5.10` | Le Blueprint est au socle, la ligne aussi |
 
 Ce qui change pour tous : une rangée qui disait « bientôt » compte les épreuves ; un run de plus par
@@ -106,17 +111,23 @@ celle du dépôt hors `portail_widgets`, et le manifeste, vide depuis la 6.3.1, 
    vont, la 7.0 les porte ;
 2. depuis `main`, `npm run blueprints:publish -- --dry-run`, qui doit annoncer
    `ukit.portail.bordeaux.examens` 1 seul, hors socle, puis `npm run blueprints:publish` ;
-3. la ligne `bordeaux` **seule**, jamais le fichier entier :
+3. la ligne `bordeaux` **seule**, jamais le fichier entier, **prise sur `feat/examens`** (ou
+   `prochaine-version` une fois fusionnée) : sur `main`, la ligne n'a pas `examens`, et la rejouer
+   ne changerait rien. Répétée d'abord dans une transaction annulée, qui ne doit changer que
+   `portail_widgets` :
    ```bash
-   awk '/^-- Universite de Bordeaux — l.etablissement historique/{f=1} f; f && /alias *= excluded.alias;/{exit}' supabase/etablissements.sql > /tmp/bordeaux.sql
-   psql "$URL_DE_LA_BASE" -v ON_ERROR_STOP=1 -f /tmp/bordeaux.sql
+   git show origin/feat/examens:supabase/etablissements.sql \
+     | awk '/^-- Universite de Bordeaux — l.etablissement historique/{f=1} f; f && /alias *= excluded.alias;/{exit}' > /tmp/bordeaux.sql
+   grep -q '"examens"' /tmp/bordeaux.sql && psql "$URL_DE_LA_BASE" -v ON_ERROR_STOP=1 -f /tmp/bordeaux.sql
    ```
 4. la lecture : `select portail_widgets from etablissements where code = 'bordeaux';`, et le
    manifeste servi.
 
-**Revenir en arrière** se fait **dans l'ordre inverse** : la ligne d'abord (sans `examens`), le
-Blueprint ensuite (`npm run blueprints:publish -- --desactiver ukit.portail.bordeaux.examens`). Une
-ligne qui nommerait un Blueprint désactivé ferait échouer la rangée chez tous.
+**Revenir en arrière** se fait **dans l'ordre inverse** : la ligne d'abord, prise sur `main` (la
+même commande avec `git show origin/main:…`, et `grep -q` inversé : elle ne doit pas nommer
+`examens`), le Blueprint ensuite (`npm run blueprints:publish -- --desactiver
+ukit.portail.bordeaux.examens`). Une ligne qui nommerait un Blueprint désactivé ferait échouer la
+rangée chez tous.
 
 *État au 2026-12-03, avant la relecture : préparée, non faite.*
 
@@ -162,8 +173,10 @@ son dossier, et non un contenu éditorial comme les événements du campus, dés
 - **L'entrée est le répartiteur, jamais `/planning/`** : sans session PHP, `/planning/` renvoie à la
   racine. C'est aussi l'adresse que le catalogue publie déjà comme porte, et celle que l'ENT ouvre.
 - **Le code d'échec nomme Apogée, pas le CAS** : pendant la panne du 2026-12-03, le CAS répondait et
-  le dorsal d'Apogée non. `EXAMENS_INDISPONIBLE` finit en `_INDISPONIBLE`, donc chaque version
-  installée le lit comme un service momentanément absent, réessayable, sans table à mettre à jour.
+  le dorsal d'Apogée non. `EXAMENS_INDISPONIBLE` finit en `_INDISPONIBLE`, donc chaque version depuis
+  la 6.1 le lit comme un service momentanément absent, réessayable, sans table à mettre à jour. Une
+  panne comme celle du jour (un `502` au bout de 50 s) ne l'atteint d'ailleurs pas : le `navigate`
+  cède avant, à son plafond de 30 s, en `unavailable`.
 - **Pas de lecture que le contrat ne demande pas** : un relevé complet (`each` / `fields`) servirait
   l'écran de la seconde moitié, mais il lèverait sur une ligne à une cellule manquante et ferait
   échouer la rangée, et une sortie de run peut finir dans un journal. Il viendra avec l'écran, en
@@ -192,8 +205,8 @@ son dossier, et non un contenu éditorial comme les événements du campus, dés
 1. **Au poste, sur la vraie page** : `aetherius run` du fichier avec le compte de l'ENT, chemin froid
    (formulaire rempli) ; puis le fichier pointé sur un port fermé.
 2. **Par `npm test`** : la fixture rend 6, la première épreuve et sa date ; la projection donne
-   « 6 examens à venir » ; un tableau sans ligne rend 0 ; un gabarit sans tableau ne rend ni repère
-   ni nombre ; l'attente d'ouverture reconnaît le planning et pas le `502` ; les lignes de la fixture
+   « 6 examens à venir » ; un tableau sans ligne et un gabarit sans tableau ne rendent ni repère ni
+   nombre ; l'attente d'ouverture reconnaît le planning et pas le `502` ; les lignes de la fixture
    sont chronologiques ; aucune sortie hors du contrat de widget.
 3. **Au banc** (`ukit`, build `ukit-dev-2026-11-25-barre-et-fonctionnalites`, compte de l'ENT
    connecté) : la Scolarité, la rangée, son toucher, en sombre puis en clair ; « Actualiser » pour
@@ -201,26 +214,36 @@ son dossier, et non un contenu éditorial comme les événements du campus, dés
 
 *Joué le 2026-12-03.* Au poste : chemin froid en 11,7 s, formulaire rempli, `nombre` 6, détail
 « date heure — intitulé » ; port fermé : `navigate: the source is unreachable`, échec réessayable.
-`npm test` : 1 736 tests. Au banc : « 6 examens à venir », la première épreuve dessous et le compteur
+`npm test` : 1 738 tests. Au banc : « 6 examens à venir », la première épreuve dessous et le compteur
 6, dans les deux thèmes ; le run en 5,0 s, session CAS ouverte, formulaire sauté ; le toucher ouvre
 le planning dans le navigateur intégré, déjà connecté. Captures hors du dépôt, effacées : elles
-montraient des données réelles.
+montraient des données réelles. La correction de la relecture (zéro ne descend plus) est venue après
+le banc ; elle ne touche que le cas sans ligne, que la suite couvre, et le fichier corrigé a été
+rejoué sur la vraie page au poste : 6, le même détail.
 
 ## Limites écrites
 
-- **Le compte inclut les épreuves passées, si la page les garde.** Le Blueprint n'a pas l'heure de
-  l'appareil, et le 2026-12-03 aucune épreuve n'était encore passée : on ne sait pas si la page les
-  retire. Si elle les garde, la rangée dira « 6 examens à venir » et nommera la première, passée, jusqu'à
-  ce que la page se vide. Le remède est dans la seconde moitié : l'application recevra les épreuves et
-  comptera elle-même ce qui vient.
-- **La page vide n'a pas été vue.** Les trois lectures du Blueprint la couvrent sans rien affirmer de
-  faux ; la regarder le jour où elle se vide dira laquelle elle prend.
+- **Le compte inclut les épreuves passées, si la page les garde.** Le moteur n'a aucune notion de
+  « maintenant » (ses filtres de date travaillent sur une date reçue), et le 2026-12-03 aucune épreuve
+  n'était encore passée : on ne sait pas si la page les retire. Si elle les garde, la rangée dira
+  « 6 examens à venir » et nommera la première, passée, jusqu'à ce que la page se vide. **À vérifier le
+  jour de la première épreuve passée**, en relisant la page : si elle la garde, retirer `examens` de la
+  ligne à la fin de la session (le retour arrière ci-dessus, sa première moitié), ou publier une
+  version 2 si la seconde moitié a d'ici là donné l'heure au Blueprint. Le remède durable est dans la
+  seconde moitié : l'application recevra les épreuves et comptera elle-même ce qui vient.
+- **Un autre compte sur le même téléphone peut voir le planning du précédent**, le temps que vive la
+  session PHP d'Apogée : la déconnexion ferme le CAS, pas les sessions des services
+  ([scolarite.md](../features/scolarite.md#le-pendant-obligatoire--la-déconnexion-ferme-la-session-distante)).
+  La messagerie et Moodle ont la même limite ; elle touche ici une page qui porte un nom, un numéro et
+  des épreuves ([registre](../defauts-fonctionnels.md)).
+- **La page vide n'a pas été vue.** Le Blueprint n'en tire rien, ni zéro ni erreur : la rangée
+  redevient une porte. Une rangée qui ne dit jamais « aucun examen » est le prix de cette prudence.
 - **Aucune sonde ne surveille Apogée** : la panne du 2026-12-03 n'a été vue que par la sonde de ce lot.
   Une sonde sans identifiant prouverait que `?srv=RE02` rebondit sur le CAS ; à ajouter à
   `sondes/sondes.json` avec la prochaine passe des sondes.
 - **L'IUT de Bordeaux n'a pas la rangée** : sa ligne publie la même porte `?srv=RE02`, mais rien n'a été
   sondé avec un compte de l'IUT, et la publication ne touche que la ligne `bordeaux`.
 - **Le chemin froid sur l'appareil** (formulaire rempli dans la WebView cachée) n'a été joué qu'au poste :
-  au banc, la session CAS était ouverte. C'est le chemin de la messagerie et de Moodle, au mot près.
+  au banc, la session CAS était ouverte. C'est le chemin du widget Moodle, step pour step.
 - **iOS n'est pas joué** : le fichier ne fait rien que les Blueprints de Bordeaux ne fassent déjà sur
   iPhone ; il se juge au passage de la 7.0.

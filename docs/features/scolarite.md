@@ -1179,7 +1179,8 @@ et l'action disparaît — mieux vaut dire honnêtement « pas encore » que pro
   `ukit.portail.bordeaux.examens`, et une ligne de catalogue, sans release
   ([lot 8](../phase-8/8-examens.md)). La rangée dit « *N* examens à venir » et nomme la première
   épreuve dessous, date et heure en tête ; elle ouvre toujours `?srv=RE02` dans le navigateur
-  intégré, déjà connecté.
+  intégré, déjà connecté. Elle ne dit jamais « aucun examen » : une page sans épreuve ne distingue
+  pas « rien de prévu » de « rien de publié encore », et la rangée redevient alors une porte.
 
   L'**écran de notes** reste une session à part, et pour la même raison qu'avant : résultats par
   année, détail par UE derrière un clic, échelles `/20` et `/200` qui cohabitent, hiérarchie

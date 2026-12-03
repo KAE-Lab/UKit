@@ -19,6 +19,19 @@ de la leur laisser en travers.
 
 ## Ouverts
 
+### Un second compte sur le même téléphone peut lire le planning d'examens du premier — relevé par la relecture du lot 8 le 2026-12-03, non joué
+
+La déconnexion ferme la session du CAS, pas celles des services
+([scolarite.md](features/scolarite.md#le-pendant-obligatoire--la-déconnexion-ferme-la-session-distante)).
+Apogée garde la sienne : avec elle, `?srv=RE02` mène au planning en 0,2 s sans repasser par le CAS
+(mesuré au poste). Un étudiant qui se déconnecte puis laisse un autre compte de Bordeaux se connecter
+sur le même téléphone pendant que cette session vit encore lui ferait lire, dans la rangée
+« Examens » et dans le navigateur intégré, le nombre et la première épreuve du premier — et, sur la
+page, son nom et son numéro. La messagerie et Moodle ont la même limite, écrite ; la durée de vie de
+la session PHP d'Apogée n'est pas connue. Piste : visiter la déconnexion d'Apogée dans
+`ukit.portail.deconnexion`, une adresse de plus au catalogue, ou vider les cookies de la WebView, que
+le moteur n'expose pas.
+
 ### La page de la WebView cachée est revenue une fois dans l'arbre d'accessibilité — relevé au banc par le lot 8 le 2026-12-03, non reproduit
 
 Sur `ukit`, build `ukit-dev-2026-11-25-barre-et-fonctionnalites` et JavaScript de `feat/examens`, juste
