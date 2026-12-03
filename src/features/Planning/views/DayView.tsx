@@ -16,6 +16,7 @@ import { DayViewHeader } from '../components/DayViewHeader';
 import { FonduDeBord } from '../../../shared/ui/FonduDeBord';
 import { calendrierOuEcrire, ouvrirEditeurDeCreation } from '../services/TelephoneSource';
 import { abonnerAuxEvenements, rafraichirLesEvenements } from '../../../shared/evenements';
+import { abonnerAuxEpreuves } from '../../../shared/examens';
 import { lundiDeSemaineIso, semaineIsoDe, type SemaineIso } from '../services/PlanningAssembly';
 
 function capitalize(str: string) {
@@ -73,6 +74,7 @@ class DayView extends React.Component<DayViewProps, DayViewState> {
     desabonnerRetour: (() => void) | null = null;
     desabonnerFocus: (() => void) | null = null;
     desabonnerEvenements: (() => void) | null = null;
+    desabonnerEpreuves: (() => void) | null = null;
     demonte = false;
     calendarList: import('react-native').FlatList<unknown> | null = null;
 
@@ -140,6 +142,8 @@ class DayView extends React.Component<DayViewProps, DayViewState> {
 		// se remelent comme un calendrier du telephone ; la lecture, au plus toutes les demi-heures.
 		this.desabonnerEvenements = abonnerAuxEvenements(this.relireTelephone);
 		void rafraichirLesEvenements();
+		// Les epreuves d'Apogee (lot 8) : une lecture du widget Examens, le reglage, une deconnexion.
+		this.desabonnerEpreuves = abonnerAuxEpreuves(this.relireTelephone);
 		SettingsManager.on('calendriersAffiches', this.surCalendriersAffiches);
 		SettingsManager.on('language', this.relocaliser);
 		void this.relireCalendrierPourAjout();
@@ -262,6 +266,7 @@ class DayView extends React.Component<DayViewProps, DayViewState> {
 		if (this.desabonnerRetour) this.desabonnerRetour();
 		if (this.desabonnerFocus) this.desabonnerFocus();
 		if (this.desabonnerEvenements) this.desabonnerEvenements();
+		if (this.desabonnerEpreuves) this.desabonnerEpreuves();
 		SettingsManager.unsubscribe('calendriersAffiches', this.surCalendriersAffiches);
 		SettingsManager.unsubscribe('language', this.relocaliser);
 	}

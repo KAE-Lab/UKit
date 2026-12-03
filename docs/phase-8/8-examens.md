@@ -4,8 +4,9 @@
 > du Collège Sciences et Technologies n'est rempli qu'en période d'épreuves : celle de décembre est la
 > seule occasion de le voir plein avant mai. Le lot se coupe en deux moitiés. La **première**, sans
 > release : la source sondée et figée dans une fixture anonymisée, le Blueprint qui la lit, la rangée
-> « Examens » de la Scolarité allumée par publication. La **seconde**, à venir : l'écran natif des
-> épreuves et leur place dans le Planning.
+> « Examens » de la Scolarité allumée par publication. La **seconde**, livrée le même jour pour la 7.0 :
+> l'écran natif des épreuves et leur place dans le Planning, [sa spécification](8-examens-ecran-et-planning.md).
+> **Reste** : le passage sur iPhone, et la relecture de la page le jour de la première épreuve passée.
 
 ## La direction
 
@@ -47,7 +48,8 @@ aucune date, heure, durée, intitulé, bâtiment, salle, place ni numéro en com
 ### 2. Le Blueprint
 
 [`ukit.portail.bordeaux.examens`](../../blueprints/portails/ukit-portail-bordeaux-examens.blueprint.json),
-version 2, **sans `min_engine`** (la 1, publiée le matin, citait en exemple une heure, une durée et
+version 2, **sans `min_engine`** (la version 3, de la [seconde moitié](8-examens-ecran-et-planning.md#1-la-liste-dans-le-même-run),
+ajoute la liste des épreuves, du même vocabulaire) (la 1, publiée le matin, citait en exemple une heure, une durée et
 un bâtiment de la page sondée ; la 2 n'en change que la description). Le parcours de connexion est celui de Moodle (pause après le
 `navigate` qui rebondit, union « formulaire ou page utile », garde `#loginErrorsPanel`, une seule
 attente de la page utile pour les deux branches) ; la lecture tient en quatre valeurs — le titre, le
@@ -174,10 +176,10 @@ Ce que la page **ne donne pas** : l'heure de fin, la session (première ou secon
 convocation à télécharger (« Imprimer / PDF » est l'impression du navigateur), et l'état d'une épreuve
 passée.
 
-## La seconde moitié, à venir : l'écran et le Planning
+## La seconde moitié : l'écran et le Planning
 
-Ni l'une ni l'autre n'est commencée dans ce lot ; elles partent de ce que la première moitié a établi,
-les [champs que la page donne vraiment](#ce-que-la-page-donne).
+*Livrée le 2026-12-03* : [sa spécification](8-examens-ecran-et-planning.md). Elle part de ce que la
+première moitié a établi, les [champs que la page donne vraiment](#ce-que-la-page-donne).
 
 **L'écran natif des épreuves** : ce que la rangée ouvre, à la place du navigateur intégré, quand une
 lecture a abouti. La liste des épreuves de la session, chacune avec ce que la source porte.
@@ -214,10 +216,10 @@ Une relecture du diff avant la publication, puis une contre-relecture des correc
   la 6.1 le lit comme un service momentanément absent, réessayable, sans table à mettre à jour. Une
   panne comme celle du jour (un `502` au bout de 50 s) ne l'atteint d'ailleurs pas : le `navigate`
   cède avant, à son plafond de 30 s, en `unavailable`.
-- **Pas de lecture que le contrat ne demande pas** : un relevé complet (`each` / `fields`) servirait
-  l'écran de la seconde moitié, mais il lèverait sur une ligne à une cellule manquante et ferait
-  échouer la rangée, et une sortie de run peut finir dans un journal. Il viendra avec l'écran, en
-  version 2 du fichier.
+- **Pas de lecture que le contrat ne demande pas** : un relevé complet (`each` / `fields`) lèverait sur
+  une ligne à une cellule manquante et ferait échouer la rangée. La version 3 lit la liste en colonnes
+  parallèles qui ne lèvent jamais, et aucune sortie de run n'est journalisée (`debug: false`)
+  ([seconde moitié](8-examens-ecran-et-planning.md#1-la-liste-dans-le-même-run)).
 - **La date en tête du détail** : la ligne de dessous se tronque à droite, et une date coupée ne
   sert à rien. `data-sort-value` donne la date et l'heure en une seule lecture.
 - **Le test joue les sélecteurs avec l'analyseur du moteur**
@@ -260,14 +262,14 @@ rejoué sur la vraie page au poste : 6, le même détail.
 
 ## Limites écrites
 
-- **Le compte inclut les épreuves passées, si la page les garde.** Le moteur n'a aucune notion de
-  « maintenant » (ses filtres de date travaillent sur une date reçue), et le 2026-12-03 aucune épreuve
-  n'était encore passée : on ne sait pas si la page les retire. Si elle les garde, la rangée dira
-  « 6 examens à venir » et nommera la première, passée, jusqu'à ce que la page se vide. **À vérifier le
-  jour de la première épreuve passée**, en relisant la page : si elle la garde, retirer `examens` de la
-  ligne à la fin de la session (le retour arrière ci-dessus, sa première moitié), ou publier une
-  version 2 si la seconde moitié a d'ici là donné l'heure au Blueprint. Le remède durable est dans la
-  seconde moitié : l'application recevra les épreuves et comptera elle-même ce qui vient.
+- **Le compte inclut les épreuves passées, si la page les garde**, dans les versions 6.x. Le moteur n'a
+  aucune notion de « maintenant » (ses filtres de date travaillent sur une date reçue), et le
+  2026-12-03 aucune épreuve n'était encore passée : on ne sait pas si la page les retire. Si elle les
+  garde, la rangée des 6.x dira « 6 examens à venir » et nommera la première, passée, jusqu'à ce que la
+  page se vide. **À vérifier le jour de la première épreuve passée** du compte du
+  banc, en relisant la page : si elle la garde, retirer `examens` de la ligne à la fin de la session
+  (le retour arrière ci-dessus, sa première moitié). La 7.0 n'en dépend plus : elle reçoit la liste et
+  compte elle-même ce qui vient ([seconde moitié](8-examens-ecran-et-planning.md)).
 - **Un autre compte sur le même téléphone peut voir le planning du précédent**, le temps que vive la
   session PHP d'Apogée : la déconnexion ferme le CAS, pas les sessions des services
   ([scolarite.md](../features/scolarite.md#le-pendant-obligatoire--la-déconnexion-ferme-la-session-distante)).

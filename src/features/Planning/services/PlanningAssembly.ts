@@ -91,7 +91,13 @@ export interface PlanningEvent {
      * telephone — `source` le dit —, sans s'ouvrir dans l'agenda du systeme ; la fiche le masque.
      */
     annonce?: string;
-    /** Le point que l'annonce publie : la fiche le montre sur sa carte, sans geocoder le lieu. */
+    /**
+     * L'epreuve d'Apogee d'ou vient l'evenement (phase 8, lot 8) : comme un evenement du campus, elle
+     * s'affiche avec `source: 'telephone'` — ni rappel, ni filtre d'UE, ni appui long —, et ce champ la
+     * marque comme epreuve la ou il le faut : son badge, sa carte, la carte du jour, sa fiche.
+     */
+    epreuve?: string;
+    /** Le point que l'annonce publie, ou celui du batiment d'une epreuve : la fiche le montre sur sa carte, sans geocoder le lieu. */
     point?: { lat: number; lng: number };
     /**
      * Ce qu'est chaque ligne de `description` quand la source le **dit** (PRONOTE nomme ses champs),
@@ -107,8 +113,8 @@ export interface PlanningEvent {
     avant?: string;
 }
 
-/** La nature d'une ligne de description que la source a nommee. */
-export type NatureDeLigne = 'salle' | 'enseignant' | 'information';
+/** La nature d'une ligne de description que la source a nommee ; `place`, celle d'une epreuve (lot 8). */
+export type NatureDeLigne = 'salle' | 'enseignant' | 'information' | 'place';
 
 export interface PlanningWeekDay {
     dayNumber: string;

@@ -6,7 +6,8 @@
  * creux, l'heure d'un trait —, puis le compte des cours et des trous. Dessous, midi :
  * la fenetre du trou et deux restaurants au plus, chacun avec ce qui le fait proposer (la distance au
  * batiment du cours suivant, le creneau de son service ou l'attente signalee, le plat). Puis ce qui a
- * change depuis la derniere lecture. Aucune phrase qui explique, aucun point lumineux : le seul rond est
+ * change depuis la derniere lecture. Le jour d'une epreuve d'Apogee (lot 8), elle passe avant midi :
+ * son heure, son intitule, sa salle — la carte se montre pour elle seule s'il le faut. Aucune phrase qui explique, aucun point lumineux : le seul rond est
  * le point de ton de l'attente, celui de la fiche du restaurant.
  *
  * Elle se tait quand elle n'a rien a dire (carteDuJour.ts) ; la surface est celle des cartes de cours.
@@ -26,7 +27,9 @@ import { formaterDistance } from '../../Campus/services/distance';
 import { libelleLisible } from '../../Campus/services/CrousMapping';
 import { useOuManger } from '../hooks/useOuManger';
 import { avantEcrit, intituleDe, type Changement } from '../services/changements';
-import { composerLaCarte, type ModeleDeLaCarte } from '../services/carteDuJour';
+import { composerLaCarte, type EpreuveDuJour, type ModeleDeLaCarte } from '../services/carteDuJour';
+import { couleurDeCours, encreDeCours } from '../services/couleurDeCours';
+import { COULEUR_DES_EPREUVES } from '../../../shared/examens';
 import { formaterDuree, formaterHeure } from '../services/frise';
 import { RAYON_DE_MIDI_KM, trouDeMidi } from '../services/ouManger';
 import type { Suggestion } from '../services/OuMangerService';
@@ -72,7 +75,11 @@ function Jauge({ jauge, minute, theme }: { jauge: NonNullable<ModeleDeLaCarte['j
 function LaJournee({ modele, minute, theme }: { modele: ModeleDeLaCarte; minute: number; theme: AppThemeType }) {
     const jauge = modele.jauge;
     if (jauge === null) return null;
-    const cours = Translator.get(modele.nombreDeCours === 1 ? 'AGENDA_UN_COURS' : 'AGENDA_N_COURS', modele.nombreDeCours);
+    // Les cours, puis les epreuves s'il y en a : une journee d'examens ne se resume pas a « 0 cours » (lot 8).
+    const cours = [
+        modele.nombreDeCours > 0 || modele.nombreDEpreuves === 0 ? Translator.get(modele.nombreDeCours === 1 ? 'AGENDA_UN_COURS' : 'AGENDA_N_COURS', modele.nombreDeCours) : null,
+        modele.nombreDEpreuves > 0 ? Translator.get(modele.nombreDEpreuves === 1 ? 'CARTE_UNE_EPREUVE' : 'CARTE_N_EPREUVES', modele.nombreDEpreuves) : null,
+    ].filter(Boolean).join(', ');
     const trous = modele.trous.length === 0 ? null : modele.trous.length === 1
         ? Translator.get('CARTE_UN_TROU', formaterDuree(modele.dureeDesTrous))
         : Translator.get('CARTE_N_TROUS', modele.trous.length, formaterDuree(modele.dureeDesTrous));
@@ -161,6 +168,39 @@ function Midi({ fenetre, etat, theme, navigation }: {
     );
 }
 
+/**
+ * Les epreuves du jour qui ne sont pas finies : « Epreuve 14:00–15:00 », sa duree, puis l'intitule et la
+ * salle, au gabarit de midi. L'icone prend l'encre de la couleur des epreuves, celle de leur carte.
+ */
+function Epreuves({ epreuves, premiere, theme }: { epreuves: readonly EpreuveDuJour[]; premiere: boolean; theme: AppThemeType }) {
+    const encre = encreDeCours(couleurDeCours(theme.courses, COULEUR_DES_EPREUVES), theme.eventBackground);
+    return (
+        <View style={[styles.section, premiere ? styles.premiereSection : { borderTopColor: theme.border }]}>
+            {epreuves.map((epreuve) => (
+                <View
+                    key={`${epreuve.debut}-${epreuve.intitule}`}
+                    style={styles.epreuve}
+                    accessible
+                    accessibilityLabel={[Translator.get('CARTE_EPREUVE', formaterHeure(epreuve.debut), epreuve.intitule), epreuve.lieu].filter(Boolean).join(', ')}
+                >
+                    <View style={styles.rangee}>
+                        <View style={styles.titreDeSection}>
+                            <Icon icon={{ name: 'calendar-check-outline' }} size={ICONE} color={encre} />
+                            <Text style={[styles.libelle, { color: theme.font }]}>{Translator.get('EPREUVE')}</Text>
+                            <Text style={[styles.libelle, tokens.texte.chiffres, { color: theme.font }]}>{plage(epreuve.debut, epreuve.fin)}</Text>
+                        </View>
+                        <Text style={[styles.petit, tokens.texte.chiffres, { color: theme.fontSecondary }]}>{formaterDuree(epreuve.fin - epreuve.debut)}</Text>
+                    </View>
+                    <View style={styles.sousLaRangee}>
+                        <Text style={[styles.sujet, { color: theme.font }]}>{epreuve.intitule}</Text>
+                        {epreuve.lieu !== null ? <Text style={[styles.petit, { color: theme.fontSecondary }]}>{epreuve.lieu}</Text> : null}
+                    </View>
+                </View>
+            ))}
+        </View>
+    );
+}
+
 /** Ce qui a change, ecrit : la nouvelle valeur d'abord, puis ce qu'elle remplace ; ou « Retire ». */
 function detailDuChangement(changement: Changement): string {
     if (changement.genre === 'retire') return Translator.get('CARTE_RETIRE');
@@ -221,6 +261,7 @@ export function CarteDuJour({ horaires, changements, jour, theme, navigation }: 
     return (
         <View style={[styles.carte, { backgroundColor: theme.eventBackground, borderColor: theme.contourDeCarte }]}>
             <LaJournee modele={modele} minute={minute} theme={theme} />
+            {modele.epreuves.length > 0 ? <Epreuves epreuves={modele.epreuves} premiere={modele.jauge === null} theme={theme} /> : null}
             {midiAVenir && midi !== null ? <Midi fenetre={midi.fenetre} etat={ouManger} theme={theme} navigation={navigation} /> : null}
             {modele.changements.length > 0 ? <Changements changements={modele.changements} theme={theme} /> : null}
         </View>
@@ -284,6 +325,18 @@ const styles = StyleSheet.create({
         borderTopWidth: StyleSheet.hairlineWidth,
         paddingTop: tokens.space.sm,
         gap: tokens.space.sm,
+    },
+    // Seule en tete de la carte (une journee sans jauge), la section n'a rien a separer au-dessus d'elle.
+    premiereSection: {
+        borderTopWidth: 0,
+        paddingTop: 0,
+    },
+    epreuve: {
+        gap: tokens.space.xxs,
+    },
+    sousLaRangee: {
+        paddingLeft: ICONE + tokens.space.sm,
+        gap: tokens.space.xxs,
     },
     rangee: {
         flexDirection: 'row',

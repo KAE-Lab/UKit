@@ -59,6 +59,18 @@ const AUTOFILL_KEY = 'UKIT_CAS_AUTOFILL';
 const WIDGETS_KEY = 'UKIT_WIDGETS_PAR_ETAB';
 
 /**
+ * Les epreuves lues sur Apogee par le widget Examens, par etablissement (lot 8 de la phase 8, seconde
+ * moitie). Au trousseau pour la raison des widgets, et davantage : une salle, une place et un numero
+ * d'anonymat sont des donnees de l'etudiant, et le numero relie une copie anonyme a son auteur.
+ *
+ * **La lecture dit son echec**, contrairement aux autres : la synchronisation de l'agenda la joue aussi
+ * depuis la tache de fond, telephone verrouille, ou iOS peut refuser le trousseau. Une lecture refusee
+ * lue comme une liste vide retirerait de l'agenda des epreuves qui y sont toujours
+ * (shared/examens/index.ts).
+ */
+const EXAMENS_KEY = 'UKIT_EXAMENS_PAR_ETAB';
+
+/**
  * Les liens d'abonnement a un emploi du temps, **par etablissement** (jalon 6-J).
  *
  * Ils vivent dans le trousseau et non dans les reglages, et ce n'est pas de la prudence de principe :
@@ -251,6 +263,27 @@ export default class SecureStoreService {
         return ecrireTablePersistee(WIDGETS_KEY, fusionnerEntree(table, getCodeEtablissementActif(), null));
     }
 
+    /** Les epreuves de l'etablissement selectionne, telles quelles ; `ok: false` quand le trousseau a refuse. */
+    static async getExamens(): Promise<{ readonly ok: true; readonly valeur: unknown } | { readonly ok: false }> {
+        try {
+            const table = lireDossiers(await SecureStore.getItemAsync(EXAMENS_KEY));
+            return { ok: true, valeur: table[getCodeEtablissementActif()] ?? null };
+        } catch (error) {
+            console.warn('[trousseau] epreuves illisibles', error);
+            return { ok: false };
+        }
+    }
+
+    static async saveExamens(valeur: unknown): Promise<boolean> {
+        const table = lireDossiers(await lireTablePersistee(EXAMENS_KEY));
+        return ecrireTablePersistee(EXAMENS_KEY, fusionnerEntree(table, getCodeEtablissementActif(), valeur));
+    }
+
+    static async deleteExamens(): Promise<boolean> {
+        const table = lireDossiers(await lireTablePersistee(EXAMENS_KEY));
+        return ecrireTablePersistee(EXAMENS_KEY, fusionnerEntree(table, getCodeEtablissementActif(), null));
+    }
+
     static async deleteColdData(): Promise<boolean> {
         await convertirSiNecessaire(COLD_DATA_V1, COLD_DATA_KEY, 'le dossier');
         const table = lireDossiers(await lireTablePersistee(COLD_DATA_KEY));
@@ -269,6 +302,7 @@ export default class SecureStoreService {
             await SecureStore.deleteItemAsync(CAS_COMPTES_KEY);
             await SecureStore.deleteItemAsync(COLD_DATA_KEY);
             await SecureStore.deleteItemAsync(WIDGETS_KEY);
+            await SecureStore.deleteItemAsync(EXAMENS_KEY);
             await SecureStore.deleteItemAsync(AUTOFILL_KEY);
             await SecureStore.deleteItemAsync(CAS_CREDENTIALS_V1);
             await SecureStore.deleteItemAsync(COLD_DATA_V1);

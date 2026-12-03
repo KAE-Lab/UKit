@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { AppState } from 'react-native';
 
 import SecureStoreService from '../../../shared/services/SecureStoreService';
+import { oublierLesEpreuves } from '../../../shared/examens';
 import { marquer } from '../../../shared/services/Chrono';
 import { SettingsManager } from '../../../shared/services/AppCore';
 import { enregistrerLienEdt, getCodeEtablissementActif, portailPublie, purgerCachesDePlanning } from '../../../shared/etablissements';
@@ -312,6 +313,9 @@ function useDeconnexion(
         // Les valeurs de widgets sont des donnees du compte : les laisser ferait retrouver le
         // compteur de messages de quelqu'un d'autre a la connexion suivante.
         await SecureStoreService.deleteWidgets();
+        // Les epreuves aussi, et davantage : des salles, des places et un numero d'anonymat. Le Planning
+        // et l'agenda les perdent avec elles (lot 8 de la phase 8).
+        await oublierLesEpreuves();
         // Ce qui attendait une reponse appartenait a ce compte : le garder ferait poser la question
         // au suivant, avec les UE du precedent.
         await ecrireEnAttente(null);

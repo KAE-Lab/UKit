@@ -54,6 +54,7 @@ import { deposerLeJeton, retirerLeJeton, type EtatDepot } from '../push';
 import { envoyerLesMesures, type EtatEnvoi } from '../mesure';
 import { relireLesReponses, viderLaBoite } from '../retours';
 import { abonnerALAgenda } from '../evenements';
+import { abonnerALAgendaDesEpreuves } from '../examens';
 import { onRetourAuPremierPlan } from './premierPlan';
 import { maintenantMs } from './Temps';
 import { INTERVALLE_ENTRETIEN_MS, estDu, type OrigineSynchro, origineDuRun } from './calendrier/tentative';
@@ -110,7 +111,7 @@ function journaliser(message: string): void {
 
 /** Les origines qui ne demandent pas la permission de l'echeance : le systeme, la sonde, un reglage. */
 function force(origine: OrigineEntretien): boolean {
-    return origine === 'tache' || origine === 'sonde' || origine === 'favoris' || origine === 'activation' || origine === 'filtres' || origine === 'evenements';
+    return origine === 'tache' || origine === 'sonde' || origine === 'favoris' || origine === 'activation' || origine === 'filtres' || origine === 'evenements' || origine === 'examens';
 }
 
 /**
@@ -376,6 +377,10 @@ export function armerLEntretien(): void {
     // Un evenement du campus ajoute, retire, deplace ou annule change l'agenda lui aussi (lot 5).
     abonnerALAgenda(() => {
         if (SettingsManager.getCalendarSyncEnabled()) differer('evenements');
+    });
+    // Une epreuve lue, deplacee ou retiree d'Apogee, le reglage, une deconnexion : l'agenda suit (lot 8).
+    abonnerALAgendaDesEpreuves(() => {
+        if (SettingsManager.getCalendarSyncEnabled()) differer('examens');
     });
 }
 

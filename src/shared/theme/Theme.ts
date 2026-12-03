@@ -384,6 +384,9 @@ const Theme = {
             'palette-6': '#5AC8FA', // cyan
             'palette-7': '#007AFF', // bleu
             'palette-8': '#AF52DE', // violet
+            // Les epreuves d'Apogee (phase 8, lot 8) : le rouge de la rangee Examens et du ton `danger`,
+            // une cle a elles pour suivre le theme sans passer pour la couleur d'une matiere Celcat.
+            epreuve:   '#FF3B30',
             default:   '#007AFF',
         },
     },
@@ -669,6 +672,7 @@ const Theme = {
             'palette-6': '#64D2FF', // cyan
             'palette-7': '#0A84FF', // bleu
             'palette-8': '#BF5AF2', // violet
+            epreuve:   '#FF453A',
             default:   '#5E5CE6',
         },
     },

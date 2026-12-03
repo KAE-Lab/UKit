@@ -4,9 +4,11 @@
  * en minutes depuis minuit ; le composant dessine (CarteDuJour.tsx).
  *
  * La carte ne repete pas la frise : elle dit la forme entiere de la journee — du premier debut a la
- * derniere fin, les cours sur une jauge, les trous —, le trou de midi et ce qui a change. Elle se tait
- * un jour sans element, une journee finie, et une journee sans trou, quand rien n'a change : la frise
- * dit deja tout de celle-la. Un changement la garde, journee finie comprise.
+ * derniere fin, les cours sur une jauge, les trous —, le trou de midi, l'epreuve du jour et ce qui a
+ * change. Elle se tait un jour sans element, une journee finie, et une journee sans trou, quand rien n'a
+ * change et qu'aucune epreuve ne vient : la frise dit deja tout de celle-la. Un changement la garde,
+ * journee finie comprise ; une epreuve a venir aussi (lot 8 : le jour d'une epreuve, c'est elle qu'on
+ * cherche).
  */
 
 import type { Changement } from './changements';
@@ -18,6 +20,16 @@ export interface ElementDuJour {
     readonly endtime: string;
     readonly source?: 'telephone';
     readonly journeeEntiere?: boolean;
+    /** Une epreuve d'Apogee (lot 8) : la carte la nomme. */
+    readonly epreuve?: string;
+    readonly subject?: string;
+    readonly lieu?: string;
+}
+
+/** Une epreuve du jour qui n'est pas finie, telle que la carte la nomme. */
+export interface EpreuveDuJour extends Plage {
+    readonly intitule: string;
+    readonly lieu: string | null;
 }
 
 /** Un ecart entre deux elements qui merite son nom : en dessous, c'est une pause, que la frise cote. */
@@ -90,8 +102,12 @@ export interface ModeleDeLaCarte {
     } | null;
     /** Les cours seuls : les evenements du telephone et du campus ne se comptent pas (lot 5). */
     readonly nombreDeCours: number;
+    /** Les epreuves du jour, a part : « 0 cours » ne dit rien d'une journee d'examens (lot 8). */
+    readonly nombreDEpreuves: number;
     readonly trous: readonly Plage[];
     readonly dureeDesTrous: number;
+    /** Les epreuves du jour qui ne sont pas finies, dans l'ordre. */
+    readonly epreuves: readonly EpreuveDuJour[];
     readonly changements: readonly Changement[];
 }
 
@@ -119,14 +135,19 @@ export function composerLaCarte(
         segments: occupees(plages.map(({ plage }) => plage)),
         maintenant: minute >= debut && minute < fin ? minute : null,
     };
-    // Une journee d'un bloc, sans rien de change, la frise la dit deja juste dessous (banc du 2026-11-25).
-    if (changements.length === 0 && (jauge === null || trous.length === 0)) return null;
+    const epreuves = plages
+        .filter(({ element, plage }) => element.epreuve !== undefined && plage.fin > minute)
+        .map(({ element, plage }) => ({ ...plage, intitule: element.subject ?? '', lieu: element.lieu ?? null }));
+    // Une journee d'un bloc, sans rien de change ni d'epreuve, la frise la dit deja juste dessous (banc du 2026-11-25).
+    if (changements.length === 0 && epreuves.length === 0 && (jauge === null || trous.length === 0)) return null;
 
     return {
         jauge,
         nombreDeCours: plages.filter(({ element }) => element.source !== 'telephone').length,
+        nombreDEpreuves: plages.filter(({ element }) => element.epreuve !== undefined).length,
         trous,
         dureeDesTrous: trous.reduce((total, trou) => total + trou.fin - trou.debut, 0),
+        epreuves,
         changements,
     };
 }

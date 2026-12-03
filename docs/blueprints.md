@@ -503,8 +503,11 @@ le compte de quelqu'un puis anonymisée — même balisage, valeurs inventées, 
 `blueprints/portails/fixtures/` —, en rejouant ses `extract` avec l'analyseur CSS du moteur
 (`extractHtml`) et ses `outputs` avec son moteur de gabarits (`renderValue`) :
 [`ukit-portail-bordeaux-examens.test.ts`](../blueprints/portails/ukit-portail-bordeaux-examens.test.ts).
-La capture brute ne quitte jamais `/tmp`. Ce test dit que les sélecteurs lisent cette page ; le
-moteur Python sur la vraie page et le banc disent le reste.
+Le harnais vit à part ([`….harnais.ts`](../blueprints/portails/ukit-portail-bordeaux-examens.harnais.ts)) :
+l'application rejoue la même page jusqu'à ce qu'elle en tire, et le test du Blueprint, qui part sur
+`main` avec le fichier, n'importe que ce que `main` porte déjà. La capture brute ne quitte jamais `/tmp`. Ce
+test dit que les sélecteurs lisent cette page ; le moteur Python sur la vraie page et le banc disent le
+reste.
 
 La question n'est pas « est-ce que ça tourne » mais « est-ce que ça rend **la même chose** ». Puis le
 chemin dégradé, qui est celui qu'on ne teste jamais et qui décide de l'expérience réelle : mode

@@ -70,7 +70,7 @@ function MarqueDePause({ minutes, theme }: { minutes: number; theme: AppThemeTyp
 function RepereDeLHeure({ element, theme }: { element: Extract<ElementDeFrise<unknown>, { genre: 'maintenant' }>; theme: AppThemeType }) {
     const suite = element.prochainDans === null
         ? Translator.get('FRISE_FIN')
-        : Translator.get(element.avantLePremier ? 'FRISE_PREMIER' : 'FRISE_PROCHAIN', formaterDuree(element.prochainDans));
+        : Translator.get(element.epreuve ? 'FRISE_EPREUVE' : element.avantLePremier ? 'FRISE_PREMIER' : 'FRISE_PROCHAIN', formaterDuree(element.prochainDans));
     return (
         <View style={styles.repere} accessible accessibilityLabel={`${formaterHeure(element.minutes)}, ${suite}`}>
             <View style={[styles.pastilleRepere, { backgroundColor: theme.accent }]}>

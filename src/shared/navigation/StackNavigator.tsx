@@ -12,6 +12,7 @@ import FiltersScreen from '../../features/Settings/screens/FiltersScreen';
 import CalendriersAffichesScreen from '../../features/Settings/screens/CalendriersAffichesScreen';
 import CredentialsSettingsScreen from '../../features/Scolarite/screens/CredentialsSettingsScreen';
 import DocumentsScreen from '../../features/Scolarite/screens/DocumentsScreen';
+import ExamensScreen from '../../features/Scolarite/screens/ExamensScreen';
 import DocumentViewerScreen, { partagerDocument } from '../../features/Scolarite/screens/DocumentViewerScreen';
 import WebBrowser from '../../features/Scolarite/screens/WebBrowserScreen';
 import LienEdtScreen from '../../features/Planning/screens/LienEdtScreen';
@@ -52,6 +53,8 @@ export type RootStackParamList = {
     /** Les calendriers du telephone affiches dans le Planning (6.1.x-D). */
     CalendriersAffiches: undefined;
     Documents: undefined;
+    /** L'ecran des examens, ouvert par la rangee Examens une fois une lecture d'Apogee gardee (lot 8). */
+    Examens: undefined;
     /** Le lecteur d'une piece rangee : son adresse locale et son nom de fichier. */
     DocumentViewer: { uri: string; nom: string };
     LienEdt: undefined;
@@ -153,6 +156,8 @@ export default function StackNavigator() {
                             <Stack.Screen name="CredentialsSettings" component={CredentialsSettingsScreen} options={({ route }) => NavBarHelper({ title: Translator.get('ACCOUNT'), themeName, route, gestureEnabled: true })} />
 
                             <Stack.Screen name="Documents" component={DocumentsScreen} options={({ route }) => NavBarHelper({ title: Translator.get('MY_DOCUMENTS'), themeName, route, gestureEnabled: true })} />
+
+                            <Stack.Screen name="Examens" component={ExamensScreen} options={({ route }) => NavBarHelper({ title: Translator.get('SERVICE_EXAMS'), themeName, route, gestureEnabled: true })} />
 
                             {/* Le partage en bouton d'en-tete, comme le plan externe sur la carte :
                                 le geste secondaire vit dans la barre, l'ecran ne porte que la piece. */}

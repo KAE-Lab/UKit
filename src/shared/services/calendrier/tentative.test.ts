@@ -45,6 +45,7 @@ describe('origineDuRun', () => {
             activation: 'utilisateur',
             filtres: 'utilisateur',
             evenements: 'automatique',
+            examens: 'automatique',
         };
         for (const [origine, attendu] of Object.entries(table)) {
             expect(origineDuRun(origine as OrigineSynchro)).toBe(attendu);

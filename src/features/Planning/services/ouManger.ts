@@ -33,14 +33,15 @@ export interface TrouDeMidi<T> {
 
 /**
  * Le premier trou dont la part de midi dure `TROU_DE_MIDI_MINIMAL` ou plus, ou `null`. Le cours suivant
- * est le premier **cours** apres le trou : un rendez-vous du telephone n'a pas de batiment.
+ * est le premier **cours** apres le trou : un rendez-vous du telephone n'a pas de batiment. Une epreuve
+ * d'Apogee en a un, que la page declare (lot 8) : un midi entre deux epreuves cherche pres de la seconde.
  */
 export function trouDeMidi<T extends ElementDuJour>(elements: readonly T[]): TrouDeMidi<T> | null {
     for (const trou of trousDuJour(elements)) {
         const debut = Math.max(trou.debut, MIDI.debut);
         const fin = Math.min(trou.fin, MIDI.fin);
         if (fin - debut < TROU_DE_MIDI_MINIMAL) continue;
-        return { fenetre: { debut, fin }, coursSuivant: trou.suivants.find((e) => e.source !== 'telephone') ?? null };
+        return { fenetre: { debut, fin }, coursSuivant: trou.suivants.find((e) => e.source !== 'telephone' || e.epreuve !== undefined) ?? null };
     }
     return null;
 }

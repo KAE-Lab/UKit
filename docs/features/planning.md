@@ -887,6 +887,25 @@ que les cours** (« 2 cours ») et se tait sur un jour qui n'a que des événeme
 jamais par un événement du téléphone ou du campus, qui garde à cheval sur minuit le début de la veille
 ([`agenda.ts`](../../src/features/Planning/services/agenda.ts)).
 
+## Les épreuves d'Apogée dans le Planning
+
+Le [lot 8 de la phase 8](../phase-8/8-examens-ecran-et-planning.md) y verse d'office les épreuves que
+le widget Examens lit sur Apogée, au Collège ST, avec un interrupteur dans les Réglages
+([settings.md](settings.md#les-épreuves-dapogée)). Elles prennent le chemin des événements du campus :
+[`shared/examens`](../../src/shared/examens/projection.ts) les projette avec `source: 'telephone'`, et
+[`lireLeTelephoneEtLeCampus`](../../src/features/Planning/services/TelephoneSource.ts) les joint au
+reste, sans réseau. Tout ce que la section précédente dit du téléphone vaut pour elles.
+
+Ce qui diffère tient au marqueur `epreuve` : le badge « Épreuve », le rouge `courses.epreuve` et un
+contour à sa couleur sur la carte (`CourseRow`), le type à sa couleur dans la vue semaine, la place
+(nature `place`, l'icône d'un siège) et la source « Apogée » en lignes ; la fiche dit le jour et montre
+le point du bâtiment, sans géocoder, et ne porte ni « Ouvrir dans le calendrier » ni « Retirer ». **Une
+épreuve remplace les rangées de Celcat de la même UE aux mêmes heures** (`sansLesCoursDesEpreuves`,
+dans `fusionnerJour`), Celcat publiant certaines épreuves comme des cours « Examens ». Un jour passé
+montre ses épreuves comme ses cours. La carte du jour nomme celles du jour qui ne sont pas finies et
+se montre pour elles seules, le repère de la frise dit « épreuve dans … », et midi cherche près du
+bâtiment de l'épreuve qui suit (`sites`).
+
 ## La journée en une carte, et ce qui a changé
 
 Le [lot 6 de la phase 8](../phase-8/6-intelligence.md) pose en tête de la frise, aujourd'hui et dans la

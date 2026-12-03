@@ -46,8 +46,12 @@ export interface OptionsRafraichissement {
     readonly signal?: AbortSignal;
     /** Qui a demande la serie : le retour au premier plan est `automatique`, une relance est un geste (disjoncteur). */
     readonly origine?: Origine;
-    /** Une lecture a abouti. Emis **au fil de l'eau** : chaque rangee s'allume des qu'elle sait. */
-    readonly onValeur?: (point: PointWidget, valeur: ValeurWidget) => void;
+    /**
+     * Une lecture a abouti. Emis **au fil de l'eau** : chaque rangee s'allume des qu'elle sait. Les
+     * sorties brutes suivent la valeur : le widget Examens y porte aussi la liste des epreuves, que
+     * l'appelant garde (lot 8 de la phase 8, seconde moitie).
+     */
+    readonly onValeur?: (point: PointWidget, valeur: ValeurWidget, sorties: Readonly<Record<string, unknown>>) => void;
     /** Une lecture a echoue. Les autres widgets continuent : une panne de l'un n'emporte pas l'autre. */
     readonly onEchec?: (point: PointWidget, echec: UkitFailure) => void;
     /** Le point qui commence, puis `null` quand il finit. Pilote l'indicateur d'attente. */
@@ -133,14 +137,14 @@ function appliquer(
 ): void {
     if (lu.ok === true) {
         obtenues[point] = lu.valeur;
-        options.onValeur?.(point, lu.valeur);
+        options.onValeur?.(point, lu.valeur, lu.sorties);
         return;
     }
     if (lu.echec !== null) options.onEchec?.(point, lu.echec);
 }
 
 export type LectureWidget =
-    | { readonly ok: true; readonly valeur: ValeurWidget }
+    | { readonly ok: true; readonly valeur: ValeurWidget; readonly sorties: Readonly<Record<string, unknown>> }
     | { readonly ok: false; readonly echec: UkitFailure | null };
 
 export interface OptionsLecture {
@@ -210,5 +214,5 @@ async function lireUnWidget(
         return { ok: false, echec: failure.silent === true ? null : failure };
     }
 
-    return { ok: true, valeur: projeterWidget(run.outputs, maintenant().toISOString()) };
+    return { ok: true, valeur: projeterWidget(run.outputs, maintenant().toISOString()), sorties: run.outputs };
 }

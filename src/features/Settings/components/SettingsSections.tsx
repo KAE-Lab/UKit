@@ -15,6 +15,8 @@ import { tokens, type AppThemeType } from '../../../shared/theme/Theme';
 import { PointDeCouleur } from '../../../shared/ui/PointDeCouleur';
 import { useMesureActive } from '../../../shared/mesure';
 import { useAbonnementAuxEvenements } from '../../../shared/evenements';
+import { widgetPublie } from '../../../shared/etablissements';
+import { useEpreuvesDansLePlanning } from '../../../shared/examens';
 import { formulaireNatif } from '../../../shared/navigation/formulaireDeRetours';
 import { ouvrirLaPageDAvis } from '../../../shared/notation';
 import { detectionPossible } from '../../../shared/retours/captures';
@@ -390,11 +392,14 @@ function EtatDeLaSynchro({ theme, lastSyncDate, derniereTentative }: Pick<Calend
 }
 
 /**
- * Les evenements du campus dans le Planning (lot 5) : l'abonnement, desactive par defaut, propose une
- * fois apres le premier ajout. Hors de la permission de l'agenda : le Planning les montre sans elle.
+ * Ce que le Planning montre en plus des cours, hors de la permission de l'agenda : il les montre sans
+ * elle. Les evenements du campus (lot 5), l'abonnement desactive par defaut, propose une fois apres le
+ * premier ajout ; les epreuves d'Apogee (lot 8), versees d'office — decision du 2026-12-03 —, la ou
+ * l'etablissement publie le widget Examens.
  */
-function EvenementsDuCampus({ theme }: { theme: AppThemeType }) {
+function DansLePlanning({ theme }: { theme: AppThemeType }) {
     const [abonne, abonner] = useAbonnementAuxEvenements();
+    const [epreuves, afficherLesEpreuves] = useEpreuvesDansLePlanning();
     return (
         <GroupeDeReglages theme={theme} titre={Translator.get('EVENEMENTS_GROUPE')}>
             <RangeeDeReglage
@@ -403,6 +408,14 @@ function EvenementsDuCampus({ theme }: { theme: AppThemeType }) {
                 libelle={Translator.get('EVENEMENTS_DU_CAMPUS')}
                 interrupteur={{ valeur: abonne, onChange: abonner }}
             />
+            {widgetPublie('examens') !== null ? (
+                <RangeeDeReglage
+                    theme={theme}
+                    icone="calendar-check-outline"
+                    libelle={Translator.get('EPREUVES_DANS_LE_PLANNING')}
+                    interrupteur={{ valeur: epreuves, onChange: afficherLesEpreuves }}
+                />
+            ) : null}
         </GroupeDeReglages>
     );
 }
@@ -416,7 +429,7 @@ export const CalendarSection = (props: CalendarSectionProps) => {
                 <GroupeDeReglages theme={theme} titre={Translator.get('CALENDAR_SYNCHRONIZATION')}>
                     <RangeeDeReglage theme={theme} icone="calendar-lock-open-outline" libelle={Translator.get('CALENDAR_ALLOW')} onPress={demanderPermission} />
                 </GroupeDeReglages>
-                <EvenementsDuCampus theme={theme} />
+                <DansLePlanning theme={theme} />
             </>
         );
     }
@@ -449,7 +462,7 @@ export const CalendarSection = (props: CalendarSectionProps) => {
                     onPress={openCalendriersAffiches}
                 />
             </GroupeDeReglages>
-            <EvenementsDuCampus theme={theme} />
+            <DansLePlanning theme={theme} />
         </>
     );
 };

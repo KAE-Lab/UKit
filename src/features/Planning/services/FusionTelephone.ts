@@ -13,6 +13,7 @@ import moment from 'moment';
 
 import { assemblerJour, lundiDeSemaineIso, type PlanningEvent, type PlanningWeekDay } from './PlanningAssembly';
 import { CLE_JOUR, SOURCE_TELEPHONE } from './TelephoneMapping';
+import { sansLesCoursDesEpreuves } from '../../../shared/examens/projection';
 
 /** Les evenements du telephone, par jour `YYYY-MM-DD`. */
 export type TelephoneParJour = ReadonlyMap<string, readonly PlanningEvent[]>;
@@ -55,10 +56,13 @@ export function aDuContenu(affiche: readonly (PlanningEvent | PlanningWeekDay)[]
     return affiche !== null && affiche.some((element) => !('courses' in element) || element.courses.length > 0);
 }
 
-/** Une journee : les cours, puis le telephone, tries ensemble par le tri d'affichage. */
+/**
+ * Une journee : les cours, puis le telephone, tries ensemble par le tri d'affichage. Une epreuve d'Apogee
+ * (lot 8) remplace les rangees de Celcat qui la publient comme un cours de la meme UE (shared/examens).
+ */
 export function fusionnerJour(cours: PlanningEvent[], telephone: readonly PlanningEvent[] | undefined): PlanningEvent[] {
     if (telephone === undefined || telephone.length === 0) return cours;
-    return assemblerJour([...cours, ...telephone]);
+    return assemblerJour([...sansLesCoursDesEpreuves(cours, telephone), ...telephone]);
 }
 
 /** Une semaine : chaque colonne recoit le jour qui lui correspond par son index. */
