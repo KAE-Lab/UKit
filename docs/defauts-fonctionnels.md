@@ -476,7 +476,7 @@ quand l'accueil écrit chaque langue dans la sienne pour qu'on reconnaisse la si
 autonymes est désormais partagée ([`langues.ts`](../src/shared/i18n/langues.ts)). Vérifié sur `ukit` :
 français → anglais → espagnol → français, le ruban suit à chaque fois sans relance.
 
-### Des cours du matin absents le jour même — rapporté deux fois, Android 16, le 2026-09-30 ; réponses les 2026-11-30 et 2026-12-01
+### Des cours du matin absents le jour même — rapporté deux fois, Android 16, le 2026-09-30 ; trois réponses de l'utilisateur, du 2026-11-30 au 2026-12-01
 
 Deux retours : l'un avec un lien d'abonnement collé, l'autre sur Celcat. **Non reproduit** au lot 1,
 le 2026-11-10. Essayé sur `ukit-a8` (Android 9) puis `ukit` (Android 15, le plus proche d'Android 16
@@ -514,6 +514,14 @@ figurerait), et le contournement ci-dessus ne vaut que si ces cours étaient dan
 précédente : il attend. Ce qui départage : si les cours du lendemain matin paraissent la veille au
 soir (la source les donne puis les retire, ou ne les donne jamais), et le fuseau du téléphone (un
 décalage déplacerait le début de la journée). Une capture est promise pour la prochaine fois.
+
+*Le 2026-12-01 au soir, troisième réponse* : le défaut lui paraît **aléatoire**, sans schéma qu'il ait
+remarqué, donc les cours du lendemain matin ne manquent pas toujours ; le fuseau du téléphone est en
+automatique, ce qui écarte un décalage réglé à la main. Aucune question ne reste en suspens ; seule
+la capture, promise, départagera. Un défaut intermittent sur une même source oriente vers la lecture
+(une réponse partielle de la source, ou une lecture interrompue qui remplace le cache du jour) plus
+que vers le calcul de la journée, qui ne varie pas d'un jour à l'autre : c'est la piste à suivre si
+la capture le confirme.
 
 ### La liste des groupes est vide sur un Android 8.0 — rapporté le 2026-09-30
 
