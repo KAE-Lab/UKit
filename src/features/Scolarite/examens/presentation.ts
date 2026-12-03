@@ -21,7 +21,9 @@ export function detailDeLEpreuve(epreuve: Epreuve): string {
 
 /**
  * Les valeurs des widgets, la rangee Examens recomptee sur la liste gardee : ce qui est a venir, et la
- * premiere. Sans liste gardee, la valeur du Blueprint reste. Sans rien a venir, ni nombre ni detail.
+ * premiere. Une ligne illisible compte comme a venir — on ne sait pas quand elle tombe, et compter moins
+ * que la page serait la pire erreur. Sans liste gardee, la valeur du Blueprint reste. Sans rien a venir ni
+ * ligne illisible, ni nombre ni detail : la rangee redevient une porte.
  */
 export function avecLesEpreuves(valeurs: ValeursWidgets, memoire: MemoireDesEpreuves | null | undefined, maintenant: number): ValeursWidgets {
     if (memoire === null || memoire === undefined) return valeurs;
@@ -30,7 +32,7 @@ export function avecLesEpreuves(valeurs: ValeursWidgets, memoire: MemoireDesEpre
     return {
         ...valeurs,
         examens: {
-            nombre: prochaines.length > 0 ? prochaines.length : null,
+            nombre: prochaines.length + memoire.illisibles > 0 ? prochaines.length + memoire.illisibles : null,
             detail: premiere === undefined ? null : detailDeLEpreuve(premiere),
             luLe: valeurs.examens?.luLe ?? new Date(memoire.sansEpreuveLe ?? memoire.luLe).toISOString(),
         },
@@ -40,10 +42,15 @@ export function avecLesEpreuves(valeurs: ValeursWidgets, memoire: MemoireDesEpre
 /**
  * Les echecs des widgets, sans celui d'Examens quand une liste est gardee : la rangee montre ce qu'elle
  * sait — le compte, la premiere epreuve — et ouvre l'ecran, qui dit l'echec sous la date de la lecture.
- * Une panne d'Apogee, ou le telephone hors ligne, ne cache pas des epreuves deja lues.
+ * Une panne d'Apogee, ou le telephone hors ligne, ne cache pas des epreuves deja lues. Un echec qui
+ * demande un geste (`reste`, les identifiants a ressaisir) reste sur la rangee : l'ecran n'y mene pas.
  */
-export function echecsAvecLesEpreuves<E>(echecs: Readonly<Partial<Record<PointWidget, E>>>, memoire: MemoireDesEpreuves | null | undefined): Readonly<Partial<Record<PointWidget, E>>> {
-    if (memoire === null || memoire === undefined || memoire.epreuves.length === 0 || echecs.examens === undefined) return echecs;
+export function echecsAvecLesEpreuves<E>(
+    echecs: Readonly<Partial<Record<PointWidget, E>>>,
+    memoire: MemoireDesEpreuves | null | undefined,
+    reste: (echec: E) => boolean,
+): Readonly<Partial<Record<PointWidget, E>>> {
+    if (memoire === null || memoire === undefined || memoire.epreuves.length === 0 || echecs.examens === undefined || reste(echecs.examens)) return echecs;
     const sans = { ...echecs };
     delete sans.examens;
     return sans;
@@ -59,6 +66,8 @@ export interface JourDEpreuves {
 export type EtatDeLEcran =
     /** Des epreuves a venir, rangees par jour. */
     | { readonly genre: 'liste'; readonly nombre: number; readonly jours: readonly JourDEpreuves[] }
+    /** Rien de lisible a venir, mais des lignes que l'application n'a pas su lire : a voir sur Apogee. */
+    | { readonly genre: 'illisibles'; readonly nombre: number }
     /** La derniere liste lue n'a plus rien a venir : elle le dit, sans conclure qu'il n'y aura rien. */
     | { readonly genre: 'passees'; readonly nombre: number }
     /** La page n'affichait aucune epreuve : « rien de publie », jamais « aucun examen ». */
@@ -73,6 +82,9 @@ export function etatDeLEcran(memoire: MemoireDesEpreuves, maintenant: number): E
             jours: parJour(prochaines).map(({ jour, epreuves }) => ({ jour, dans: joursAvant(epreuves[0].debut, maintenant), epreuves })),
         };
     }
+    // Des lignes illisibles passent devant « passees » et « rien » : la page porte quelque chose, et
+    // l'application ne sait pas le lire. Dire « rien de publie » serait faux.
+    if (memoire.illisibles > 0) return { genre: 'illisibles', nombre: memoire.illisibles };
     return memoire.epreuves.length > 0 ? { genre: 'passees', nombre: memoire.epreuves.length } : { genre: 'rien' };
 }
 

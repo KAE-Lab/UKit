@@ -12,6 +12,7 @@ import {
     epreuvesDeLAgenda,
     epreuvesParJour,
     evenementDeLEpreuve,
+    idDansLAgenda,
     racineDuCode,
     sansLesCoursDesEpreuves,
     signatureDeLAgenda,
@@ -113,7 +114,11 @@ describe('dans l agenda du telephone', () => {
     it('ne pose que les epreuves a venir, titrees comme epreuves, le lieu complet, sans numero d anonymat', () => {
         const agenda = epreuvesDeLAgenda(epreuves, instant(7, 12), TEXTES);
 
-        expect(agenda.map((e) => e.id)).toEqual([`examen:${epreuves[1].id}`, `examen:${epreuves[2].id}`]);
+        expect(agenda.map((e) => e.id)).toEqual([idDansLAgenda(epreuves[1]), idDansLAgenda(epreuves[2])]);
+        // L'identifiant range l'epreuve dans `previousSyncData`, en clair : ni son code ni son heure.
+        expect(agenda[0].id).toMatch(/^examen:[0-9a-f]{16}$/);
+        expect(idDansLAgenda(epreuves[1])).toBe(idDansLAgenda({ ...epreuves[1] }));
+        expect(new Set(epreuves.map(idDansLAgenda)).size).toBe(3);
         expect(agenda[1]).toMatchObject({
             subject: 'Épreuve : Programmation fonctionnelle',
             lieu: 'Grand amphithéâtre Est, Bâtiment B8',

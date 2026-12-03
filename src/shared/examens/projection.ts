@@ -113,9 +113,28 @@ export function epreuvesParJour(
     return resultat;
 }
 
+/** FNV-1a sur 32 bits, en hexadecimal. */
+function fnv1a(texte: string, graine: number): string {
+    let h = graine >>> 0;
+    for (let i = 0; i < texte.length; i += 1) {
+        h ^= texte.charCodeAt(i);
+        h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h.toString(16).padStart(8, '0');
+}
+
+/**
+ * L'identifiant d'une epreuve dans l'agenda, `examen:<empreinte>` : stable d'un passage a l'autre, il
+ * range l'epreuve dans `previousSyncData`, qu'AsyncStorage garde en clair — le code et l'heure de
+ * l'epreuve n'y figurent pas. 64 bits, de deux graines : deux epreuves ne se confondent pas.
+ */
+export function idDansLAgenda(epreuve: Epreuve): string {
+    return `examen:${fnv1a(epreuve.id, 0x811c9dc5)}${fnv1a(epreuve.id, 0x01000193)}`;
+}
+
 /**
  * Ce que la synchronisation ecrit dans l'agenda du telephone : les epreuves a venir, sous l'identifiant
- * `examen:<id>` que `previousSyncData` range a cote des cours — une epreuve passee, retiree ou deplacee
+ * `examen:<empreinte>` que `previousSyncData` range a cote des cours — une epreuve passee, retiree ou deplacee
  * quitte l'agenda au passage suivant, comme un cours. Le titre dit que c'est une epreuve ; le lieu
  * porte la salle, les notes la place et la source ; jamais le numero d'anonymat.
  */
@@ -126,7 +145,7 @@ export function epreuvesDeLAgenda(epreuves: readonly Epreuve[], maintenant: numb
         const { place, source } = lignesDeLEpreuve(epreuve, textes);
         const lieu = lieuEnUneLigne(epreuve, textes);
         return {
-            id: `examen:${epreuve.id}`,
+            id: idDansLAgenda(epreuve),
             source: 'telephone',
             epreuve: epreuve.id,
             style: '',

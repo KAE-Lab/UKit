@@ -9,8 +9,12 @@
  * planning », allume par defaut (decision du 2026-12-03), vit dans AsyncStorage : ce n'est pas une donnee
  * de l'etudiant.
  *
- * Le module s'importe a la demande depuis `AppCore` et la synchronisation, comme celui des evenements :
- * il tire le trousseau et le referentiel des lieux, que le demarrage n'a pas a charger pour lui.
+ * `AppCore` et la synchronisation l'importent a la demande, comme celui des evenements ; les ecrans,
+ * l'entretien et les widgets, directement. Son import ne lit rien : le trousseau ne s'ouvre qu'a la
+ * premiere lecture.
+ *
+ * **Les gestes passent un par un** (`enFile`) : une lecture du widget qui finit au moment d'une
+ * deconnexion ne doit pas reecrire, apres l'effacement, la liste du compte qu'on quitte.
  */
 
 import { useCallback, useEffect, useState } from 'react';
@@ -33,7 +37,11 @@ export const COULEUR_DES_EPREUVES = 'epreuve';
 
 /** La memoire de l'etablissement selectionne ; relue quand il change. Seule une lecture reussie se garde. */
 let courant: { readonly code: string; readonly memoire: MemoireDesEpreuves | null } | null = null;
-let lecture: Promise<{ ok: true; memoire: MemoireDesEpreuves | null } | { ok: false }> | null = null;
+let lecture: { readonly code: string; readonly promesse: Promise<{ ok: true; memoire: MemoireDesEpreuves | null } | { ok: false }> } | null = null;
+/** Les gestes qui changent la memoire, un a la fois. */
+let file: Promise<void> = Promise.resolve();
+/** Change a chaque oubli : une lecture commencee avant ne s'ecrit plus apres. */
+let generation = 0;
 let affichees = true;
 let reglage: Promise<void> | null = null;
 const abonnes = new Set<() => void>();
@@ -67,16 +75,27 @@ export function ficheDeLEpreuve(epreuve: Epreuve): PlanningEvent {
 async function lire(): Promise<{ ok: true; memoire: MemoireDesEpreuves | null } | { ok: false }> {
     const code = getCodeEtablissementActif();
     if (courant !== null && courant.code === code) return { ok: true, memoire: courant.memoire };
-    lecture ??= SecureStoreService.getExamens()
-        .then((lu) => {
-            if (lu.ok === false) return { ok: false as const };
-            const memoire = lireMemoire(lu.valeur);
-            // L'etablissement a pu changer pendant la lecture : on ne garde que la sienne.
-            if (getCodeEtablissementActif() === code) courant = { code, memoire };
-            return { ok: true as const, memoire };
-        })
-        .finally(() => { lecture = null; });
-    return lecture;
+    // Une lecture en vol pour un autre etablissement (une bascule) ne sert pas celui-ci.
+    if (lecture === null || lecture.code !== code) {
+        const promesse = SecureStoreService.getExamens()
+            .then((lu) => {
+                if (lu.ok === false) return { ok: false as const };
+                const memoire = lireMemoire(lu.valeur);
+                // L'etablissement a pu changer pendant la lecture : on ne garde que la sienne.
+                if (getCodeEtablissementActif() === code) courant = { code, memoire };
+                return { ok: true as const, memoire };
+            })
+            .finally(() => { if (lecture?.promesse === promesse) lecture = null; });
+        lecture = { code, promesse };
+    }
+    return lecture.promesse;
+}
+
+/** Un geste apres l'autre : la file ne casse jamais sur un echec, chaque geste rend le sien. */
+function enFile(geste: () => Promise<void>): Promise<void> {
+    const suite = file.then(geste, geste);
+    file = suite.catch(() => undefined);
+    return suite;
 }
 
 async function lireLeReglage(): Promise<boolean> {
@@ -129,28 +148,37 @@ export function abonnerALAgendaDesEpreuves(abonne: () => void): () => void {
  * qui ne porte pas la liste ne touche a rien ; une lecture sans epreuve lisible garde la liste connue.
  * Ne leve pas : c'est un rafraichissement d'arriere-plan.
  */
-export async function enregistrerUneLecture(sorties: Readonly<Record<string, unknown>>, luLe: number): Promise<void> {
+export function enregistrerUneLecture(sorties: Readonly<Record<string, unknown>>, luLe: number): Promise<void> {
     const nouvelle = lireLesSorties(sorties, luLe);
-    if (nouvelle === null) return;
-    try {
+    if (nouvelle === null) return Promise.resolve();
+    const depuis = generation;
+    return enFile(async () => {
+        // Une deconnexion est passee depuis la fin du run : la liste appartient au compte qu'on a quitte.
+        if (depuis !== generation) return;
         const dossier: unknown = await SecureStoreService.getColdData();
         const numero = numeroEtudiant(typeof dossier === 'object' && dossier !== null ? (dossier as { studentNumber?: unknown }).studentNumber : null);
-        if (!memeTitulaire(nouvelle, numero)) {
-            // Ni la liste, ni rien de son contenu au journal : elle n'est pas a ce compte.
-            console.warn('[examens] le planning lu n est pas celui du compte connecte : ecarte');
-            return;
-        }
         await changer(async () => {
             const lu = await lire();
             // Un trousseau illisible : on n'ecrase pas une liste qu'on n'a pas pu lire.
             if (lu.ok === false) return;
+            if (!memeTitulaire(nouvelle, numero)) {
+                // Le planning d'un autre compte reste ouvert dans la session d'Apogee : il ne se garde pas, et
+                // une liste deja gardee du meme autre compte (un dossier pas encore lu a l'epoque) s'en va. Ni
+                // la liste, ni rien de son contenu au journal.
+                console.warn('[examens] le planning lu n est pas celui du compte connecte : ecarte');
+                if (lu.memoire !== null && lu.memoire.titulaire !== null && numero !== null && lu.memoire.titulaire !== numero) {
+                    courant = { code: getCodeEtablissementActif(), memoire: null };
+                    await SecureStoreService.deleteExamens();
+                }
+                return;
+            }
             const memoire = retenir(lu.memoire, nouvelle);
             courant = { code: getCodeEtablissementActif(), memoire };
             await SecureStoreService.saveExamens(memoire);
         });
-    } catch (erreur) {
+    }).catch((erreur: unknown) => {
         console.warn(`[examens] lecture non gardee : ${erreur instanceof Error ? erreur.message : String(erreur)}`);
-    }
+    });
 }
 
 /** La memoire est-elle vide pour cet etablissement ? Le widget relit alors la page sans attendre sa peremption. */
@@ -179,8 +207,9 @@ export function epreuvesASynchroniser(): Promise<{ ok: true; evenements: Plannin
  * doit pas retrouver les salles et le numero d'anonymat du precedent —, et le reglage revient a son
  * defaut avec la reinitialisation seulement.
  */
-export async function oublierLesEpreuves(options: { readonly toutes?: boolean } = {}): Promise<void> {
-    await changer(async () => {
+export function oublierLesEpreuves(options: { readonly toutes?: boolean } = {}): Promise<void> {
+    generation += 1;
+    return enFile(() => changer(async () => {
         if (options.toutes !== true) await SecureStoreService.deleteExamens();
         courant = { code: getCodeEtablissementActif(), memoire: null };
         if (options.toutes === true) {
@@ -192,20 +221,23 @@ export async function oublierLesEpreuves(options: { readonly toutes?: boolean } 
                 // Le reglage par defaut en memoire suffit : la prochaine ecriture le remplace.
             }
         }
+    })).catch((erreur: unknown) => {
+        // La deconnexion ne s'arrete pas pour ca : la memoire est deja videe, le trousseau suivra.
+        console.warn(`[examens] oubli incomplet : ${erreur instanceof Error ? erreur.message : String(erreur)}`);
     });
 }
 
 /** Le reglage « Epreuves dans le planning ». */
 export async function choisirLAffichage(visibles: boolean): Promise<void> {
     await lireLeReglage();
-    await changer(async () => {
+    await enFile(() => changer(async () => {
         affichees = visibles;
         try {
             await AsyncStorage.setItem(CLE_DU_REGLAGE, JSON.stringify({ affichees: visibles }));
         } catch (erreur) {
             console.warn(`[examens] reglage non ecrit : ${erreur instanceof Error ? erreur.message : String(erreur)}`);
         }
-    });
+    }));
 }
 
 /** La memoire de l'etablissement, suivie : `undefined` tant que le trousseau n'a pas repondu. */
@@ -214,7 +246,8 @@ export function useMemoireDesEpreuves(): MemoireDesEpreuves | null | undefined {
     useEffect(() => {
         let vivant = true;
         const relire = () => {
-            void lire().then((lu) => { if (vivant && lu.ok === true) setMemoire(lu.memoire); });
+            // Un trousseau refuse vaut « rien de garde » a l'ecran : l'ecran mene alors a Apogee.
+            void lire().then((lu) => { if (vivant) setMemoire(lu.ok === true ? lu.memoire : null); });
         };
         relire();
         const desabonner = abonnerAuxEpreuves(relire);

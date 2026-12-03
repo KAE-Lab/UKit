@@ -28,7 +28,8 @@ l'appareil : on ne sait pas encore ce que la page fait d'une épreuve passée.
 
 Le [Blueprint](../../blueprints/portails/ukit-portail-bordeaux-examens.blueprint.json) **version 3**
 lit, en plus de la rangée, les huit colonnes en listes parallèles (`dates`, `heures`, `durees`,
-`intitules`, `batiments`, `salles`, `places`, `anonymats`), et le numéro étudiant de l'en-tête. Chacune ne prend que les lignes à huit
+`intitules`, `batiments`, `salles`, `places`, `anonymats`, et `jours`, le texte de la date en repli de
+son attribut de tri), et le numéro étudiant de l'en-tête. Chacune ne prend que les lignes à huit
 cellules ou plus (`td:nth-child(k):nth-last-child(n+9-k)`, du CSS3) : une ligne de message en
 `colspan` ne décale rien, et la i-ème valeur de chaque liste est la même épreuve. `as: list` ne lève
 jamais : la rangée ne peut pas échouer à cause de la liste.
@@ -48,17 +49,22 @@ rangée. Le test qui joue la liste l'a montré ; la version 3 nomme la première
 [`epreuves.ts`](../../src/shared/examens/epreuves.ts) et [`projection.ts`](../../src/shared/examens/projection.ts), purs et testés :
 
 - **la lecture** : une ligne dont la date, l'heure ou la durée n'a pas sa forme est **illisible**, comptée
-  et jamais devinée ; la fin se calcule (début plus durée) ; l'intitulé se détache de sa nature et de son
+  et jamais devinée (la date se relit dans le texte de la cellule si l'attribut manque) ; la fin se calcule (début plus durée) ; l'intitulé se détache de sa nature et de son
   code ; le bâtiment est le code après `_` ; une ligne servie deux fois ne fait qu'une épreuve ; le
   numéro d'anonymat ne se garde que s'il est le même sur toutes les lignes ;
 - **la mémoire**, au trousseau, cloisonnée par établissement (`UKIT_EXAMENS_PAR_ETAB`) : une lecture
   qui porte une épreuve lisible est la vérité — une épreuve absente s'en va, une salle changée se
-  reprend, une heure changée est une autre épreuve ; **une lecture sans épreuve lisible garde la liste
-  connue** et le dit (`sansEpreuveLe`) ;
+  reprend, une heure changée est une autre épreuve —, **sauf quand des lignes sont illisibles** : une
+  épreuve connue que la lecture ne nomme plus est peut-être l'une d'elles, et elle reste, dans le Planning
+  comme dans l'agenda ; **une lecture sans épreuve lisible garde la liste connue** et le dit
+  (`sansEpreuveLe`) ;
 - **le titulaire** : la liste porte aussi le numéro étudiant de l'en-tête (`titulaire`, jamais le nom),
-  comparé à celui du dossier ; une liste d'un autre compte resté ouvert dans la session d'Apogée est
-  écartée, sans rien en garder ni en journaliser ;
-- **l'oubli** : la déconnexion et la réinitialisation l'effacent, comme les valeurs de widgets.
+  gardé avec elle et comparé à celui du dossier ; une liste d'un autre compte resté ouvert dans la
+  session d'Apogée est écartée, sans rien en garder ni en journaliser, et une liste déjà gardée d'un autre
+  titulaire s'efface ; une lecture vide d'un compte ne garde jamais la liste d'un autre ;
+- **l'oubli** : la déconnexion et la réinitialisation l'effacent, comme les valeurs de widgets. Les gestes
+  sur la mémoire passent un par un, et une lecture finie juste avant une déconnexion ne s'écrit plus
+  après elle.
 
 La liste arrive par le run du widget ([`useWidgets`](../../src/features/Scolarite/widgets/useWidgets.ts)
 la confie au magasin) : au lancement et au retour au premier plan, borné par la péremption de douze
@@ -79,15 +85,19 @@ relit tout de suite.
   salle (le bâtiment en plus quand elle ne le nomme pas), et la place en chiffre à droite ;
 - **une rangée ouvre la fiche du Planning**, marquée comme épreuve : son jour, ses heures, sa place, sa
   source, et la carte de son bâtiment quand le référentiel le place ;
-- **les états vides ne concluent jamais** : « Épreuves passées » (« Les 6 épreuves lues sur Apogée sont
-  passées. Dernière lecture il y a 6 jours. »), « Rien de publié » sur une page vide ; les deux mènent à
-  Apogée ;
+- **les états vides ne concluent jamais** : « À lire sur Apogée » quand rien de lisible ne vient mais que
+  des lignes n'ont pas pu être lues — jamais « Rien de publié » sur une page qui porte des lignes —,
+  « Épreuves passées » (« Les 6 épreuves lues sur Apogée sont passées. Dernière lecture il y a 6 jours. »),
+  « Rien de publié » sur une page vide, « Pas encore lu » sans lecture gardée ; tous mènent à Apogée ;
+- l'heure se relit chaque minute : une épreuve qui finit pendant que l'écran est ouvert le quitte ;
 - tirer vers le bas relit la page ; « Ouvrir Apogée » ferme la liste.
 
 **La rangée** compte elle-même ce qui vient, sur la liste gardée : « 6 examens à venir » et la
-première, « lun. 7 déc. 08:30 — … ». Rien à venir n'est jamais zéro : la rangée redevient une porte.
-Un échec de lecture ne la remplace plus quand une liste est gardée : elle montre ce qu'elle sait et
-l'écran dit l'échec. Sans lecture gardée, elle ouvre Apogée, comme avant.
+première, « lun. 7 déc. 08:30 — … » ; une ligne illisible compte comme à venir, la rangée ne dit jamais
+moins que la page. Rien à venir n'est jamais zéro : la rangée redevient une porte. Un échec de lecture
+ne la remplace plus quand une liste est gardée : elle montre ce qu'elle sait et l'écran dit l'échec —
+sauf des identifiants refusés, qui gardent la rangée et mènent à la ressaisie. Sans lecture gardée, elle
+ouvre Apogée, comme avant.
 
 ### 4. Les épreuves dans le Planning
 
@@ -100,9 +110,10 @@ la joint au téléphone et au campus, jour par jour, sans réseau.
   « Épreuve », et un **contour à sa couleur** sur la carte du jour — un cours peut être rouge, aucun
   n'a de contour ; dans la vue semaine, le type « Épreuve » à sa couleur. La salle porte l'icône de
   lieu, la place celle d'un siège (nature `place`), la source « Apogée » une ligne d'information.
-- **Une épreuve remplace les rangées de Celcat de la même UE**, aux mêmes heures : Celcat publie
-  certaines épreuves comme des cours de type « Examens », une rangée par amphithéâtre (vu sur un groupe
-  de L3 le 2026-12-03). La racine du code les relie, `4TMA301U` et `4TMA301EX`
+- **Une épreuve remplace les cours de Celcat de la même UE dont les heures la recouvrent**, quel que soit
+  leur type : Celcat publie certaines épreuves comme des cours « Examens », une rangée par amphithéâtre
+  (vu sur un groupe de L3 le 2026-12-03), et un cours de la même UE à la même heure qu'une épreuve n'est
+  pas un autre rendez-vous. La racine du code les relie, `4TMA301U` et `4TMA301EX`
   ([`sansLesCoursDesEpreuves`](../../src/shared/examens/projection.ts)) ; dans le Planning comme dans
   l'agenda.
 - **Un jour passé montre ses épreuves**, comme ses cours ; « à venir » se décide à l'écran, dans la carte
@@ -120,7 +131,8 @@ près du bâtiment de l'épreuve qui suit, que la page déclare (`sites`).
 - **« Examens »**, dans la page Agenda des Réglages, groupe « Dans le planning », **allumé par défaut**,
   là seulement où l'établissement publie le widget Examens. Le couper retire les épreuves du Planning et
   de l'agenda.
-- **La synchronisation** écrit les épreuves à venir sous `examen:<id>` dans `previousSyncData` :
+- **La synchronisation** écrit les épreuves à venir sous `examen:<empreinte>` dans `previousSyncData`
+  (une empreinte de 64 bits : la table, en clair dans AsyncStorage, ne porte ni le code ni l'heure) :
   « Épreuve : Algèbre linéaire », la salle et son bâtiment en lieu, la place et la source en notes,
   jamais le numéro d'anonymat. Une épreuve passée, retirée ou déplacée quitte l'agenda au passage
   suivant ; l'entretien repasse quand ce que l'agenda doit porter change (origine `examens`).
@@ -143,6 +155,27 @@ près du bâtiment de l'épreuve qui suit, que la page déclare (`sites`).
 - **Pas de rappel avant une épreuve** : les rappels sont ceux des cours, et l'agenda synchronisé porte
   les siens. Une notification d'épreuve se déciderait à part.
 
+## Ce que la relecture a corrigé
+
+Une relecture du diff avant la publication : un bloquant, deux importants, et des mineurs, corrigés et
+testés.
+
+- **Une page dont toutes les lignes étaient illisibles disait « Rien de publié »** (bloquant), et la rangée
+  perdait son compte : un attribut de tri absent, une durée en « 120mn ». L'écran dit désormais « À lire
+  sur Apogée », la rangée compte les lignes illisibles, la date se relit dans le texte de la cellule et la
+  durée accepte trois chiffres.
+- **La liste d'un autre compte, acceptée avant que le dossier ne soit lu, restait** : elle porte
+  désormais son titulaire, s'efface quand il diffère du dossier, et une lecture vide d'un compte ne garde
+  plus la liste d'un autre.
+- **Une épreuve dont la ligne devenait illisible quittait le Planning et l'agenda** : elle reste tant que
+  des lignes sont illisibles.
+- Et des mineurs : une table du trousseau qu'on n'a pas pu lire ne s'écrase plus (les autres
+  établissements y survivent) ; les gestes sur la mémoire passent un par un, et une lecture finie avant
+  une déconnexion ne s'écrit plus après ; l'écran se relit chaque minute et a un état sans lecture gardée ;
+  des identifiants refusés restent sur la rangée ; l'identifiant d'une épreuve dans l'agenda est une
+  empreinte ; une lecture en vol ne sert plus un autre établissement après une bascule ; la doc du
+  dédoublonnage dit ce que fait le code.
+
 ## Définition de « terminé »
 
 - le Blueprint version 3 joué sur la vraie page (moteur Python), sur la fixture (`npm test`), publié ;
@@ -157,7 +190,7 @@ près du bâtiment de l'épreuve qui suit, que la page déclare (`sites`).
 
 1. **Au poste** : la version 3 sur la vraie page, chemin froid, six épreuves dans les huit colonnes, la
    salle en HTML dans sa casse ; une première sonde en texte avait rendu les capitales.
-2. **Par `npm test`** : 1 799 tests ; le Blueprint sur la fixture et ses variantes (tableau vide,
+2. **Par `npm test`** : 1 804 tests ; le Blueprint sur la fixture et ses variantes (tableau vide,
    ligne de message seule ou au-dessus des épreuves, page sans tableau), puis la même page de bout en
    bout jusqu'aux épreuves ([le harnais](../../blueprints/portails/ukit-portail-bordeaux-examens.harnais.ts)).
 3. **Au banc** (`ukit`, build `ukit-dev-2026-11-25-barre-et-fonctionnalites`, compte de l'ENT) : la
@@ -198,4 +231,8 @@ près du bâtiment de l'épreuve qui suit, que la page déclare (`sites`).
   ce qui bat le socle sorti, cessera d'annoncer `ukit.portail.bordeaux.examens` au publish suivant, et les
   versions 6.x perdraient la rangée. À trancher avec la release : une version 4 publiée après le tag, ou
   une exception dans la règle du manifeste.
+- **Un trousseau refusé en tâche de fond** garde les épreuves posées, mais le passage ne sait plus
+  retirer les rangées « Examens » de Celcat qu'elles remplacent : elles reviennent dans l'agenda le temps
+  d'un passage. Et la garde suppose qu'iOS, téléphone verrouillé, fait échouer la lecture du trousseau
+  plutôt que de rendre une valeur vide : à vérifier sur l'iPhone.
 - **iOS n'est pas joué** : l'écran, la fiche et la synchronisation se jugent sur l'iPhone.

@@ -71,11 +71,18 @@ describe('les colonnes de la page', () => {
         expect(lireDebut('07/12/2026 25h00', '')).toBeNull();
     });
 
+    it('lit la date dans la cellule quand l attribut de tri manque', () => {
+        const sansAttribut = { ...sorties([ALGEBRE]), dates: [null], jours: ['07/12/2026'] };
+        expect(lireLesSorties(sansAttribut, LU_LE)?.epreuves[0]?.debut).toBe(instant(7, 8, 30));
+        expect(lireLesSorties({ ...sansAttribut, jours: undefined }, LU_LE)?.illisibles).toBe(1);
+    });
+
     it('lit la duree, dont la page tire l heure de fin qu elle ne donne pas', () => {
         expect(lireDuree('1h30mn')).toBe(90);
         expect(lireDuree('3h00mn')).toBe(180);
         expect(lireDuree('2h')).toBe(120);
         expect(lireDuree('45mn')).toBe(45);
+        expect(lireDuree('120mn')).toBe(120);
         expect(lireDuree('0h00mn')).toBeNull();
         expect(lireDuree('13h00mn')).toBeNull();
         expect(lireDuree('')).toBeNull();
@@ -156,7 +163,7 @@ describe('ce que l appareil garde', () => {
     const premiere = lire(ALGEBRE, PROBAS, PROG);
 
     it('garde la premiere lecture telle quelle', () => {
-        expect(retenir(null, premiere)).toEqual({ epreuves: premiere.epreuves, anonymat: '118', luLe: LU_LE, sansEpreuveLe: null, illisibles: 0 });
+        expect(retenir(null, premiere)).toEqual({ epreuves: premiere.epreuves, anonymat: '118', titulaire: null, luLe: LU_LE, sansEpreuveLe: null, illisibles: 0 });
     });
 
     it('suit la page : une epreuve retiree s en va, une salle changee se reprend, une heure changee est une autre epreuve', () => {
@@ -188,9 +195,30 @@ describe('ce que l appareil garde', () => {
         expect(retenir(vide, { ...premiere, luLe: LU_LE + 120_000 }).sansEpreuveLe).toBeNull();
     });
 
+    it('garde une epreuve connue dont la ligne est devenue illisible : elle reste dans le Planning et l agenda', () => {
+        const memoire = retenir(null, premiere);
+        const probasIllisible = [...PROBAS.slice(0, 2), 'à définir', ...PROBAS.slice(3)] as unknown as typeof PROBAS;
+        const suivante = retenir(memoire, { ...lire(ALGEBRE, probasIllisible, PROG), luLe: LU_LE + 1 });
+
+        expect(suivante.illisibles).toBe(1);
+        expect(suivante.epreuves.map((e) => e.code)).toEqual(['4TMA301EX', '4TMA302EX', '4TIN305EX']);
+        // Sans ligne illisible, la page redevient la verite : l'epreuve absente s'en va.
+        expect(retenir(suivante, { ...lire(ALGEBRE, PROG), luLe: LU_LE + 2 }).epreuves.map((e) => e.code)).toEqual(['4TMA301EX', '4TIN305EX']);
+    });
+
+    it('ne garde jamais la liste d un autre compte a la place de la nouvelle, meme vide', () => {
+        const deA = retenir(null, { ...premiere, titulaire: '00000001' });
+        const videDeB = { epreuves: [], illisibles: 0, anonymat: null, titulaire: '00000002', luLe: LU_LE + 1 };
+
+        expect(retenir(deA, videDeB)).toMatchObject({ epreuves: [], titulaire: '00000002', sansEpreuveLe: null });
+        // Du meme compte, une lecture vide garde la liste, et le titulaire suit.
+        expect(retenir(deA, { ...videDeB, titulaire: '00000001' })).toMatchObject({ titulaire: '00000001', sansEpreuveLe: LU_LE + 1 });
+        expect(retenir(deA, { ...videDeB, titulaire: '00000001' }).epreuves).toHaveLength(3);
+    });
+
     it('garde une lecture vide quand rien n etait connu : la page a repondu sans epreuve', () => {
         expect(retenir(null, { epreuves: [], illisibles: 0, anonymat: null, titulaire: null, luLe: LU_LE })).toEqual({
-            epreuves: [], anonymat: null, luLe: LU_LE, sansEpreuveLe: null, illisibles: 0,
+            epreuves: [], anonymat: null, titulaire: null, luLe: LU_LE, sansEpreuveLe: null, illisibles: 0,
         });
     });
 

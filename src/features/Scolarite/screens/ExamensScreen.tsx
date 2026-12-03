@@ -14,7 +14,7 @@
  * relit la page ; Apogee reste a un toucher.
  */
 
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Animated, Pressable, RefreshControl, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import Reanimated from 'react-native-reanimated';
 import type { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -35,7 +35,7 @@ import { ScreenState, TAB_BAR_HEIGHT } from '../../../shared/ui/ScreenState';
 import { useEnfoncement } from '../../../shared/ui/useEnfoncement';
 import { couleurDeCours } from '../../Planning/services/couleurDeCours';
 import { InstrumentScolarite, type ColonneInstrument } from '../components/InstrumentScolarite';
-import { derniereLecture, etatDeLEcran, type JourDEpreuves } from '../examens/presentation';
+import { derniereLecture, etatDeLEcran, type EtatDeLEcran, type JourDEpreuves } from '../examens/presentation';
 import { presenterEchec } from '../services/ScolariteMapping';
 import { useCredentials } from '../services/CredentialsContext';
 
@@ -150,30 +150,59 @@ function EtatDeLaLecture({ memoire, theme }: { memoire: MemoireDesEpreuves; them
     );
 }
 
-function Contenu({ memoire, theme, navigation }: { memoire: MemoireDesEpreuves; theme: AppThemeType; navigation: Navigation }) {
+/** Le titre et le message d'un etat sans liste, dates par la derniere lecture. Jamais « aucun examen ». */
+function texteDeLEtat(etat: Exclude<EtatDeLEcran, { genre: 'liste' }> | { genre: 'pas-lu' }, lecture: string): { titre: string; message: string } {
+    switch (etat.genre) {
+        case 'pas-lu':
+            return { titre: Translator.get('EXAMENS_PAS_LU_TITRE'), message: Translator.get('EXAMENS_PAS_LU') };
+        case 'illisibles':
+            return {
+                titre: Translator.get('EXAMENS_ILLISIBLES_TITRE'),
+                message: etat.nombre === 1 ? Translator.get('EXAMENS_ILLISIBLE_DETAIL', lecture) : Translator.get('EXAMENS_ILLISIBLES_DETAIL', etat.nombre, lecture),
+            };
+        case 'passees':
+            return {
+                titre: Translator.get('EXAMENS_PASSEES_TITRE'),
+                message: etat.nombre === 1 ? Translator.get('EXAMENS_PASSEE', lecture) : Translator.get('EXAMENS_PASSEES', etat.nombre, lecture),
+            };
+        default:
+            return { titre: Translator.get('EXAMENS_RIEN_TITRE'), message: Translator.get('EXAMENS_RIEN', lecture) };
+    }
+}
+
+/**
+ * Un etat sans liste, a l'ancrage des etats plein ecran et sans carte : l'ecran n'a rien d'autre a
+ * montrer. La barre est deja comptee par `headerPadding`, d'ou `topOffset={0}` (ScreenState).
+ */
+function EtatSansListe({ etat, lecture, theme, ouvrirApogee }: {
+    etat: Exclude<EtatDeLEcran, { genre: 'liste' }> | { genre: 'pas-lu' };
+    lecture: string;
+    theme: AppThemeType;
+    ouvrirApogee: () => void;
+}) {
+    const { titre, message } = texteDeLEtat(etat, lecture);
+    return (
+        <ScreenState theme={theme} topOffset={0}>
+            <EmptyState
+                theme={theme}
+                variant="plain"
+                icon={etat.genre === 'passees' ? 'calendar-check-outline' : etat.genre === 'illisibles' ? 'calendar-question' : 'calendar-blank-outline'}
+                title={titre}
+                message={message}
+                action={{ label: Translator.get('EXAMENS_OUVRIR_APOGEE'), onPress: ouvrirApogee, icon: 'open-in-new' }}
+            />
+        </ScreenState>
+    );
+}
+
+function Contenu({ memoire, maintenant, theme, navigation }: { memoire: MemoireDesEpreuves; maintenant: number; theme: AppThemeType; navigation: Navigation }) {
     const { fontScale } = useWindowDimensions();
     const largeurDesHeures = Math.ceil(TEXTE_DES_HEURES * Math.max(1, fontScale));
     const ouvrirApogee = () => navigation.navigate('WebBrowser', { entrypoint: 'examens' });
-    const etat = etatDeLEcran(memoire, maintenantMs());
+    const etat = etatDeLEcran(memoire, maintenant);
 
     if (etat.genre !== 'liste') {
-        const lecture = moment(derniereLecture(memoire)).fromNow();
-        return (
-            // Sans carte, a l'ancrage des etats plein ecran : l'ecran n'a rien d'autre a montrer. La barre est
-            // deja comptee par `headerPadding`, d'ou `topOffset={0}` (ScreenState).
-            <ScreenState theme={theme} topOffset={0}>
-                <EmptyState
-                    theme={theme}
-                    variant="plain"
-                    icon={etat.genre === 'passees' ? 'calendar-check-outline' : 'calendar-blank-outline'}
-                    title={Translator.get(etat.genre === 'passees' ? 'EXAMENS_PASSEES_TITRE' : 'EXAMENS_RIEN_TITRE')}
-                    message={etat.genre === 'passees'
-                        ? (etat.nombre === 1 ? Translator.get('EXAMENS_PASSEE', lecture) : Translator.get('EXAMENS_PASSEES', etat.nombre, lecture))
-                        : Translator.get('EXAMENS_RIEN', lecture)}
-                    action={{ label: Translator.get('EXAMENS_OUVRIR_APOGEE'), onPress: ouvrirApogee, icon: 'open-in-new' }}
-                />
-            </ScreenState>
-        );
+        return <EtatSansListe etat={etat} lecture={moment(derniereLecture(memoire)).fromNow()} theme={theme} ouvrirApogee={ouvrirApogee} />;
     }
 
     const colonnes: ColonneInstrument[] = [{
@@ -221,6 +250,12 @@ function ExamensScreen({ navigation, headerPadding, onAnimatedScroll }: {
     const memoire = useMemoireDesEpreuves();
     const { widgets } = useCredentials();
     const enCours = widgets.pointEnCours === 'examens';
+    // L'heure se relit chaque minute : une epreuve qui finit pendant que l'ecran est ouvert le quitte.
+    const [maintenant, setMaintenant] = useState(maintenantMs);
+    useEffect(() => {
+        const minuterie = setInterval(() => setMaintenant(maintenantMs()), 60_000);
+        return () => clearInterval(minuterie);
+    }, []);
 
     return (
         <Animated.ScrollView
@@ -239,8 +274,11 @@ function ExamensScreen({ navigation, headerPadding, onAnimatedScroll }: {
                 />
             )}
         >
-            {/* `undefined` le temps que le trousseau reponde : rien plutot qu'un etat vide qui mentirait. */}
-            {memoire !== undefined && memoire !== null ? <Contenu memoire={memoire} theme={theme} navigation={navigation} /> : null}
+            {/* `undefined` le temps que le trousseau reponde : rien plutot qu'un etat vide qui mentirait. Sans
+                lecture gardee (une deconnexion pendant que l'ecran est ouvert), Apogee reste a un toucher. */}
+            {memoire === undefined ? null : memoire === null
+                ? <EtatSansListe etat={{ genre: 'pas-lu' }} lecture="" theme={theme} ouvrirApogee={() => navigation.navigate('WebBrowser', { entrypoint: 'examens' })} />
+                : <Contenu memoire={memoire} maintenant={maintenant} theme={theme} navigation={navigation} />}
         </Animated.ScrollView>
     );
 }

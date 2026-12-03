@@ -44,7 +44,7 @@ export interface LectureDesEpreuves {
     readonly illisibles: number;
     /** Le meme sur toutes les lignes de la page ; `null` s'il manque ou s'il differe d'une ligne a l'autre. */
     readonly anonymat: string | null;
-    /** Le numero etudiant de l'en-tete, en chiffres : il dit a qui est cette liste. Jamais garde. */
+    /** Le numero etudiant de l'en-tete, en chiffres : il dit a qui est cette liste. */
     readonly titulaire: string | null;
     readonly luLe: number;
 }
@@ -53,6 +53,8 @@ export interface LectureDesEpreuves {
 export interface MemoireDesEpreuves {
     readonly epreuves: readonly Epreuve[];
     readonly anonymat: string | null;
+    /** Le numero etudiant de la page qui a donne cette liste : une liste d'un autre compte se reconnait. */
+    readonly titulaire: string | null;
     /** La lecture qui a donne cette liste. */
     readonly luLe: number;
     /**
@@ -67,8 +69,8 @@ export interface MemoireDesEpreuves {
 /** La date et l'heure de l'attribut de tri : `dd/mm/aaaa HHhMM`, l'heure facultative. */
 const DATE = /^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{1,2})h(\d{2}))?$/;
 const HEURE = /^(\d{1,2})h(\d{2})$/;
-/** `1h30mn`, `3h00mn`, `2h`, `45mn` : des heures, des minutes, ou les deux. */
-const DUREE = /^(?:(\d{1,2})\s*h)?\s*(?:(\d{1,2})\s*(?:mn|min)?)?$/;
+/** `1h30mn`, `3h00mn`, `2h`, `45mn`, `120mn` : des heures, des minutes, ou les deux. */
+const DUREE = /^(?:(\d{1,2})\s*h)?\s*(?:(\d{1,3})\s*(?:mn|min)?)?$/;
 /** « Libelle EX (4TMA301EX) » : l'intitule, la nature, le code. */
 const AVEC_NATURE = /^(.+?)\s+([A-Z]{1,4})\s*\(([A-Z0-9]+)\)$/;
 const AVEC_CODE = /^(.+?)\s*\(([A-Z0-9]+)\)$/;
@@ -154,6 +156,11 @@ function colonne(sorties: Readonly<Record<string, unknown>>, nom: string): unkno
 
 const COLONNES = ['dates', 'heures', 'durees', 'intitules', 'batiments', 'salles', 'places', 'anonymats'] as const;
 
+/** Le texte de la cellule de date (« dd/mm/aaaa »), quand l'attribut de tri manque : `jours`, s'il est lu. */
+function jourDeRepli(jours: unknown[] | null, i: number): unknown {
+    return jours !== null && jours.length > i ? jours[i] : null;
+}
+
 /**
  * Les sorties d'un run du Blueprint, relues en epreuves ; `null` quand le run ne porte pas la liste (un
  * fichier d'avant la version 3) : l'appareil ne touche alors a rien de ce qu'il sait.
@@ -165,6 +172,7 @@ export function lireLesSorties(sorties: Readonly<Record<string, unknown>>, luLe:
     const colonnes = COLONNES.map((nom) => colonne(sorties, nom));
     if (colonnes.some((c) => c === null)) return null;
     const [dates, heures, durees, intitules, batiments, salles, places, anonymats] = colonnes as unknown[][];
+    const jours = colonne(sorties, 'jours');
     const lignes = dates.length;
     if (colonnes.some((c) => (c as unknown[]).length !== lignes)) {
         return { epreuves: [], illisibles: Math.max(...colonnes.map((c) => (c as unknown[]).length)), anonymat: null, titulaire: numeroEtudiant(sorties.titulaire), luLe };
@@ -173,7 +181,8 @@ export function lireLesSorties(sorties: Readonly<Record<string, unknown>>, luLe:
     const parId = new Map<string, Epreuve>();
     let illisibles = 0;
     for (let i = 0; i < lignes; i += 1) {
-        const debut = lireDebut(dates[i], heures[i]);
+        // L'attribut de tri d'abord, qui porte l'heure ; le texte de la cellule ensuite, et l'heure voisine.
+        const debut = lireDebut(dates[i], heures[i]) ?? lireDebut(jourDeRepli(jours, i), heures[i]);
         const duree = lireDuree(durees[i]);
         const { intitule, nature, code } = lireIntitule(intitules[i]);
         if (debut === null || duree === null || intitule === '') {
@@ -224,16 +233,39 @@ export function memeTitulaire(lecture: LectureDesEpreuves, numeroDuDossier: stri
     return lecture.titulaire === null || numeroDuDossier === null || lecture.titulaire === numeroDuDossier;
 }
 
+/** Deux lectures sont-elles de comptes differents ? Seulement quand les deux numeros sont connus. */
+function autreTitulaire(memoire: MemoireDesEpreuves, lecture: LectureDesEpreuves): boolean {
+    return memoire.titulaire !== null && lecture.titulaire !== null && memoire.titulaire !== lecture.titulaire;
+}
+
+/** Une epreuve connue que la nouvelle lecture ne nomme ni par son identifiant, ni par son code. */
+function absenteDe(nouvelles: readonly Epreuve[], connue: Epreuve): boolean {
+    return !nouvelles.some((e) => e.id === connue.id || (e.code !== null && e.code === connue.code));
+}
+
 /**
  * Ce que l'appareil garde apres une lecture. Une lecture qui porte au moins une epreuve lisible est la
- * verite : une epreuve qui en est absente s'en va, une epreuve changee prend ses nouvelles valeurs. Une
- * lecture sans epreuve lisible garde la liste connue et le dit (`sansEpreuveLe`).
+ * verite : une epreuve qui en est absente s'en va, une epreuve changee prend ses nouvelles valeurs —
+ * **sauf quand des lignes sont illisibles** : une epreuve connue que la lecture ne nomme plus est peut-etre
+ * l'une d'elles, et elle reste, dans le Planning comme dans l'agenda, jusqu'a une lecture qui sait. Une
+ * lecture sans epreuve lisible garde la liste connue et le dit (`sansEpreuveLe`). Une liste d'un autre
+ * compte ne se garde jamais a la place de la nouvelle.
  */
 export function retenir(memoire: MemoireDesEpreuves | null, lecture: LectureDesEpreuves): MemoireDesEpreuves {
-    if (lecture.epreuves.length > 0 || memoire === null || memoire.epreuves.length === 0) {
-        return { epreuves: lecture.epreuves, anonymat: lecture.anonymat, luLe: lecture.luLe, sansEpreuveLe: null, illisibles: lecture.illisibles };
+    const connue = memoire !== null && memoire.epreuves.length > 0 && !autreTitulaire(memoire, lecture) ? memoire : null;
+    const titulaire = lecture.titulaire ?? connue?.titulaire ?? null;
+    if (connue === null || lecture.epreuves.length > 0) {
+        const gardees = connue !== null && lecture.illisibles > 0 ? connue.epreuves.filter((e) => absenteDe(lecture.epreuves, e)) : [];
+        return {
+            epreuves: [...lecture.epreuves, ...gardees].sort((a, b) => a.debut - b.debut || a.intitule.localeCompare(b.intitule)),
+            anonymat: lecture.anonymat ?? (gardees.length > 0 ? connue?.anonymat ?? null : null),
+            titulaire,
+            luLe: lecture.luLe,
+            sansEpreuveLe: null,
+            illisibles: lecture.illisibles,
+        };
     }
-    return { ...memoire, sansEpreuveLe: lecture.luLe, illisibles: lecture.illisibles };
+    return { ...connue, titulaire, sansEpreuveLe: lecture.luLe, illisibles: lecture.illisibles };
 }
 
 function lireEpreuve(brut: unknown): Epreuve | null {
@@ -268,6 +300,7 @@ export function lireMemoire(brut: unknown): MemoireDesEpreuves | null {
     return {
         epreuves,
         anonymat: typeof m.anonymat === 'string' && m.anonymat !== '' ? m.anonymat : null,
+        titulaire: typeof m.titulaire === 'string' && m.titulaire !== '' ? m.titulaire : null,
         luLe: m.luLe,
         sansEpreuveLe: typeof m.sansEpreuveLe === 'number' && Number.isFinite(m.sansEpreuveLe) ? m.sansEpreuveLe : null,
         illisibles: typeof m.illisibles === 'number' && m.illisibles > 0 ? Math.floor(m.illisibles) : 0,

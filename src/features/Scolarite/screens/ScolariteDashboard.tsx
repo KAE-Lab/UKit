@@ -189,12 +189,10 @@ const ScolariteDashboard = ({ navigation }) => {
      * widget. Les trois autres coincident (docs/features/scolarite.md).
      */
     const ouvrirWidget = (point: PointWidget) => {
-        // Des epreuves gardees s'ouvrent quoi qu'il arrive a la lecture suivante : la rangee les montre
-        // a la place de son echec, et l'ecran dit l'echec sous la date de la lecture (lot 8).
-        if (point === 'examens' && epreuves !== null && epreuves !== undefined && epreuves.epreuves.length > 0) return ouvrirExamens();
         const echec = widgets.echecs[point] ?? sessionFailure;
         if (demandeUneRessaisie(echec)) return ouvrirRessaisie();
-        // Une lecture d'Apogee gardee, meme vide, ouvre l'ecran natif, qui garde Apogee a un toucher.
+        // Une lecture d'Apogee gardee ouvre l'ecran natif, qui garde Apogee a un toucher, meme quand la
+        // lecture suivante echoue : l'ecran dit l'echec sous la date de la lecture (lot 8).
         if (point === 'examens' && epreuves !== null && epreuves !== undefined) return ouvrirExamens();
         return ouvrirPorte(serviceDuPoint(point));
     };
@@ -248,7 +246,7 @@ const ScolariteDashboard = ({ navigation }) => {
             progression={progression}
             scrapeProgress={scrapeProgress}
             coldData={coldData}
-            widgets={{ ...widgets, valeurs: avecLesEpreuves(widgets.valeurs, epreuves, maintenantMs()), echecs: echecsAvecLesEpreuves(widgets.echecs, epreuves) }}
+            widgets={{ ...widgets, valeurs: avecLesEpreuves(widgets.valeurs, epreuves, maintenantMs()), echecs: echecsAvecLesEpreuves(widgets.echecs, epreuves, demandeUneRessaisie) }}
             credentials={credentials}
             portailDisponible={portailDisponible}
             sessionFailure={sessionFailure}
