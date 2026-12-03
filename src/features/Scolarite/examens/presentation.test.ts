@@ -18,6 +18,7 @@ function epreuve(code: string, debut: number, minutes: number): Epreuve {
 const MEMOIRE: MemoireDesEpreuves = {
     epreuves: [epreuve('4TMA301EX', instant(7, 8, 30), 120), epreuve('4TMA302EX', instant(7, 14), 60), epreuve('4TIN305EX', instant(9, 10), 150)],
     anonymat: '118',
+    titulaire: null,
     luLe: instant(3, 14, 30),
     sansEpreuveLe: null,
     illisibles: 0,
@@ -40,6 +41,11 @@ describe('la rangee Examens', () => {
         expect(valeurs.examens).toEqual({ nombre: null, detail: null, luLe: VALEUR_DU_BLUEPRINT.luLe });
     });
 
+    it('compte une ligne illisible comme a venir : la rangee ne dit jamais moins que la page', () => {
+        expect(avecLesEpreuves({}, { ...MEMOIRE, illisibles: 2 }, instant(7, 11)).examens?.nombre).toBe(4);
+        expect(avecLesEpreuves({}, { ...MEMOIRE, epreuves: [], illisibles: 5 }, instant(7, 11)).examens).toMatchObject({ nombre: 5, detail: null });
+    });
+
     it('garde la valeur du Blueprint tant qu aucune liste n est gardee', () => {
         const valeurs = { examens: VALEUR_DU_BLUEPRINT };
 
@@ -58,14 +64,17 @@ describe('la rangee Examens', () => {
 
 describe('l echec de la rangee', () => {
     const ECHECS = { examens: 'hors ligne', messagerie: 'hors ligne' };
+    const ressaisie = (echec: string) => echec === 'identifiants';
 
     it('ne cache pas des epreuves deja lues : la rangee garde le compte, l ecran dit l echec', () => {
-        expect(echecsAvecLesEpreuves(ECHECS, MEMOIRE)).toEqual({ messagerie: 'hors ligne' });
+        expect(echecsAvecLesEpreuves(ECHECS, MEMOIRE, ressaisie)).toEqual({ messagerie: 'hors ligne' });
     });
 
-    it('reste quand rien n est garde, ou que la derniere liste etait vide', () => {
-        expect(echecsAvecLesEpreuves(ECHECS, null)).toBe(ECHECS);
-        expect(echecsAvecLesEpreuves(ECHECS, { ...MEMOIRE, epreuves: [] })).toBe(ECHECS);
+    it('reste quand rien n est garde, que la derniere liste etait vide, ou qu il demande de ressaisir', () => {
+        expect(echecsAvecLesEpreuves(ECHECS, null, ressaisie)).toBe(ECHECS);
+        expect(echecsAvecLesEpreuves(ECHECS, { ...MEMOIRE, epreuves: [] }, ressaisie)).toBe(ECHECS);
+        const refus = { examens: 'identifiants' };
+        expect(echecsAvecLesEpreuves(refus, MEMOIRE, ressaisie)).toBe(refus);
     });
 });
 
@@ -86,6 +95,11 @@ describe('l ecran des examens', () => {
 
     it('dit que les epreuves lues sont passees, sans conclure qu il n y en aura pas d autre', () => {
         expect(etatDeLEcran(MEMOIRE, instant(12, 8))).toEqual({ genre: 'passees', nombre: 3 });
+    });
+
+    it('ne dit jamais « rien de publie » sur une page dont les lignes n ont pas pu etre lues', () => {
+        expect(etatDeLEcran({ ...MEMOIRE, epreuves: [], illisibles: 5 }, instant(7, 11))).toEqual({ genre: 'illisibles', nombre: 5 });
+        expect(etatDeLEcran({ ...MEMOIRE, illisibles: 1 }, instant(12, 8))).toEqual({ genre: 'illisibles', nombre: 1 });
     });
 
     it('dit « rien de publie » sur une page qui n affichait aucune epreuve', () => {

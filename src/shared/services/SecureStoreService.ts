@@ -274,14 +274,22 @@ export default class SecureStoreService {
         }
     }
 
+    /**
+     * Ecrit l'entree de l'etablissement selectionne. Une table qu'on n'a pas pu lire ne s'ecrase pas : la
+     * reecrire avec la seule entree courante effacerait les listes des autres etablissements.
+     */
     static async saveExamens(valeur: unknown): Promise<boolean> {
-        const table = lireDossiers(await lireTablePersistee(EXAMENS_KEY));
-        return ecrireTablePersistee(EXAMENS_KEY, fusionnerEntree(table, getCodeEtablissementActif(), valeur));
+        try {
+            const table = lireDossiers(await SecureStore.getItemAsync(EXAMENS_KEY));
+            return await ecrireTablePersistee(EXAMENS_KEY, fusionnerEntree(table, getCodeEtablissementActif(), valeur));
+        } catch (error) {
+            console.warn('[trousseau] epreuves non ecrites', error);
+            return false;
+        }
     }
 
     static async deleteExamens(): Promise<boolean> {
-        const table = lireDossiers(await lireTablePersistee(EXAMENS_KEY));
-        return ecrireTablePersistee(EXAMENS_KEY, fusionnerEntree(table, getCodeEtablissementActif(), null));
+        return SecureStoreService.saveExamens(null);
     }
 
     static async deleteColdData(): Promise<boolean> {

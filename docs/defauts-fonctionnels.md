@@ -19,7 +19,7 @@ de la leur laisser en travers.
 
 ## Ouverts
 
-### Un second compte sur le même téléphone peut lire le planning d'examens du premier — relevé par la relecture du lot 8 le 2026-12-03, non joué
+### Un second compte sur le même téléphone peut lire le planning d'examens du premier — relevé par la relecture du lot 8 le 2026-12-03, non joué ; borné dans la 7.0
 
 La déconnexion ferme la session du CAS, pas celles des services
 ([scolarite.md](features/scolarite.md#le-pendant-obligatoire--la-déconnexion-ferme-la-session-distante)).
@@ -32,7 +32,14 @@ la session PHP d'Apogée n'est pas connue. Piste : visiter la déconnexion d'Apo
 `ukit.portail.deconnexion`, une adresse de plus au catalogue, ou vider les cookies de la WebView, que
 le moteur n'expose pas.
 
-### La page de la WebView cachée est revenue une fois dans l'arbre d'accessibilité — relevé au banc par le lot 8 le 2026-12-03, non reproduit
+**Dans la 7.0**, la liste lue se verse aussi dans l'écran des examens, le Planning et l'agenda
+([lot 8, seconde moitié](phase-8/8-examens-ecran-et-planning.md#2-ce-que-lappareil-garde)). Elle porte le
+numéro étudiant de l'en-tête, comparé à celui du dossier : la liste d'un autre compte n'est pas gardée,
+et une liste déjà gardée d'un autre titulaire s'efface à la lecture suivante. Reste ouvert : la rangée
+des versions 6.x et la page dans le navigateur intégré ; et le temps d'un dossier pas encore lu (une
+première connexion dont le dossier échoue), où la liste passe, jusqu'à la lecture qui suit le dossier.
+
+### La page de la WebView cachée est revenue dans l'arbre d'accessibilité — relevé au banc par le lot 8 le 2026-12-03, reproduit le même jour
 
 Sur `ukit`, build `ukit-dev-2026-11-25-barre-et-fonctionnalites` et JavaScript de `feat/examens`, juste
 après le premier rafraîchissement des widgets au lancement : `android layout --flat` listait, dans la
@@ -45,6 +52,13 @@ nœud. L'enveloppe qui retire la vue de l'accessibilité est en place
 quatre lectures. Si c'est réel, un lecteur d'écran lirait le nom et le numéro d'un autre écran que celui
 qu'on regarde. À rejouer : un lancement à froid, l'arbre relevé pendant puis juste après la série de
 widgets.
+
+**Reproduit** par la seconde moitié du lot, le même après-midi, même build : après chaque lecture du
+widget Examens, au lancement comme sur « tirer pour relire », `android layout --flat` listait les nœuds
+de la page (titre, en-têtes du tableau, lignes des épreuves), le plus souvent hors de l'écran à droite
+(x de 1 190 à 1 420 pour 1 080 de large), sur la Scolarité, le Planning et les Réglages ; après une
+lecture hors ligne, c'était « Impossible de charger la page Web », sur l'écran. Non corrigé : hors du lot, et la cause est dans l'enveloppe de la vue ou dans le moteur.
+TalkBack n'a pas été essayé ; c'est lui qui dira si un lecteur d'écran la lit vraiment.
 
 ### Sans position lisible, le Campus attend sans fin — relevé par la recette d'ensemble de la 7.0 le 2026-11-25
 
