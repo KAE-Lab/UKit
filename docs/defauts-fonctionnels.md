@@ -19,6 +19,20 @@ de la leur laisser en travers.
 
 ## Ouverts
 
+### La page de la WebView cachée est revenue une fois dans l'arbre d'accessibilité — relevé au banc par le lot 8 le 2026-12-03, non reproduit
+
+Sur `ukit`, build `ukit-dev-2026-11-25-barre-et-fonctionnalites` et JavaScript de `feat/examens`, juste
+après le premier rafraîchissement des widgets au lancement : `android layout --flat` listait, dans la
+fenêtre de l'application, les nœuds de la page que la WebView d'Aetherius venait de lire — le planning
+d'examens d'Apogée, son titre et l'en-tête au nom et au numéro de l'étudiant —, sur l'onglet Planning
+puis sur la Scolarité. Vingt minutes plus tard, après trois autres lectures de la même page, plus aucun
+nœud. L'enveloppe qui retire la vue de l'accessibilité est en place
+([`rootContainer`](../src/shared/navigation/rootContainer.tsx), `collapsable={false}`,
+`no-hide-descendants`), et le défaut de même forme corrigé le 2026-11-10 (plus bas) avait été vérifié sur
+quatre lectures. Si c'est réel, un lecteur d'écran lirait le nom et le numéro d'un autre écran que celui
+qu'on regarde. À rejouer : un lancement à froid, l'arbre relevé pendant puis juste après la série de
+widgets.
+
 ### Sans position lisible, le Campus attend sans fin — relevé par la recette d'ensemble de la 7.0 le 2026-11-25
 
 Sur `ukit` après une installation neuve, permission de position accordée mais aucun point fourni par
