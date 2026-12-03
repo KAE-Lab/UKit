@@ -35,6 +35,7 @@ fragilité, extraction, contrat non versionné — ne s'y applique. Ce document 
 | 9 | **N'importe quel export iCalendar**, à l'adresse que l'étudiant colle | emploi du temps | le lien **est** le secret (trousseau) | inconnue par construction — c'est le [repli universel](phase-6/6-j-compte-et-sources-par-etablissement.md) de 6-J. Un Blueprint unique, [`ukit.edt.abonnement`](../blueprints/ukit-edt-abonnement.blueprint.json), demande le lien **verbatim et sans bornes** ; le découpage par date est applicatif, parce que tous les produits n'acceptent pas de paramètres de plage |
 | 10 | PRONOTE Campus de l'IUT de Bordeaux (`pronote.iut.u-bordeaux.fr`) | **l'adresse** d'abonnement de l'étudiant, lue dans son espace | identifiants universitaires (CAS de Bordeaux) | **moyenne** — une application web dont l'export n'est atteignable que par une touche clavier. **Un Blueprint**, [`ukit.portail.bordeaux-iut.edt.lien`](../blueprints/portails/ukit-portail-bordeaux-iut-edt-lien.blueprint.json) ; le calendrier lui-même passe ensuite par la source 9 |
 | 11 | Université Bordeaux Montaigne (`sso.`, `e-campus.`, `carbonio.`, `intranet.`, `flaubert2.u-bordeaux-montaigne.fr`) | identité, messagerie, chronologie e-campus, certificat, **l'adresse** d'abonnement PRONOTE | identifiants universitaires (CAS de Montaigne) | **moyenne** — cinq portails de produits différents derrière un CAS Apereo. **Cinq Blueprints** `ukit.portail.bordeaux-montaigne.*` ([section 11](#11-université-bordeaux-montaigne--le-troisième-portail)) |
+| 12 | Apogée de Bordeaux (`apogee.u-bordeaux.fr`) | le planning des examens de l'étudiant | identifiants universitaires (CAS de Bordeaux) | **moyenne** — une page rendue par le serveur, aux classes stables, mais un dorsal PHP qui tombe (deux heures le 2026-12-03). **Un Blueprint**, [`ukit.portail.bordeaux.examens`](../blueprints/portails/ukit-portail-bordeaux-examens.blueprint.json) ([section 12](#12-apogée-de-bordeaux--le-calendrier-des-examens)) |
 
 ## 1. Celcat — emplois du temps
 
@@ -280,7 +281,7 @@ projection). Parcours utilisateur détaillé dans [features/scolarite.md](featur
 | `ent.u-bordeaux.fr` / `intranet.u-bordeaux.fr` | portail — prénom de l'étudiant |
 | `mondossierweb.u-bordeaux.fr` | dossier administratif — numéro étudiant, INE, mail, date de naissance |
 | `webmel.u-bordeaux.fr` | messagerie — nombre de messages non lus |
-| `apogee.u-bordeaux.fr` | notes et résultats — atteignable via le navigateur intégré, non extrait. Deux services nommés par l'intranet : `?srv=RE01` (résultats) et `?srv=RE02` (calendrier des examens) |
+| `apogee.u-bordeaux.fr` | deux services nommés par l'intranet : `?srv=RE01` (résultats), atteignable par le navigateur intégré et non extrait, et `?srv=RE02` (calendrier des examens), **lu depuis le 2026-12-03** par le widget Examens ([section 12](#12-apogée-de-bordeaux--le-calendrier-des-examens)) |
 | `moodle.u-bordeaux.fr` | plateforme pédagogique — **chronologie extraite** depuis le 2026-08-28. Entrée par `/login/index.php`, qui mène au WAYF de `idp-ubx`, lequel délègue au CAS |
 
 `ent.u-bordeaux.fr` **n'est plus traversé par la session** : chaque Blueprint ouvre directement son
@@ -868,6 +869,7 @@ qu'il ne surveille pas :
 | ADE de Bordeaux INP | le Blueprint `ukit.portail.bordeaux-inp.edt` de l'application | l'export d'une ressource se lit comme un calendrier |
 | PRONOTE de l'IUT de Bordeaux | `ukit.sonde.pronote` | la page publique mène à l'espace Étudiants ; l'export, lui, est derrière le CAS, que `cas-bordeaux` sonde déjà |
 | La base de publication | native | le manifeste se lit et ses empreintes correspondent |
+| Apogée de Bordeaux, calendrier des examens | **aucune** | rien : la panne du 2026-12-03 n'a été vue que par la sonde du lot 8. Sans identifiant, `?srv=RE02` rebondit sur le CAS en `gateway=true` (302) quand le dorsal répond, et rend `502` au bout de 50 s quand il est tombé : c'est ce qu'une sonde prouverait ([lot 8](phase-8/8-examens.md#limites-écrites)) |
 | Affluences, Croustillant, OpenFreeMap | **aucune** | ces sources ont un écran qui dit leur panne, et aucune ne porte de session ; en ajouter une est une ligne dans `sondes/sondes.json` |
 
 Les sondes prouvent qu'un formulaire est atteignable, pas qu'il se passe — le dossier d'un étudiant
@@ -1095,6 +1097,75 @@ d'où le bloc `optional`.
 leur session de service, la limite déjà écrite pour `mondossierweb`
 ([scolarite.md](features/scolarite.md#le-pendant-obligatoire--la-déconnexion-ferme-la-session-distante)).
 Le contrôle `lienDuMemeCompte` du lien PRONOTE reste donc entier.
+
+## 12. Apogée de Bordeaux — le calendrier des examens
+
+Sondé le 2026-12-03, en période de partiels, avec un compte étudiant réel du Collège ST
+([lot 8](phase-8/8-examens.md)).
+
+**Le chemin depuis l'ENT.** « Mes applications favorites » de l'intranet est rempli par
+`GET intranet.u-bordeaux.fr/api/getFavoris` (JSON : `items`, le catalogue des 57 applications, et
+`favoris`, les identifiants épinglés). L'entrée `42`, « Calendrier des examens » (« Consulter votre
+calendrier d'examen avec Apogée », catégorie *Enseignement*, `target: _blank`), pointe sur
+`https://apogee.u-bordeaux.fr/index.php?srv=RE02` — l'adresse que le catalogue publie déjà sous
+`services.examens`. Il n'y a pas d'autre chemin :
+
+- **`mondossierweb` n'a pas de vue « Calendrier des examens »** à Bordeaux : son menu porte
+  *Etat-civil*, *Informations annuelles*, *Adresses*, *Inscriptions*, *Notes & résultats*, *Aide* ;
+- **`apogee.u-bordeaux.fr/planning4/`** est l'HYPERPLANNING du collège Droit-Économie-Gestion
+  (Pessac), qui refuse un étudiant du Collège ST (403 après le CAS) : un homonyme, pas la source.
+
+**Le serveur.** `apogee.u-bordeaux.fr` est un Apache frontal qui répartit par chemin :
+`/ipweb/`, `/pjweb/`, `/reinscription/`, `/planning4/` vont à des applications qui répondent ;
+`index.php` (le répartiteur `?srv=`), `/planning/`, `/resultats/`, `/esup-pstage/` et même
+`/maintenance.html` vont à un même dorsal PHP. **Ce dorsal est tombé le 2026-12-03 de 12 h à
+14 h 08** : le frontal rendait `502 Proxy Error` au bout de 50 s, vu du poste et de quatre réseaux
+étrangers, pendant que la page « État des services numériques » de l'intranet affichait le
+calendrier « Ouvert ». Le CAS, lui, répondait. Une panne de cette source se lit donc sur Apogée, pas
+sur le CAS.
+
+**Le parcours**, mesuré au poste (Chromium sans fenêtre) :
+
+| Session au départ | Sauts | Arrivée sur `/planning/` |
+|---|---|---|
+| aucune | `index.php` → CAS en `gateway=true` → `index.php` → formulaire du CAS → `POST` → `index.php?ticket=` → `index.php` → `/planning/` | 3,2 s, soumission comprise |
+| session CAS seule (le cas du téléphone) | `index.php` → CAS `gateway=true` rend un ticket → `index.php` → `index.php` → `/planning/` | 1,3 s, sans formulaire |
+| session PHP d'Apogée | `index.php` → `/planning/` | 0,2 s |
+
+`/planning/` sans session renvoie à la racine (302) : l'entrée est le répartiteur, jamais la page.
+Le formulaire est celui de tout le CAS de Bordeaux (`#username`, `#password`, `input[type=submit]`,
+`#loginErrorsPanel` au refus).
+
+**La page** (« Planning personnel », application *PortailScol*, rendue par le serveur, un seul script
+qui ne fait que trier au clic) :
+
+- un en-tête au nom et au numéro de l'étudiant (`.ps-user-name`, `.ps-user-code`) ;
+- le titre `main.ps-container h1`, « Votre planning d'examens », et « *N* épreuve(s)
+  programmée(s) » au-dessus du tableau ;
+- `table.ps-table`, une ligne par épreuve, **déjà rendue dans l'ordre chronologique** (l'en-tête
+  Date porte `data-sort-default="asc"`, le tri du script ne joue qu'au clic) :
+
+| Colonne | Forme | Exemple inventé |
+|---|---|---|
+| Date | `dd/mm/aaaa` dans un badge ; la cellule porte `data-sort-value="dd/mm/aaaa HHhMM"` | `07/12/2026`, `07/12/2026 08h30` |
+| Heure début | `HHhMM` | `08h30` |
+| Durée | `XhYYmn` | `2h00mn` |
+| Épreuve / Matière | intitulé, nature, code entre parenthèses | `Algèbre linéaire et géométrie EX (4TMA301EX)` |
+| Bâtiment | campus et bâtiment | `Collège ST_A22` |
+| Salle | texte libre du service des examens | `Amphi A22 PAIR`, `Bâtiment A29 Salle 101 à 104 n° impairs` |
+| Place | un nombre, dans un badge | `37` |
+| N° Anonymat | un nombre, **le même sur toutes les lignes** | `118` |
+
+Ce qui change d'une épreuve à l'autre : tout, sauf le numéro d'anonymat. La salle n'a pas de forme
+fixe (un amphi et sa parité, une plage de salles, un nom long avec un sigle). **Ce qui n'a pas été
+vu**, faute de compte sans épreuve ou d'épreuve passée au 2026-12-03 : la page vide, et ce que la
+page fait d'une épreuve passée.
+
+**Le Blueprint** : [`ukit.portail.bordeaux.examens`](../blueprints/portails/ukit-portail-bordeaux-examens.blueprint.json),
+le widget de la rangée « Examens ». Il ne lit que trois choses : le titre (le repère), le nombre de
+lignes, et la date, l'heure et l'intitulé de la première. Le nom, le numéro, les salles et le numéro
+d'anonymat restent sur la page. Sa fixture, le balisage du serveur avec des valeurs inventées :
+[`fixtures/bordeaux-examens.html`](../blueprints/portails/fixtures/bordeaux-examens.html).
 
 ## Modèle d'erreur commun
 
