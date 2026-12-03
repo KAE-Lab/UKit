@@ -288,8 +288,20 @@ export default class SecureStoreService {
         }
     }
 
+    /**
+     * Retire l'entree de l'etablissement selectionne. Si la table ne se lit pas, elle s'efface en entier :
+     * a la deconnexion, garder la liste du compte qu'on quitte serait pire que perdre celles des autres
+     * etablissements, qu'une lecture suivante rend.
+     */
     static async deleteExamens(): Promise<boolean> {
-        return SecureStoreService.saveExamens(null);
+        if (await SecureStoreService.saveExamens(null)) return true;
+        try {
+            await SecureStore.deleteItemAsync(EXAMENS_KEY);
+            return true;
+        } catch (error) {
+            console.warn('[trousseau] epreuves non effacees', error);
+            return false;
+        }
     }
 
     static async deleteColdData(): Promise<boolean> {

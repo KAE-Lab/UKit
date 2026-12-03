@@ -88,7 +88,7 @@ relit tout de suite.
 - **les états vides ne concluent jamais** : « À lire sur Apogée » quand rien de lisible ne vient mais que
   des lignes n'ont pas pu être lues — jamais « Rien de publié » sur une page qui porte des lignes —,
   « Épreuves passées » (« Les 6 épreuves lues sur Apogée sont passées. Dernière lecture il y a 6 jours. »),
-  « Rien de publié » sur une page vide, « Pas encore lu » sans lecture gardée ; tous mènent à Apogée ;
+  « Rien de publié » sur une page vide, « Rien à montrer » sans lecture disponible ; tous mènent à Apogée ;
 - l'heure se relit chaque minute : une épreuve qui finit pendant que l'écran est ouvert le quitte ;
 - tirer vers le bas relit la page ; « Ouvrir Apogée » ferme la liste.
 
@@ -169,8 +169,15 @@ testés.
   plus la liste d'un autre.
 - **Une épreuve dont la ligne devenait illisible quittait le Planning et l'agenda** : elle reste tant que
   des lignes sont illisibles.
-- Et des mineurs : une table du trousseau qu'on n'a pas pu lire ne s'écrase plus (les autres
-  établissements y survivent) ; les gestes sur la mémoire passent un par un, et une lecture finie avant
+- **Une contre-relecture** a trouvé ce que ces corrections cassaient, corrigé à son tour : une épreuve
+  gardée à la place d'une ligne illisible comptait deux fois sur la rangée (la mémoire dit désormais
+  combien elle en a `retenues`), et l'écran disait « Absentes d'Apogée » d'une page dont les lignes
+  étaient là ; une épreuve sans code déplacée apparaissait deux fois, deux épreuves du même code se
+  confondaient ; une lecture sans en-tête gardait la liste d'un autre titulaire que le dossier ; un
+  échec remplaçait le compte d'une rangée à lignes illisibles ; à la déconnexion, une table illisible
+  s'efface en entier plutôt que de rester.
+- Et des mineurs : une table du trousseau qu'on n'a pas pu lire ne s'écrase plus à l'écriture (les
+  autres établissements y survivent) ; les gestes sur la mémoire passent un par un, et une lecture finie avant
   une déconnexion ne s'écrit plus après ; l'écran se relit chaque minute et a un état sans lecture gardée ;
   des identifiants refusés restent sur la rangée ; l'identifiant d'une épreuve dans l'agenda est une
   empreinte ; une lecture en vol ne sert plus un autre établissement après une bascule ; la doc du
@@ -190,7 +197,7 @@ testés.
 
 1. **Au poste** : la version 3 sur la vraie page, chemin froid, six épreuves dans les huit colonnes, la
    salle en HTML dans sa casse ; une première sonde en texte avait rendu les capitales.
-2. **Par `npm test`** : 1 804 tests ; le Blueprint sur la fixture et ses variantes (tableau vide,
+2. **Par `npm test`** : 1 806 tests ; le Blueprint sur la fixture et ses variantes (tableau vide,
    ligne de message seule ou au-dessus des épreuves, page sans tableau), puis la même page de bout en
    bout jusqu'aux épreuves ([le harnais](../../blueprints/portails/ukit-portail-bordeaux-examens.harnais.ts)).
 3. **Au banc** (`ukit`, build `ukit-dev-2026-11-25-barre-et-fonctionnalites`, compte de l'ENT) : la

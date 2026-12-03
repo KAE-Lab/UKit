@@ -163,7 +163,7 @@ describe('ce que l appareil garde', () => {
     const premiere = lire(ALGEBRE, PROBAS, PROG);
 
     it('garde la premiere lecture telle quelle', () => {
-        expect(retenir(null, premiere)).toEqual({ epreuves: premiere.epreuves, anonymat: '118', titulaire: null, luLe: LU_LE, sansEpreuveLe: null, illisibles: 0 });
+        expect(retenir(null, premiere)).toEqual({ epreuves: premiere.epreuves, anonymat: '118', titulaire: null, luLe: LU_LE, sansEpreuveLe: null, illisibles: 0, retenues: 0 });
     });
 
     it('suit la page : une epreuve retiree s en va, une salle changee se reprend, une heure changee est une autre epreuve', () => {
@@ -187,9 +187,11 @@ describe('ce que l appareil garde', () => {
         expect(vide.luLe).toBe(LU_LE);
         expect(vide.sansEpreuveLe).toBe(LU_LE + 60_000);
 
+        // Des lignes illisibles : la page porte encore des epreuves, la liste connue les represente, et
+        // l'ecran ne dit pas qu'elles ont disparu d'Apogee.
         const illisible = retenir(memoire, { epreuves: [], illisibles: 3, anonymat: null, titulaire: null, luLe: LU_LE + 60_000 });
         expect(illisible.epreuves).toEqual(memoire.epreuves);
-        expect(illisible.illisibles).toBe(3);
+        expect(illisible).toMatchObject({ illisibles: 3, retenues: 3, sansEpreuveLe: null });
 
         // La page qui se remplit de nouveau redevient la verite.
         expect(retenir(vide, { ...premiere, luLe: LU_LE + 120_000 }).sansEpreuveLe).toBeNull();
@@ -200,10 +202,24 @@ describe('ce que l appareil garde', () => {
         const probasIllisible = [...PROBAS.slice(0, 2), 'à définir', ...PROBAS.slice(3)] as unknown as typeof PROBAS;
         const suivante = retenir(memoire, { ...lire(ALGEBRE, probasIllisible, PROG), luLe: LU_LE + 1 });
 
-        expect(suivante.illisibles).toBe(1);
+        expect(suivante).toMatchObject({ illisibles: 1, retenues: 1 });
         expect(suivante.epreuves.map((e) => e.code)).toEqual(['4TMA301EX', '4TMA302EX', '4TIN305EX']);
         // Sans ligne illisible, la page redevient la verite : l'epreuve absente s'en va.
         expect(retenir(suivante, { ...lire(ALGEBRE, PROG), luLe: LU_LE + 2 }).epreuves.map((e) => e.code)).toEqual(['4TMA301EX', '4TIN305EX']);
+    });
+
+    it('reconnait une epreuve deplacee a son code, ou a son intitule sans code, et pas deux epreuves du meme code', () => {
+        const sansCode = ['09/12/2026 10h00', '10h00', '2h30mn', 'Projet tutoré', 'Collège ST_B8', 'Salle B8-101', '91', '118'] as const;
+        const deplace = ['10/12/2026 10h00', '10h00', '2h30mn', 'Projet tutoré', 'Collège ST_B8', 'Salle B8-101', '91', '118'] as const;
+        const casse = [...PROBAS.slice(0, 2), 'à définir', ...PROBAS.slice(3)] as unknown as typeof PROBAS;
+        const memoire = retenir(null, lire(ALGEBRE, PROBAS, sansCode));
+        expect(retenir(memoire, lire(ALGEBRE, casse, deplace)).epreuves.filter((e) => e.intitule === 'Projet tutoré')).toHaveLength(1);
+
+        // Deux parties d'une meme epreuve, meme code, deux heures : celle dont la ligne devient illisible reste.
+        const partie2 = ['07/12/2026 16h00', '16h00', '1h00mn', ALGEBRE[3], ...ALGEBRE.slice(4)] as unknown as typeof ALGEBRE;
+        const partie2Illisible = ['07/12/2026 16h00', '16h00', 'à définir', ALGEBRE[3], ...ALGEBRE.slice(4)] as unknown as typeof ALGEBRE;
+        const deuxParties = retenir(null, lire(ALGEBRE, partie2));
+        expect(retenir(deuxParties, lire(ALGEBRE, partie2Illisible)).epreuves).toHaveLength(2);
     });
 
     it('ne garde jamais la liste d un autre compte a la place de la nouvelle, meme vide', () => {
@@ -218,7 +234,7 @@ describe('ce que l appareil garde', () => {
 
     it('garde une lecture vide quand rien n etait connu : la page a repondu sans epreuve', () => {
         expect(retenir(null, { epreuves: [], illisibles: 0, anonymat: null, titulaire: null, luLe: LU_LE })).toEqual({
-            epreuves: [], anonymat: null, titulaire: null, luLe: LU_LE, sansEpreuveLe: null, illisibles: 0,
+            epreuves: [], anonymat: null, titulaire: null, luLe: LU_LE, sansEpreuveLe: null, illisibles: 0, retenues: 0,
         });
     });
 
