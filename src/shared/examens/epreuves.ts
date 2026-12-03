@@ -64,6 +64,11 @@ export interface MemoireDesEpreuves {
     readonly sansEpreuveLe: number | null;
     /** Les lignes illisibles de la derniere lecture. */
     readonly illisibles: number;
+    /**
+     * Les epreuves connues gardees a la place de lignes illisibles : elles sont deja dans la liste, et la
+     * rangee ne les compte pas deux fois (`illisibles - retenues` lignes restent inconnues).
+     */
+    readonly retenues: number;
 }
 
 /** La date et l'heure de l'attribut de tri : `dd/mm/aaaa HHhMM`, l'heure facultative. */
@@ -238,9 +243,26 @@ function autreTitulaire(memoire: MemoireDesEpreuves, lecture: LectureDesEpreuves
     return memoire.titulaire !== null && lecture.titulaire !== null && memoire.titulaire !== lecture.titulaire;
 }
 
-/** Une epreuve connue que la nouvelle lecture ne nomme ni par son identifiant, ni par son code. */
-function absenteDe(nouvelles: readonly Epreuve[], connue: Epreuve): boolean {
-    return !nouvelles.some((e) => e.id === connue.id || (e.code !== null && e.code === connue.code));
+/** Ce qui reconnait une epreuve deplacee : son code, ou son intitule quand la page n'en donne pas. */
+function cle(epreuve: Epreuve): string {
+    return epreuve.code ?? epreuve.intitule;
+}
+
+/**
+ * Une epreuve connue que la nouvelle lecture ne nomme pas : ni par son identifiant, ni par sa cle quand
+ * elle est seule de sa cle des deux cotes (une epreuve deplacee). Deux epreuves du meme code ne se
+ * reconnaissent que par leur identifiant : l'une ne fait pas disparaitre l'autre.
+ */
+function absenteDe(nouvelles: readonly Epreuve[], connues: readonly Epreuve[], connue: Epreuve): boolean {
+    if (nouvelles.some((e) => e.id === connue.id)) return false;
+    const seule = (liste: readonly Epreuve[]) => liste.filter((e) => cle(e) === cle(connue)).length === 1;
+    return !(seule(connues) && seule(nouvelles));
+}
+
+/** Les epreuves connues qui restent faute de pouvoir lire leur ligne : aucune sans ligne illisible. */
+function gardeesPourLesIllisibles(connue: MemoireDesEpreuves | null, lecture: LectureDesEpreuves): Epreuve[] {
+    if (connue === null || lecture.illisibles === 0) return [];
+    return connue.epreuves.filter((e) => absenteDe(lecture.epreuves, connue.epreuves, e));
 }
 
 /**
@@ -255,17 +277,22 @@ export function retenir(memoire: MemoireDesEpreuves | null, lecture: LectureDesE
     const connue = memoire !== null && memoire.epreuves.length > 0 && !autreTitulaire(memoire, lecture) ? memoire : null;
     const titulaire = lecture.titulaire ?? connue?.titulaire ?? null;
     if (connue === null || lecture.epreuves.length > 0) {
-        const gardees = connue !== null && lecture.illisibles > 0 ? connue.epreuves.filter((e) => absenteDe(lecture.epreuves, e)) : [];
+        const gardees = gardeesPourLesIllisibles(connue, lecture);
         return {
             epreuves: [...lecture.epreuves, ...gardees].sort((a, b) => a.debut - b.debut || a.intitule.localeCompare(b.intitule)),
-            anonymat: lecture.anonymat ?? (gardees.length > 0 ? connue?.anonymat ?? null : null),
+            anonymat: lecture.anonymat ?? (gardees.length > 0 && connue !== null ? connue.anonymat : null),
             titulaire,
             luLe: lecture.luLe,
             sansEpreuveLe: null,
             illisibles: lecture.illisibles,
+            retenues: gardees.length,
         };
     }
-    return { ...connue, titulaire, sansEpreuveLe: lecture.luLe, illisibles: lecture.illisibles };
+    // Rien de lisible : la liste connue reste. Des lignes illisibles disent que la page porte encore des
+    // epreuves, que la liste connue represente ; sans elles, la page n'en montre plus, et l'ecran le dit.
+    return lecture.illisibles > 0
+        ? { ...connue, titulaire, sansEpreuveLe: null, illisibles: lecture.illisibles, retenues: connue.epreuves.length }
+        : { ...connue, titulaire, sansEpreuveLe: lecture.luLe, illisibles: 0, retenues: 0 };
 }
 
 function lireEpreuve(brut: unknown): Epreuve | null {
@@ -292,6 +319,9 @@ function lireEpreuve(brut: unknown): Epreuve | null {
 }
 
 /** Ce que le trousseau rend, lu defensivement : une epreuve illisible s'ignore, un document illisible vaut `null`. */
+const chaineOuNull = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null);
+const entierPositif = (v: unknown): number => (typeof v === 'number' && v > 0 ? Math.floor(v) : 0);
+
 export function lireMemoire(brut: unknown): MemoireDesEpreuves | null {
     if (typeof brut !== 'object' || brut === null || Array.isArray(brut)) return null;
     const m = brut as Record<string, unknown>;
@@ -299,11 +329,12 @@ export function lireMemoire(brut: unknown): MemoireDesEpreuves | null {
     const epreuves = (m.epreuves as unknown[]).map(lireEpreuve).filter((e): e is Epreuve => e !== null);
     return {
         epreuves,
-        anonymat: typeof m.anonymat === 'string' && m.anonymat !== '' ? m.anonymat : null,
-        titulaire: typeof m.titulaire === 'string' && m.titulaire !== '' ? m.titulaire : null,
+        anonymat: chaineOuNull(m.anonymat),
+        titulaire: chaineOuNull(m.titulaire),
         luLe: m.luLe,
         sansEpreuveLe: typeof m.sansEpreuveLe === 'number' && Number.isFinite(m.sansEpreuveLe) ? m.sansEpreuveLe : null,
-        illisibles: typeof m.illisibles === 'number' && m.illisibles > 0 ? Math.floor(m.illisibles) : 0,
+        illisibles: entierPositif(m.illisibles),
+        retenues: entierPositif(m.retenues),
     };
 }
 

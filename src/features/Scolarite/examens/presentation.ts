@@ -19,6 +19,11 @@ export function detailDeLEpreuve(epreuve: Epreuve): string {
     return `${moment(epreuve.debut).format('ddd D MMM HH:mm')} — ${epreuve.intitule}`;
 }
 
+/** Les lignes illisibles qu'aucune epreuve gardee ne represente : elles comptent a part. */
+function inconnues(memoire: MemoireDesEpreuves): number {
+    return Math.max(0, memoire.illisibles - memoire.retenues);
+}
+
 /**
  * Les valeurs des widgets, la rangee Examens recomptee sur la liste gardee : ce qui est a venir, et la
  * premiere. Une ligne illisible compte comme a venir — on ne sait pas quand elle tombe, et compter moins
@@ -32,7 +37,7 @@ export function avecLesEpreuves(valeurs: ValeursWidgets, memoire: MemoireDesEpre
     return {
         ...valeurs,
         examens: {
-            nombre: prochaines.length + memoire.illisibles > 0 ? prochaines.length + memoire.illisibles : null,
+            nombre: prochaines.length + inconnues(memoire) > 0 ? prochaines.length + inconnues(memoire) : null,
             detail: premiere === undefined ? null : detailDeLEpreuve(premiere),
             luLe: valeurs.examens?.luLe ?? new Date(memoire.sansEpreuveLe ?? memoire.luLe).toISOString(),
         },
@@ -50,7 +55,8 @@ export function echecsAvecLesEpreuves<E>(
     memoire: MemoireDesEpreuves | null | undefined,
     reste: (echec: E) => boolean,
 ): Readonly<Partial<Record<PointWidget, E>>> {
-    if (memoire === null || memoire === undefined || memoire.epreuves.length === 0 || echecs.examens === undefined || reste(echecs.examens)) return echecs;
+    const rienDeGarde = memoire === null || memoire === undefined || (memoire.epreuves.length === 0 && memoire.illisibles === 0);
+    if (rienDeGarde || echecs.examens === undefined || reste(echecs.examens)) return echecs;
     const sans = { ...echecs };
     delete sans.examens;
     return sans;

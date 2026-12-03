@@ -172,7 +172,10 @@ export function enregistrerUneLecture(sorties: Readonly<Record<string, unknown>>
                 }
                 return;
             }
-            const memoire = retenir(lu.memoire, nouvelle);
+            // Une liste gardee d'un autre titulaire que le dossier ne sert de base a rien, meme quand cette
+            // lecture n'a pas d'en-tete pour le dire.
+            const base = lu.memoire !== null && lu.memoire.titulaire !== null && numero !== null && lu.memoire.titulaire !== numero ? null : lu.memoire;
+            const memoire = retenir(base, nouvelle);
             courant = { code: getCodeEtablissementActif(), memoire };
             await SecureStoreService.saveExamens(memoire);
         });
@@ -222,7 +225,7 @@ export function oublierLesEpreuves(options: { readonly toutes?: boolean } = {}):
             }
         }
     })).catch((erreur: unknown) => {
-        // La deconnexion ne s'arrete pas pour ca : la memoire est deja videe, le trousseau suivra.
+        // La deconnexion ne s'arrete pas pour ca : la memoire en cours est videe quoi qu'il arrive.
         console.warn(`[examens] oubli incomplet : ${erreur instanceof Error ? erreur.message : String(erreur)}`);
     });
 }

@@ -22,6 +22,7 @@ const MEMOIRE: MemoireDesEpreuves = {
     luLe: instant(3, 14, 30),
     sansEpreuveLe: null,
     illisibles: 0,
+    retenues: 0,
 };
 
 const VALEUR_DU_BLUEPRINT = { nombre: 3, detail: '07/12/2026 08h30 — Matière 4TMA301EX EX (4TMA301EX)', luLe: new Date(instant(3, 14, 30)).toISOString() };
@@ -43,6 +44,8 @@ describe('la rangee Examens', () => {
 
     it('compte une ligne illisible comme a venir : la rangee ne dit jamais moins que la page', () => {
         expect(avecLesEpreuves({}, { ...MEMOIRE, illisibles: 2 }, instant(7, 11)).examens?.nombre).toBe(4);
+        // Une epreuve gardee a la place d'une ligne illisible ne compte pas deux fois.
+        expect(avecLesEpreuves({}, { ...MEMOIRE, illisibles: 1, retenues: 1 }, instant(6, 11)).examens?.nombre).toBe(3);
         expect(avecLesEpreuves({}, { ...MEMOIRE, epreuves: [], illisibles: 5 }, instant(7, 11)).examens).toMatchObject({ nombre: 5, detail: null });
     });
 
@@ -75,6 +78,10 @@ describe('l echec de la rangee', () => {
         expect(echecsAvecLesEpreuves(ECHECS, { ...MEMOIRE, epreuves: [] }, ressaisie)).toBe(ECHECS);
         const refus = { examens: 'identifiants' };
         expect(echecsAvecLesEpreuves(refus, MEMOIRE, ressaisie)).toBe(refus);
+    });
+
+    it('cede aussi a des lignes seulement illisibles : la rangee garde leur compte', () => {
+        expect(echecsAvecLesEpreuves(ECHECS, { ...MEMOIRE, epreuves: [], illisibles: 5 }, ressaisie)).toEqual({ messagerie: 'hors ligne' });
     });
 });
 
