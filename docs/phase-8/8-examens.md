@@ -47,7 +47,8 @@ aucune date, heure, durée, intitulé, bâtiment, salle, place ni numéro en com
 ### 2. Le Blueprint
 
 [`ukit.portail.bordeaux.examens`](../../blueprints/portails/ukit-portail-bordeaux-examens.blueprint.json),
-version 1, **sans `min_engine`**. Le parcours de connexion est celui de Moodle (pause après le
+version 2, **sans `min_engine`** (la 1, publiée le matin, citait en exemple une heure, une durée et
+un bâtiment de la page sondée ; la 2 n'en change que la description). Le parcours de connexion est celui de Moodle (pause après le
 `navigate` qui rebondit, union « formulaire ou page utile », garde `#loginErrorsPanel`, une seule
 attente de la page utile pour les deux branches) ; la lecture tient en quatre valeurs — le titre, le
 nombre de lignes à huit cellules (une ligne de message en `colspan` n'est pas une épreuve), la date
@@ -110,7 +111,7 @@ celle du dépôt hors `portail_widgets`, et le manifeste, vide depuis la 6.3.1, 
    request fusionnée par rebase (les vérifications de `main` l'exigent) ; ni le socle ni la ligne n'y
    vont, la 7.0 les porte ;
 2. depuis `main`, `npm run blueprints:publish -- --dry-run`, qui doit annoncer
-   `ukit.portail.bordeaux.examens` 1 seul, hors socle, puis `npm run blueprints:publish` ;
+   `ukit.portail.bordeaux.examens` seul, hors socle, puis `npm run blueprints:publish` ;
 3. la ligne `bordeaux` **seule**, jamais le fichier entier, **prise sur `feat/examens`** (ou
    `prochaine-version` une fois fusionnée) : sur `main`, la ligne n'a pas `examens`, et la rejouer
    ne changerait rien. Le garde porte sur le nom du Blueprint : `services` nomme déjà une porte
@@ -144,7 +145,7 @@ rangée chez tous.
 **Faite le 2026-12-03**, après le banc et la relecture : la pull request #52 (le Blueprint, son test,
 sa fixture et `versions.json`) fusionnée par rebase dans `main`, vérifications vertes ; depuis
 `main`, `--dry-run` puis la publication, `ukit.portail.bordeaux.examens` 1 seul, hors socle
-(7 193 octets) ; le manifeste servi l'annonce, et l'empreinte du fichier servi est celle du dépôt.
+(7 193 octets), puis la version 2 par la pull request #53, de la même façon ; le manifeste servi l'annonce, et l'empreinte du fichier servi est celle du dépôt.
 Puis la ligne `bordeaux`, prise sur `feat/examens`, répétée en transaction annulée (seul
 `portail_widgets` change), appliquée ; relue par l'API publique avec la clé de l'application, elle
 nomme le widget, et elle est identique, colonne par colonne, à celle du dépôt.
