@@ -4,125 +4,26 @@
  *
  * Le fichier joue une WebView sur l'appareil, que la suite ne peut pas monter. Ce qu'elle peut
  * verifier, c'est que **ses selecteurs lisent cette page-la** et que ses sorties deviennent la bonne
- * rangee. Le harnais rejoue donc les lectures du step `planning` avec l'analyseur CSS du moteur
- * (`extractHtml` : htmlparser2 et css-select, du CSS standard comme `querySelectorAll`), en reprenant
- * la semantique de l'agent embarque — `count` compte, `list` lit chaque correspondance sans lever,
- * `text` lit la premiere —, puis rend les `outputs` du fichier avec le moteur de gabarits du moteur.
- *
- * Le texte visible approche `innerText().trim()` : balises retirees, entites decodees, blancs reduits.
- * Assez pour des cellules de tableau, pas pour une mise en page ; le banc juge le reste.
+ * rangee — et, depuis la version 3, les huit colonnes de la liste. Le harnais
+ * (ukit-portail-bordeaux-examens.harnais.ts) rejoue les lectures du step `planning` avec l'analyseur CSS
+ * du moteur, puis rend les `outputs` du fichier avec son moteur de gabarits.
  */
 
-import { extractHtml, renderValue } from '@aetherius/engine';
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { projeterWidget } from '../../src/features/Scolarite/widgets/projection';
 import blueprint from './ukit-portail-bordeaux-examens.blueprint.json';
-
-// Relatif a la racine du depot, ou vitest est lance : la meme convention que socle.test.ts.
-const PAGE = readFileSync('blueprints/portails/fixtures/bordeaux-examens.html', 'utf8');
-
-/** Le tableau sans ligne, derive de la capture. */
-const TABLEAU_VIDE = PAGE.replace(/<tbody>[\s\S]*<\/tbody>/, '<tbody>\n        </tbody>');
-
-/** Le tableau dont la seule ligne est un message, la forme habituelle d'un tableau vide. Jamais vue. */
-const LIGNE_DE_MESSAGE = PAGE.replace(
-    /<tbody>[\s\S]*<\/tbody>/,
-    '<tbody>\n<tr><td colspan="8">Message inventé</td></tr>\n</tbody>',
-);
-
-/**
- * Le gabarit sans tableau, derive de la capture : la forme que prendrait la page vide, ou un message
- * d'erreur, si le serveur remplace le tableau par une alerte de sa feuille de style. Jamais vue.
- */
-const SANS_TABLEAU = PAGE.replace(
-    /<div class="ps-table-toolbar">[\s\S]*?<\/table>\s*<\/div>/,
-    '<div class="ps-alert ps-alert-info">Message inventé</div>',
-);
-
-/**
- * La page d'erreur du frontal, relevee pendant la panne du 2026-12-03. Elle arrivait au bout de 50 s,
- * apres le plafond du `navigate` (30 s) qui cede le premier ; un frontal qui la rendrait plus vite
- * tomberait sur l'attente d'ouverture, et c'est ce cas-la que la suite verifie.
- */
-const PROXY_502 = `<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
-<html><head><title>502 Proxy Error</title></head><body><h1>Proxy Error</h1>
-<p>The proxy server received an invalid response from an upstream server.</p></body></html>`;
-
-interface SpecLecture {
-    readonly selector: string;
-    readonly as?: string;
-    readonly item?: string;
-    readonly attr?: string;
-}
-
-interface Step {
-    readonly id?: string;
-    readonly action: string;
-    readonly selector?: string;
-    readonly outputs?: Readonly<Record<string, SpecLecture>>;
-}
-
-const STEPS = blueprint.steps as readonly Step[];
-
-const ENTITES: Readonly<Record<string, string>> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
-
-function texteVisible(html: string): string {
-    return html
-        .replace(/<br\s*\/?>/gi, '\n')
-        .replace(/<[^>]+>/g, ' ')
-        .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (tout, code: string) => {
-            if (/^#x/i.test(code)) return String.fromCodePoint(parseInt(code.slice(2), 16));
-            if (code.startsWith('#')) return String.fromCodePoint(Number(code.slice(1)));
-            return ENTITES[code.toLowerCase()] ?? tout;
-        })
-        .replace(/[ \t\r\f\v ]+/g, ' ')
-        .replace(/ ?\n ?/g, '\n')
-        .trim();
-}
-
-/** Les correspondances d'un selecteur, rendues comme l'agent rendrait `item` (texte ou attribut). */
-function lire(html: string, selecteur: string, item: string, attribut?: string): string[] {
-    if (item === 'attr') {
-        return extractHtml(html, { x: { from: 'html', selector: `${selecteur}::attr(${attribut})` } }).x as string[];
-    }
-    return (extractHtml(html, { x: { from: 'html', selector: selecteur } }).x as string[]).map(texteVisible);
-}
-
-/** Le step `extract` nomme, joue sur une page comme l'agent embarque le jouerait. */
-function jouerExtraction(html: string, id: string): Record<string, unknown> {
-    const step = STEPS.find((candidat) => candidat.id === id);
-    if (step?.outputs === undefined) throw new Error(`pas de step extract « ${id} »`);
-
-    const sorties: Record<string, unknown> = {};
-    for (const [nom, spec] of Object.entries(step.outputs)) {
-        const as = spec.as ?? 'text';
-        if (as === 'count') {
-            sorties[nom] = lire(html, spec.selector, 'text').length;
-        } else if (as === 'list') {
-            sorties[nom] = lire(html, spec.selector, spec.item ?? 'text', spec.attr);
-        } else {
-            const valeurs = lire(html, spec.selector, as, spec.attr);
-            // `text` attend puis leve quand rien ne correspond : la suite le traduit par une exception.
-            if (valeurs.length === 0) throw new Error(`extract: no element matched ${JSON.stringify(spec.selector)}`);
-            sorties[nom] = valeurs[0];
-        }
-    }
-    return sorties;
-}
-
-/** Les `outputs` du fichier, rendus par le moteur a partir des lectures du step `planning`. */
-function sorties(html: string): Record<string, unknown> {
-    return renderValue(blueprint.outputs, { steps: { planning: jouerExtraction(html, 'planning') } }) as Record<string, unknown>;
-}
-
-/** L'attente qui precede la lecture : l'union « le formulaire, ou la page utile ». */
-function attenteDOuverture(): string {
-    const attente = STEPS.find((step) => step.action === 'wait_for' && step.selector?.includes('#username'));
-    if (attente?.selector === undefined) throw new Error('pas d attente d ouverture');
-    return attente.selector;
-}
+import {
+    attenteDOuverture,
+    jouerExtraction,
+    LIGNE_DE_MESSAGE,
+    lire,
+    PAGE,
+    PROXY_502,
+    SANS_TABLEAU,
+    sorties,
+    TABLEAU_VIDE,
+} from './ukit-portail-bordeaux-examens.harnais';
 
 const LU_LE = '2026-12-03T14:30:00.000Z';
 
@@ -161,7 +62,7 @@ describe('ukit.portail.bordeaux.examens, sur le planning capture', () => {
     ])('%s ne dit jamais « aucun examen » : la rangee redevient une porte', (_cas, page) => {
         const rendu = sorties(page);
 
-        expect(rendu).toEqual({ repere: '', nombre: null, detail: '' });
+        expect(rendu).toMatchObject({ repere: '', nombre: null, detail: '' });
         expect(projeterWidget(rendu, LU_LE)).toEqual({ nombre: null, detail: null, luLe: LU_LE });
     });
 
@@ -181,9 +82,57 @@ describe('ukit.portail.bordeaux.examens, sur le planning capture', () => {
         expect(() => jouerExtraction(PROXY_502, 'planning')).toThrow(/no element matched/);
     });
 
-    it('ne lit rien de la page que le contrat de widget ne demande pas', () => {
-        // Le nom, le numero etudiant, la salle et le numero d'anonymat restent sur la page : la rangee
-        // n'en a pas l'usage, et une sortie de run peut finir dans un journal.
-        expect(Object.keys(blueprint.outputs).sort()).toEqual(['detail', 'nombre', 'repere']);
+    it('ne lit que le contrat de widget, les huit colonnes et le numero etudiant, jamais le nom', () => {
+        // Le numero sert a l'application a ecarter le planning d'un autre compte ; le nom reste sur la page.
+        // Rien n'est journalise (`debug: false`).
+        expect(Object.keys(blueprint.outputs).sort()).toEqual([
+            'anonymats', 'batiments', 'dates', 'detail', 'durees', 'heures', 'intitules', 'nombre', 'places', 'repere', 'salles', 'titulaire',
+        ]);
+        expect(JSON.stringify(blueprint.steps)).not.toMatch(/ps-user-name|ps-user-avatar/);
+        expect(sorties(PAGE).titulaire).toEqual(['N° 00000000']);
+        expect(blueprint.options.debug).toBe(false);
+    });
+});
+
+describe('ukit.portail.bordeaux.examens, la liste des epreuves (version 3)', () => {
+    const COLONNES = ['dates', 'heures', 'durees', 'intitules', 'batiments', 'salles', 'places', 'anonymats'];
+
+    it('rend huit colonnes paralleles, une valeur par epreuve, dans l ordre des lignes', () => {
+        const rendu = sorties(PAGE);
+
+        for (const colonne of COLONNES) expect(rendu[colonne], colonne).toHaveLength(6);
+        expect((rendu.dates as string[])[1]).toBe('07/12/2026 14h00');
+        expect((rendu.heures as string[])[1]).toBe('14h00');
+        expect((rendu.durees as string[])[1]).toBe('1h00mn');
+        expect((rendu.intitules as string[])[1]).toBe('Probabilités et statistiques EX (4TMA302EX)');
+        expect((rendu.batiments as string[])[1]).toBe('Collège ST_A29');
+        expect((rendu.places as string[])[1]).toBe('203');
+        expect((rendu.anonymats as string[])[1]).toBe('118');
+    });
+
+    it('lit la salle en HTML, la ou la feuille de style la met en capitales a l ecran', () => {
+        const salle = (sorties(PAGE).salles as string[])[0];
+
+        expect(salle).toBe('<span class="ps-badge ps-badge-info">Amphi A22 PAIR</span>');
+    });
+
+    it.each([
+        ['un tableau sans ligne', TABLEAU_VIDE],
+        ['un tableau dont la seule ligne est un message', LIGNE_DE_MESSAGE],
+        ['une page sans tableau', SANS_TABLEAU],
+    ])('%s rend huit colonnes vides', (_cas, page) => {
+        const rendu = sorties(page);
+
+        for (const colonne of COLONNES) expect(rendu[colonne], colonne).toEqual([]);
+    });
+
+    it('une ligne de message au-dessus des epreuves ne decale aucune colonne, et la rangee nomme la premiere epreuve', () => {
+        const page = PAGE.replace('<tbody>', '<tbody>\n<tr><td colspan="8">Message inventé</td></tr>');
+        const rendu = sorties(page);
+
+        for (const colonne of COLONNES) expect(rendu[colonne], colonne).toHaveLength(6);
+        expect((rendu.dates as string[])[0]).toBe('07/12/2026 08h30');
+        // La version 2 levait ici : `first` sur la cellule d'une premiere ligne qui n'avait pas de quatrieme.
+        expect(rendu.detail).toBe('07/12/2026 08h30 — Algèbre linéaire et géométrie EX (4TMA301EX)');
     });
 });
