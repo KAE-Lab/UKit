@@ -50,8 +50,8 @@ aucune date, heure, durée, intitulé, bâtiment, salle, place ni numéro en com
 version 1, **sans `min_engine`**. Le parcours de connexion est celui de Moodle (pause après le
 `navigate` qui rebondit, union « formulaire ou page utile », garde `#loginErrorsPanel`, une seule
 attente de la page utile pour les deux branches) ; la lecture tient en quatre valeurs — le titre, le
-nombre de lignes du tableau, la date et l'intitulé de la première — projetées sur le contrat des
-widgets (`repere`, `nombre`, `detail`).
+nombre de lignes à huit cellules (une ligne de message en `colspan` n'est pas une épreuve), la date
+et l'intitulé de la première — projetées sur le contrat des widgets (`repere`, `nombre`, `detail`).
 
 **Zéro n'est jamais une réponse.** Un tableau vide ou absent ne distingue pas « rien de prévu » de
 « rien de publié encore » : un master dont la session est en janvier, n'importe qui en avril avant le
@@ -62,7 +62,7 @@ sans ligne.
 | La page | Sorties | La rangée |
 |---|---|---|
 | un tableau avec des lignes | `nombre` = les lignes, `detail` = la première | « 6 examens à venir », la première dessous |
-| un tableau sans ligne, ou pas de tableau (la page vide qu'on n'a pas vue, une erreur dans le gabarit) | ni repère ni nombre | une porte : « Examens », « Dates d'examens » |
+| un tableau sans ligne, une seule ligne de message, ou pas de tableau (la page vide qu'on n'a pas vue, une erreur dans le gabarit) | ni repère ni nombre | une porte : « Examens », « Dates d'examens » |
 | une page rendue qui n'est ni le formulaire ni le planning | échec `EXAMENS_INDISPONIBLE` | « indisponible », réessayable depuis la 6.1 |
 | un dorsal muet, comme le 2026-12-03 (`502` au bout de 50 s) | le `navigate` cède à 30 s, `unavailable` | « indisponible » ou « portail lent » (6.3), réessayable |
 
@@ -113,19 +113,31 @@ celle du dépôt hors `portail_widgets`, et le manifeste, vide depuis la 6.3.1, 
    `ukit.portail.bordeaux.examens` 1 seul, hors socle, puis `npm run blueprints:publish` ;
 3. la ligne `bordeaux` **seule**, jamais le fichier entier, **prise sur `feat/examens`** (ou
    `prochaine-version` une fois fusionnée) : sur `main`, la ligne n'a pas `examens`, et la rejouer
-   ne changerait rien. Répétée d'abord dans une transaction annulée, qui ne doit changer que
-   `portail_widgets` :
+   ne changerait rien. Le garde porte sur le nom du Blueprint : `services` nomme déjà une porte
+   `examens` dans les deux versions de la ligne. Répétée d'abord dans une transaction annulée, qui
+   ne doit changer que `portail_widgets` :
    ```bash
    git show origin/feat/examens:supabase/etablissements.sql \
      | awk '/^-- Universite de Bordeaux — l.etablissement historique/{f=1} f; f && /alias *= excluded.alias;/{exit}' > /tmp/bordeaux.sql
-   grep -q '"examens"' /tmp/bordeaux.sql && psql "$URL_DE_LA_BASE" -v ON_ERROR_STOP=1 -f /tmp/bordeaux.sql
+   grep -q 'ukit.portail.bordeaux.examens' /tmp/bordeaux.sql \
+     && psql "$URL_DE_LA_BASE" -v ON_ERROR_STOP=1 <<'SQL'
+   begin;
+   create temp table avant as select * from etablissements where code = 'bordeaux';
+   \i /tmp/bordeaux.sql
+   select a.key from jsonb_each((select to_jsonb(x) from avant x)) a
+     join jsonb_each((select to_jsonb(e) from etablissements e where code = 'bordeaux')) b using (key)
+    where a.value is distinct from b.value;          -- attendu : portail_widgets, seul
+   rollback;
+   SQL
+   grep -q 'ukit.portail.bordeaux.examens' /tmp/bordeaux.sql \
+     && psql "$URL_DE_LA_BASE" -v ON_ERROR_STOP=1 -f /tmp/bordeaux.sql
    ```
 4. la lecture : `select portail_widgets from etablissements where code = 'bordeaux';`, et le
    manifeste servi.
 
 **Revenir en arrière** se fait **dans l'ordre inverse** : la ligne d'abord, prise sur `main` (la
-même commande avec `git show origin/main:…`, et `grep -q` inversé : elle ne doit pas nommer
-`examens`), le Blueprint ensuite (`npm run blueprints:publish -- --desactiver
+même commande avec `git show origin/main:…` ; elle ne doit pas nommer
+`ukit.portail.bordeaux.examens`), le Blueprint ensuite (`npm run blueprints:publish -- --desactiver
 ukit.portail.bordeaux.examens`). Une ligne qui nommerait un Blueprint désactivé ferait échouer la
 rangée chez tous.
 
