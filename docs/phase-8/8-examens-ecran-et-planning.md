@@ -43,6 +43,14 @@ jamais : la rangée ne peut pas échouer à cause de la liste.
 une ligne de message au-dessus des épreuves aurait fait lever `first` sur une liste vide, et échouer la
 rangée. Le test qui joue la liste l'a montré ; la version 3 nomme la première ligne à huit cellules.
 
+**Publiée le 2026-12-03**, selon la marche de la [première moitié](8-examens.md#4-la-publication),
+après la relecture : la pull request #54 (le Blueprint, son test, son harnais et `versions.json`)
+fusionnée par rebase dans `main`, vérifications vertes ; depuis `main`, `--dry-run` puis la publication,
+`ukit.portail.bordeaux.examens` 3 seul, hors socle (11 625 octets) ; le manifeste servi l'annonce, et
+l'empreinte du fichier servi est celle du dépôt. La ligne de catalogue ne bouge pas. **La livraison
+jouée au banc**, comme la reçoit une version installée : la version embarquée abaissée le temps de
+l'essai, le panneau Blueprints a dit « v3 distant », et le run a rempli l'écran (7,5 s).
+
 ### 2. Ce que l'appareil garde
 
 [`shared/examens`](../../src/shared/examens/index.ts), le magasin, et
