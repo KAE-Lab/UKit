@@ -35,7 +35,11 @@ const SANS_TABLEAU = PAGE.replace(
     '<div class="ps-alert ps-alert-info">Message inventé</div>',
 );
 
-/** La reponse du frontal pendant la panne du 2026-12-03 : le dorsal PHP ne repondait plus. */
+/**
+ * La page d'erreur du frontal, relevee pendant la panne du 2026-12-03. Elle arrivait au bout de 50 s,
+ * apres le plafond du `navigate` (30 s) qui cede le premier ; un frontal qui la rendrait plus vite
+ * tomberait sur l'attente d'ouverture, et c'est ce cas-la que la suite verifie.
+ */
 const PROXY_502 = `<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
 <html><head><title>502 Proxy Error</title></head><body><h1>Proxy Error</h1>
 <p>The proxy server received an invalid response from an upstream server.</p></body></html>`;
@@ -141,22 +145,23 @@ describe('ukit.portail.bordeaux.examens, sur le planning capture', () => {
         expect([...quand].sort((a, b) => cle(a).localeCompare(cle(b)))).toEqual(quand);
     });
 
-    it('un tableau sans ligne se lit « aucun examen »', () => {
-        const rendu = sorties(TABLEAU_VIDE);
-
-        expect(rendu.nombre).toBe(0);
-        expect(rendu.detail).toBe('');
-        expect(projeterWidget(rendu, LU_LE)).toEqual({ nombre: 0, detail: null, luLe: LU_LE });
-    });
-
-    it('une page sans tableau ne dit jamais « aucun examen » : la rangee redevient une porte', () => {
-        // La page vide n'a pas ete vue, et un message d'erreur dans le gabarit lui ressemblerait. Un
-        // « aucun examen » faux ferait manquer une epreuve ; une porte muette ne trompe personne.
-        expect(SANS_TABLEAU).not.toContain('ps-table');
-        const rendu = sorties(SANS_TABLEAU);
+    // Zero n'est jamais une reponse : un tableau vide ou absent ne distingue pas « rien de prevu » de
+    // « rien de publie encore ». Un « aucun examen » faux ferait manquer une epreuve ; une porte muette
+    // ne trompe personne.
+    it.each([
+        ['un tableau sans ligne', TABLEAU_VIDE],
+        ['une page sans tableau', SANS_TABLEAU],
+    ])('%s ne dit jamais « aucun examen » : la rangee redevient une porte', (_cas, page) => {
+        const rendu = sorties(page);
 
         expect(rendu).toEqual({ repere: '', nombre: null, detail: '' });
         expect(projeterWidget(rendu, LU_LE)).toEqual({ nombre: null, detail: null, luLe: LU_LE });
+    });
+
+    it('les deux pages derivees sont bien ce qu elles disent', () => {
+        expect(lire(TABLEAU_VIDE, 'table.ps-table thead th', 'text')).toHaveLength(8);
+        expect(lire(TABLEAU_VIDE, 'table.ps-table tbody tr', 'text')).toHaveLength(0);
+        expect(SANS_TABLEAU).not.toContain('ps-table');
     });
 
     it('l attente d ouverture reconnait le planning, et pas la page du frontal en panne', () => {
@@ -165,7 +170,7 @@ describe('ukit.portail.bordeaux.examens, sur le planning capture', () => {
         expect(lire(PAGE, attente, 'text')).toHaveLength(1);
         expect(lire(PROXY_502, attente, 'text')).toHaveLength(0);
         // Sans titre de planning, le repere leve : le run echoue sur son attente nommee
-        // (EXAMENS_INDISPONIBLE) bien avant, et la rangee ne dit jamais « aucun examen » sur une panne.
+        // (EXAMENS_INDISPONIBLE) bien avant, et la rangee ne dit rien de faux sur une panne.
         expect(() => jouerExtraction(PROXY_502, 'planning')).toThrow(/no element matched/);
     });
 
