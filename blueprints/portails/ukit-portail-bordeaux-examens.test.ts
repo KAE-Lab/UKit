@@ -26,6 +26,12 @@ const PAGE = readFileSync('blueprints/portails/fixtures/bordeaux-examens.html', 
 /** Le tableau sans ligne, derive de la capture. */
 const TABLEAU_VIDE = PAGE.replace(/<tbody>[\s\S]*<\/tbody>/, '<tbody>\n        </tbody>');
 
+/** Le tableau dont la seule ligne est un message, la forme habituelle d'un tableau vide. Jamais vue. */
+const LIGNE_DE_MESSAGE = PAGE.replace(
+    /<tbody>[\s\S]*<\/tbody>/,
+    '<tbody>\n<tr><td colspan="8">Message inventé</td></tr>\n</tbody>',
+);
+
 /**
  * Le gabarit sans tableau, derive de la capture : la forme que prendrait la page vide, ou un message
  * d'erreur, si le serveur remplace le tableau par une alerte de sa feuille de style. Jamais vue.
@@ -150,6 +156,7 @@ describe('ukit.portail.bordeaux.examens, sur le planning capture', () => {
     // ne trompe personne.
     it.each([
         ['un tableau sans ligne', TABLEAU_VIDE],
+        ['un tableau dont la seule ligne est un message', LIGNE_DE_MESSAGE],
         ['une page sans tableau', SANS_TABLEAU],
     ])('%s ne dit jamais « aucun examen » : la rangee redevient une porte', (_cas, page) => {
         const rendu = sorties(page);
