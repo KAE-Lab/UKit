@@ -86,7 +86,7 @@ describe('ukit.portail.bordeaux.examens, sur le planning capture', () => {
         // Le numero sert a l'application a ecarter le planning d'un autre compte ; le nom reste sur la page.
         // Rien n'est journalise (`debug: false`).
         expect(Object.keys(blueprint.outputs).sort()).toEqual([
-            'anonymats', 'batiments', 'dates', 'detail', 'durees', 'heures', 'intitules', 'nombre', 'places', 'repere', 'salles', 'titulaire',
+            'anonymats', 'batiments', 'dates', 'detail', 'durees', 'heures', 'intitules', 'jours', 'nombre', 'places', 'repere', 'salles', 'titulaire',
         ]);
         expect(JSON.stringify(blueprint.steps)).not.toMatch(/ps-user-name|ps-user-avatar/);
         expect(sorties(PAGE).titulaire).toEqual(['N° 00000000']);
@@ -95,13 +95,14 @@ describe('ukit.portail.bordeaux.examens, sur le planning capture', () => {
 });
 
 describe('ukit.portail.bordeaux.examens, la liste des epreuves (version 3)', () => {
-    const COLONNES = ['dates', 'heures', 'durees', 'intitules', 'batiments', 'salles', 'places', 'anonymats'];
+    const COLONNES = ['dates', 'jours', 'heures', 'durees', 'intitules', 'batiments', 'salles', 'places', 'anonymats'];
 
     it('rend huit colonnes paralleles, une valeur par epreuve, dans l ordre des lignes', () => {
         const rendu = sorties(PAGE);
 
         for (const colonne of COLONNES) expect(rendu[colonne], colonne).toHaveLength(6);
         expect((rendu.dates as string[])[1]).toBe('07/12/2026 14h00');
+        expect((rendu.jours as string[])[1]).toBe('07/12/2026');
         expect((rendu.heures as string[])[1]).toBe('14h00');
         expect((rendu.durees as string[])[1]).toBe('1h00mn');
         expect((rendu.intitules as string[])[1]).toBe('Probabilités et statistiques EX (4TMA302EX)');
