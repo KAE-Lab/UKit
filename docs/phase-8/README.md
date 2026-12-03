@@ -186,6 +186,7 @@ la 7.0.
 |---|---|
 | 0. La console | **livré le 2026-11-25**, en ligne sur https://kae-lab.github.io/UKit/ ([spécification](0-console.md)) |
 | 7.0 | **ouverte le 2026-11-25**, en sept lots, ci-dessous |
+| 8. Le calendrier des examens | **ouvert le 2026-12-03**, hors des sept lots : la rangée « Examens » de la Scolarité allumée sans release (Blueprint et ligne de catalogue), puis, à venir, l'écran des épreuves et leur place dans le Planning ([spécification](8-examens.md)) |
 | 7.1 | à ouvrir, après la 7.0 |
 | 7.2 | à ouvrir, après la 7.1 |
 

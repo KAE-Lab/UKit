@@ -118,6 +118,7 @@ export const SOCLE: Readonly<Record<string, Etablissement>> = {
         portailWidgets: {
             messagerie: { blueprint: 'ukit.portail.bordeaux.messagerie', peremptionMin: null },
             moodle: { blueprint: 'ukit.portail.bordeaux.moodle', peremptionMin: null },
+            examens: { blueprint: 'ukit.portail.bordeaux.examens', peremptionMin: null },
         },
         celcatDomaine: 'https://celcat.u-bordeaux.fr/calendar',
         celcatResTypes: { groupes: '103', salles: '102' },

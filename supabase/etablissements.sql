@@ -50,12 +50,13 @@ insert into public.etablissements (
     true,
     'ukit.portail.bordeaux.dossier',
     'ukit.portail.bordeaux.messagerie',
-    -- Les widgets remplis. `notes` et `examens` n'y sont PAS, et ce n'est pas un oubli : leur donnee
-    -- n'existe pas encore — les resultats tombent en bloc en fin de semestre, il n'y a pas de
-    -- calendrier d'epreuves avant la rentree. Leurs rangees s'affichent quand meme et ouvrent leur
-    -- porte (`services.notes` / `services.examens`). Le jour ou la source existe, elle s'ajoute ici.
+    -- Les widgets remplis. `notes` n'y est PAS, et ce n'est pas un oubli : les resultats tombent en
+    -- bloc en fin de semestre, et sa rangee ouvre sa porte (`services.notes`) en attendant.
+    -- `examens` y est depuis le 2026-12-03 : le planning d'Apogee a ete sonde rempli, en periode de
+    -- partiels (docs/phase-8/8-examens.md). Le Blueprint se publie AVANT cette ligne.
     '{"messagerie": {"blueprint": "ukit.portail.bordeaux.messagerie"},
-      "moodle":     {"blueprint": "ukit.portail.bordeaux.moodle"}}'::jsonb,
+      "moodle":     {"blueprint": "ukit.portail.bordeaux.moodle"},
+      "examens":    {"blueprint": "ukit.portail.bordeaux.examens"}}'::jsonb,
     -- ReNARD, mesure le 2026-08-29. C'est le SEUL des trois etablissements a en declarer un, et la
     -- raison est technique et non contractuelle : l'adresse d'une piece y est deterministe
     -- (/document/<base64 du fournisseur et de l'annee>/lang), donc rejouable, la ou celles de l'INP

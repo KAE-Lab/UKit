@@ -199,7 +199,7 @@ que son service a à annoncer.
 | **Messagerie** | tuile | messages non lus | messages non lus |
 | **Moodle** | tuile | échéances de la chronologie | *bientôt* |
 | **Notes et résultats** | rangée | *bientôt* | *pas porté ici* |
-| **Examens** | rangée | *bientôt* | *pas porté ici* |
+| **Examens** | rangée | épreuves programmées, la première nommée (depuis le 2026-12-03) | *pas porté ici* |
 
 #### La grille : trois formes, et la forme veut dire quelque chose
 
@@ -1166,15 +1166,20 @@ et l'action disparaît — mieux vaut dire honnêtement « pas encore » que pro
 
   Ce qui n'a pas bougé : **un Blueprint n'écrit pas de fichier binaire.** Il rapporte le contenu,
   l'application l'écrit.
-- **Les notes et les examens ne sont pas extraits, et il n'y a rien à extraire aujourd'hui.** Le
-  constat vient du propriétaire du produit et il est confirmé par la sonde : les résultats tombent
-  **en bloc en fin de semestre** sur Apogée — l'onglet de Moodle existe mais personne ne le consulte —
-  et aucun calendrier d'épreuves n'est publié avant la rentrée. Écrire une extraction contre un DOM
-  qu'on n'a jamais vu rempli produirait des sélecteurs imaginés.
+- **Les notes ne sont pas extraites, et il n'y a rien à extraire aujourd'hui.** Le constat vient du
+  propriétaire du produit et il est confirmé par la sonde : les résultats tombent **en bloc en fin de
+  semestre** sur Apogée — l'onglet de Moodle existe mais personne ne le consulte. Écrire une
+  extraction contre un DOM qu'on n'a jamais vu rempli produirait des sélecteurs imaginés. Sa rangée
+  existe malgré tout, en état `bientôt`, et ouvre son service (`?srv=RE01` à Bordeaux).
 
-  Leurs **rangées existent** malgré tout, en état `bientôt`, et ouvrent leur service (`?srv=RE01` et
-  `?srv=RE02` à Bordeaux). Le jour où la donnée apparaît, les allumer est un Blueprint publié plus une
-  ligne de catalogue — voir [Les widgets](#les-widgets).
+  **Les examens, eux, sont lus depuis le 2026-12-03.** Le même constat valait pour eux — aucun
+  calendrier d'épreuves avant la rentrée — jusqu'à la période de partiels de décembre, où la page
+  d'Apogée a été sondée remplie ([sources-externes.md](../sources-externes.md#12-apogée-de-bordeaux--le-calendrier-des-examens)).
+  Les allumer a été exactement ce que la grille promettait : un Blueprint publié,
+  `ukit.portail.bordeaux.examens`, et une ligne de catalogue, sans release
+  ([lot 8](../phase-8/8-examens.md)). La rangée dit « *N* examens à venir » et nomme la première
+  épreuve dessous, date et heure en tête ; elle ouvre toujours `?srv=RE02` dans le navigateur
+  intégré, déjà connecté.
 
   L'**écran de notes** reste une session à part, et pour la même raison qu'avant : résultats par
   année, détail par UE derrière un clic, échelles `/20` et `/200` qui cohabitent, hiérarchie
@@ -2237,8 +2242,8 @@ plus précis — ça distingue `unavailable` de `rejected` et de `data`.
 - **Widget Moodle** : la rangée dit « Rien à rendre » tant que la chronologie est vide. Elle porte un
   compteur et le titre de la première échéance dès qu'il y en a une — **à confirmer à la rentrée**,
   c'est le seul point de cette session qui n'a pas pu être vu avec des données réelles.
-- **Rangées sans source** : « Notes et résultats » et « Examens » disent *bientôt* à Bordeaux et
-  **ouvrent Apogée** ; chez Bordeaux INP elles disent *pas encore disponible* et mènent au formulaire
+- **Rangées sans source** : « Notes et résultats » dit *bientôt* à Bordeaux et **ouvre Apogée**
+  (« Examens » y a une source depuis le [lot 8](../phase-8/8-examens.md)) ; chez Bordeaux INP elles disent *pas encore disponible* et mènent au formulaire
   de demande. Aucune des deux n'est muette.
 - **Le titre des écrans poussés s'efface** au défilement sur les trois de l'onglet — compte, documents,
   navigateur. Un écran qui garde son titre figé détonne au milieu de ceux qui l'effacent.

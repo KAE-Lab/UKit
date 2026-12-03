@@ -29,6 +29,7 @@ import celcatSemaine from './ukit-celcat-semaine.blueprint.json';
 import edtAbonnement from './ukit-edt-abonnement.blueprint.json';
 import portailBordeauxDossier from './ukit-portail-bordeaux-dossier.blueprint.json';
 import portailBordeauxDocuments from './ukit-portail-bordeaux-documents.blueprint.json';
+import portailBordeauxExamens from './portails/ukit-portail-bordeaux-examens.blueprint.json';
 import portailBordeauxMessagerie from './ukit-portail-bordeaux-messagerie.blueprint.json';
 import portailBordeauxMoodle from './ukit-portail-bordeaux-moodle.blueprint.json';
 import portailBordeauxInpDocuments from './portails/ukit-portail-bordeaux-inp-documents.blueprint.json';
@@ -78,6 +79,7 @@ export const BLUEPRINT = {
     // socle : la regle du depot est que le binaire n'embarque un etablissement que s'il embarque
     // aussi ses Blueprints.
     PORTAIL_BORDEAUX_MOODLE: 'ukit.portail.bordeaux.moodle',
+    PORTAIL_BORDEAUX_EXAMENS: 'ukit.portail.bordeaux.examens',
     // Bordeaux INP est arrive **sans release** (jalon 6-G) — ses fichiers ne vivaient que dans le
     // manifeste, et c'etait la preuve que le mecanisme tient. Depuis la 6.1, le socle embarque
     // toutes les lignes publiees a la date de la release, et la regle ci-dessus impose d'embarquer
@@ -211,6 +213,10 @@ export const BUNDLED: Readonly<Record<BlueprintName, BundledBlueprint>> = {
     [BLUEPRINT.PORTAIL_BORDEAUX_MOODLE]: {
         version: versions[BLUEPRINT.PORTAIL_BORDEAUX_MOODLE].version,
         document: portailBordeauxMoodle,
+    },
+    [BLUEPRINT.PORTAIL_BORDEAUX_EXAMENS]: {
+        version: versions[BLUEPRINT.PORTAIL_BORDEAUX_EXAMENS].version,
+        document: portailBordeauxExamens,
     },
     [BLUEPRINT.PORTAIL_BORDEAUX_INP_DOSSIER]: {
         version: versions[BLUEPRINT.PORTAIL_BORDEAUX_INP_DOSSIER].version,
