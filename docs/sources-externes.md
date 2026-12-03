@@ -1162,11 +1162,21 @@ vu**, faute de compte sans épreuve ou d'épreuve passée au 2026-12-03 : la pag
 page fait d'une épreuve passée.
 
 **Le Blueprint** : [`ukit.portail.bordeaux.examens`](../blueprints/portails/ukit-portail-bordeaux-examens.blueprint.json),
-le widget de la rangée « Examens ». Il ne lit que trois choses : le titre (le repère), le nombre de
-lignes à huit cellules, et la date, l'heure et l'intitulé de la première ; sans ligne, il ne conclut
-rien. Le nom, le numéro, les salles et le numéro
-d'anonymat restent sur la page. Sa fixture, le balisage du serveur avec des valeurs inventées :
+le widget de la rangée « Examens ». Il lit le titre (le repère), le nombre de lignes à huit cellules et
+la date, l'heure et l'intitulé de la première ; sans ligne, il ne conclut rien. Depuis la version 3, il
+lit aussi les huit colonnes de ces lignes, pour l'écran des examens et le Planning de la 7.0
+([lot 8, seconde moitié](phase-8/8-examens-ecran-et-planning.md)), et le numéro étudiant de l'en-tête,
+que l'application compare au dossier ; jamais le nom. **La salle se lit en HTML** : la feuille de style
+met les badges en capitales, et `innerText` rend « BÂTIMENT A29 SALLE 101 À 104 N° IMPAIRS »
+pour « Bâtiment A29 Salle 101 à 104 n° impairs » (vu sur la vraie page le 2026-12-03 ; l'exemple est celui de
+la fixture). Sa fixture, le balisage du
+serveur avec des valeurs inventées :
 [`fixtures/bordeaux-examens.html`](../blueprints/portails/fixtures/bordeaux-examens.html).
+
+**Celcat ne publie pas les épreuves d'Apogée** pour la formation du compte sondé (rien aux jours de ses
+épreuves), mais publie certaines épreuves d'autres formations comme des cours de
+type « Examens », une rangée par amphithéâtre (un groupe de L3, le 9 décembre). Les codes se répondent :
+`4TMA301U` pour l'UE, `4TMA301EX` pour son épreuve (codes inventés, de la forme réelle).
 
 ## Modèle d'erreur commun
 

@@ -12,6 +12,7 @@
 
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import moment from 'moment';
 
 import { tokens, type AppThemeType } from '../../../shared/theme/Theme';
 import Translator from '../../../shared/i18n/Translator';
@@ -21,6 +22,7 @@ import { formaterDuree, minutesDe } from '../services/frise';
 import { phraseDuCompte } from '../services/seancesRestantes';
 import { useSeancesRestantes } from '../hooks/useSeancesRestantes';
 import { Icon } from '../../../shared/ui/Icon';
+import { upperCaseFirstLetter } from '../../../shared/services/AppCore';
 
 type LigneDeFiche = LigneDeCreneau | { texte: string; icone: 'code' | 'repeat' };
 
@@ -100,6 +102,10 @@ export function FicheDuCours({ data, theme, couleur, encre, actions }: FicheDuCo
             <Text style={[tokens.texte.titreDeSection, { color: theme.font }]}>
                 {data.subject !== 'N/C' ? data.subject.trim() : Translator.get('UNKNOWN_SUBJECT')}
             </Text>
+            {/* Une epreuve (lot 8) s'ouvre aussi depuis l'ecran des examens, hors du jour du Planning : son jour se dit. */}
+            {data.epreuve !== undefined ? (
+                <Text style={[styles.jour, { color: theme.fontSecondary }]}>{upperCaseFirstLetter(moment(data.date.start).format('dddd D MMMM'))}</Text>
+            ) : null}
             <Horaire data={data} theme={theme} />
             <View style={[styles.filet, { backgroundColor: theme.border }]} />
             {lignes.map((ligne) => <Ligne key={`${ligne.icone}-${ligne.texte}`} ligne={ligne} theme={theme} encre={encre} />)}
@@ -138,6 +144,11 @@ const styles = StyleSheet.create({
     texteBadge: {
         fontSize: tokens.fontSize.xs,
         fontWeight: tokens.fontWeight.semibold,
+    },
+    jour: {
+        marginTop: tokens.space.sm,
+        fontSize: tokens.fontSize.md,
+        fontWeight: tokens.fontWeight.medium,
     },
     horaire: {
         flexDirection: 'row',

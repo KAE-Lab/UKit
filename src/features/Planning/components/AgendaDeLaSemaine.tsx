@@ -24,7 +24,7 @@ import { upperCaseFirstLetter } from '../../../shared/services/AppCore';
 import { maintenant } from '../../../shared/services/Temps';
 import { useEnfoncement } from '../../../shared/ui/useEnfoncement';
 import { coursDuJour, dateDuJour, etatDuJour, jourAffiche, nombreDeCours, type EtatDuJour, type JourDuCache } from '../services/agenda';
-import { couleurDeCours } from '../services/couleurDeCours';
+import { couleurDeCours, encreDeCours } from '../services/couleurDeCours';
 import type { PlanningEvent } from '../services/PlanningAssembly';
 import { lignesDuCreneau } from './CourseAnnotations';
 import { BandeauJourneeEntiere } from './BandeauJourneeEntiere';
@@ -74,7 +74,8 @@ function RangeeDeCours({ cours, theme, navigation, largeurDesHeures }: {
                     ) : null}
                 </View>
                 {type !== null ? (
-                    <Text numberOfLines={1} style={[styles.type, { color: theme.fontTertiary }]}>{type}</Text>
+                    // Le type d'une epreuve (lot 8) a sa couleur : la seule rangee de la semaine qui ne soit pas un cours a heures.
+                    <Text numberOfLines={1} style={[styles.type, { color: cours.epreuve !== undefined ? encreDeCours(couleurDeCours(theme.courses, cours.color), theme.eventBackground) : theme.fontTertiary }]}>{type}</Text>
                 ) : null}
             </Reanimated.View>
         </Pressable>

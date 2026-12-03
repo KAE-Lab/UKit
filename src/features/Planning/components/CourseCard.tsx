@@ -31,6 +31,8 @@ export interface CourseData {
 	idTelephone?: string;
 	/** L'annonce d'un evenement du campus, qui s'affiche comme un calendrier du telephone (lot 5, PlanningAssembly.ts). */
 	annonce?: string;
+	/** L'epreuve d'Apogee d'ou vient l'evenement, qui s'affiche comme un calendrier du telephone (lot 8, PlanningAssembly.ts). */
+	epreuve?: string;
 	point?: { lat: number; lng: number };
 	/** Le lieu d'un rendez-vous du telephone, tel quel ; jamais pose par une source de cours (PlanningAssembly.ts). */
 	lieu?: string;

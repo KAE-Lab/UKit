@@ -40,7 +40,7 @@ describe('construireFrise, un autre jour', () => {
 describe('construireFrise, aujourd hui', () => {
     it('pose le repere avant le premier cours, avec le temps qui reste', () => {
         const frise = construireFrise(journee, h('07:15'));
-        expect(frise[0]).toEqual({ genre: 'maintenant', minutes: h('07:15'), prochainDans: 45, avantLePremier: true });
+        expect(frise[0]).toEqual({ genre: 'maintenant', minutes: h('07:15'), prochainDans: 45, avantLePremier: true, epreuve: false });
         expect(genres(frise)).toEqual(['maintenant', 'groupe', 'groupe', 'pause', 'groupe']);
     });
 
@@ -51,17 +51,22 @@ describe('construireFrise, aujourd hui', () => {
     it('remplace la pause ou il tombe', () => {
         const frise = construireFrise(journee, h('12:00'));
         expect(genres(frise)).toEqual(['groupe', 'groupe', 'maintenant', 'groupe']);
-        expect(frise[2]).toEqual({ genre: 'maintenant', minutes: h('12:00'), prochainDans: 120, avantLePremier: false });
+        expect(frise[2]).toEqual({ genre: 'maintenant', minutes: h('12:00'), prochainDans: 120, avantLePremier: false, epreuve: false });
+    });
+
+    it('dit qu une epreuve suit, et non un cours (lot 8)', () => {
+        const avecEpreuve = [[cours('08:00', '09:20')], [{ ...cours('14:00', '15:00'), epreuve: '4TMA302EX@x' }]];
+        expect(construireFrise(avecEpreuve, h('12:00'))[1]).toMatchObject({ genre: 'maintenant', prochainDans: 120, epreuve: true });
     });
 
     it('se pose apres le dernier cours, sans prochain', () => {
         const frise = construireFrise(journee, h('17:00'));
-        expect(frise[frise.length - 1]).toEqual({ genre: 'maintenant', minutes: h('17:00'), prochainDans: null, avantLePremier: false });
+        expect(frise[frise.length - 1]).toEqual({ genre: 'maintenant', minutes: h('17:00'), prochainDans: null, avantLePremier: false, epreuve: false });
     });
 
     it('se pose a la fin exacte d un cours, avant le suivant', () => {
         const frise = construireFrise(journee, h('09:20'));
-        expect(frise[1]).toEqual({ genre: 'maintenant', minutes: h('09:20'), prochainDans: 10, avantLePremier: false });
+        expect(frise[1]).toEqual({ genre: 'maintenant', minutes: h('09:20'), prochainDans: 10, avantLePremier: false, epreuve: false });
     });
 
     it('tient un groupe superpose pour en cours jusqu a sa derniere fin', () => {

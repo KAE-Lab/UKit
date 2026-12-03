@@ -93,7 +93,24 @@ Le [protocole du lot 1](1-base-communautaire.md#le-protocole-sur-téléphone), e
   la page d'écriture d'un avis de l'App Store s'ouvre. **ko** : la fiche de l'application sans le
   formulaire d'avis.
 
-## 6. Le reste, sans risque, en une minute
+## 6. Examens (lot 8)
+
+Avec le compte du Collège ST, en période d'épreuves (le calendrier d'Apogée n'est rempli qu'alors) :
+
+- **La rangée** — Scolarité. **ok** : « N examens à venir » et la première épreuve, date et heure en
+  tête. **ko** : la rangée ouvre Apogée alors qu'elle compte des épreuves.
+- **L'écran** — toucher la rangée. **ok** : l'instrument (à venir, n° d'anonymat), « Lu sur Apogée il y
+  a … », un jour par carte, la place à droite, rien sous l'encoche ; tirer vers le bas relit, l'indicateur
+  natif d'iOS tourne en haut. **ko** : un texte rogné, l'instrument sans ombre, un tirer sans effet.
+- **La fiche** — toucher une épreuve. **ok** : « Épreuve », le jour, les heures, la salle, la place,
+  « Apogée », la carte du bâtiment. **ko** : « Ouvrir dans le calendrier » ou une carte vide.
+- **Le Planning**, le jour d'une épreuve (ou l'horloge simulée du menu) : **ok** : la carte rouge à
+  contour, « épreuve dans … », la carte du jour qui la nomme. **ko** : l'épreuve comptée parmi les cours.
+- **L'agenda** (si la synchronisation est active) : **ok** : « Épreuve : … » dans le calendrier « UKit »,
+  avec la salle en lieu ; l'interrupteur Réglages → Agenda → « Examens » coupé, elles en sortent au
+  passage suivant. **ko** : elles y restent, ou le numéro d'anonymat apparaît dans les notes.
+
+## 7. Le reste, sans risque, en une minute
 
 Sombre puis clair, français puis anglais et espagnol sur le Planning et une fiche de RU (rien de coupé,
 « ¿Hay cola? ») ; le glissement entre onglets ; la barre d'état lisible dans les deux thèmes.

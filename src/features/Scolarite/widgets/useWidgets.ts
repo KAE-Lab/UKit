@@ -18,6 +18,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRetourAuPremierPlan } from '../../../shared/services/premierPlan';
 import { marquer } from '../../../shared/services/Chrono';
 import SecureStoreService from '../../../shared/services/SecureStoreService';
+import { aucuneLectureGardee, enregistrerUneLecture } from '../../../shared/examens';
 import type { UkitFailure } from '../../../shared/aetherius/failures';
 import type { Origine } from '../../../shared/aetherius/disjoncteur';
 import type { PointWidget } from './definitions';
@@ -110,7 +111,9 @@ function useValeursDeWidgets() {
      * qui est exactement l'attente aveugle qu'on cherche a supprimer. L'echec du point s'efface, et
      * le trousseau suit.
      */
-    const poserValeur = useCallback((point: PointWidget, valeur: ValeurWidget) => {
+    const poserValeur = useCallback((point: PointWidget, valeur: ValeurWidget, sorties: Readonly<Record<string, unknown>>) => {
+        // La liste des epreuves arrive avec le compte du widget Examens : l'ecran et le Planning la lisent.
+        if (point === 'examens') void enregistrerUneLecture(sorties, Date.parse(valeur.luLe));
         const prochaines = { ...valeursRef.current, [point]: valeur };
         poser(prochaines);
         setEchecs((precedents) => {
@@ -134,6 +137,12 @@ function useValeursDeWidgets() {
     }, []);
 
     return { valeurs, echecs, valeursRef, poser, poserValeur, poserEchec, vider };
+}
+
+function sansLePoint(valeurs: ValeursWidgets, point: PointWidget): ValeursWidgets {
+    const reste = { ...valeurs };
+    delete reste[point];
+    return reste;
 }
 
 export function useWidgets(pret: boolean): EtatDesWidgets {
@@ -224,7 +233,7 @@ export function useWidgets(pret: boolean): EtatDesWidgets {
             setPointEnCours(point);
             try {
                 const lu = await relireWidget(point, { signal: controleur.signal });
-                if (lu.ok === true) poserValeur(point, lu.valeur);
+                if (lu.ok === true) poserValeur(point, lu.valeur, lu.sorties);
                 else if (lu.echec !== null) poserEchec(point, lu.echec);
             } catch (erreur) {
                 console.warn('[widgets] relance interrompue', erreur);
@@ -249,7 +258,11 @@ export function useWidgets(pret: boolean): EtatDesWidgets {
     // run ne parte.
     useEffect(() => {
         if (!pret) return;
-        void lireValeursPersistees().then((persistees) => {
+        void Promise.all([lireValeursPersistees(), aucuneLectureGardee()]).then(([lues, sansEpreuves]) => {
+            // Une valeur d'Examens sans liste gardee — ecrite par une version d'avant la 7.0, ou avant la
+            // deconnexion d'un autre compte — se relit tout de suite : sinon l'ecran des examens et le
+            // Planning attendraient jusqu'a douze heures sa peremption.
+            const persistees = sansEpreuves && lues.examens !== undefined ? sansLePoint(lues, 'examens') : lues;
             poser(persistees);
             marquer('widgets : premier rafraichissement');
             void rafraichir({ origine: 'automatique' });

@@ -1,0 +1,201 @@
+# Lot 8, seconde moitié — l'écran des examens et les épreuves dans le Planning
+
+> **Livrée le 2026-12-03** sur `feat/examens`, pour la 7.0, après la [première moitié](8-examens.md)
+> du même jour. Le Blueprint passe en version 3 et se publie ; tout le reste vient avec la 7.0. **Reste**
+> : le passage sur iPhone ([la liste](essai-iphone-7-0.md#6-examens-lot-8)), et la relecture de la page
+> le jour de la première épreuve passée du compte du banc.
+
+## La direction
+
+La page d'Apogée est un tableau de huit colonnes qui se lit mal sur un téléphone, et la rangée de la
+première moitié ne pouvait dire qu'un compte. L'application reçoit désormais la liste elle-même, et
+s'en sert à trois endroits :
+
+- **l'écran des examens**, que la rangée ouvre dès qu'une lecture est gardée : un instrument (combien
+  viennent, le numéro d'anonymat une fois), puis une page d'agenda, un jour par carte, comme la vue
+  semaine du Planning ;
+- **le Planning**, où les épreuves sont **versées d'office**, marquées comme épreuves, jamais comme un
+  cours, avec un interrupteur dans les Réglages (décision du 2026-12-03, l'option A de la
+  [première moitié](8-examens.md#la-seconde-moitié--lécran-et-le-planning)) ;
+- **l'agenda du téléphone**, quand la synchronisation est active.
+
+Chacune dit sa source, Apogée. L'application décide seule de ce qui est « à venir », à l'heure de
+l'appareil : on ne sait pas encore ce que la page fait d'une épreuve passée.
+
+## Ce qui a été fait
+
+### 1. La liste, dans le même run
+
+Le [Blueprint](../../blueprints/portails/ukit-portail-bordeaux-examens.blueprint.json) **version 3**
+lit, en plus de la rangée, les huit colonnes en listes parallèles (`dates`, `heures`, `durees`,
+`intitules`, `batiments`, `salles`, `places`, `anonymats`), et le numéro étudiant de l'en-tête. Chacune ne prend que les lignes à huit
+cellules ou plus (`td:nth-child(k):nth-last-child(n+9-k)`, du CSS3) : une ligne de message en
+`colspan` ne décale rien, et la i-ème valeur de chaque liste est la même épreuve. `as: list` ne lève
+jamais : la rangée ne peut pas échouer à cause de la liste.
+
+**La salle se lit en HTML.** La feuille de style de la page met ses badges en capitales, et
+`innerText` rend ce que l'œil voit : « BÂTIMENT A29 SALLE 101 À 104 N° IMPAIRS » au lieu de
+« Bâtiment A29 Salle 101 à 104 n° impairs ». L'application retire les balises et décode les entités
+([`texteDuHtml`](../../src/shared/examens/epreuves.ts)).
+
+**Le détail de la rangée se tire de ces colonnes.** La version 2 lisait la première ligne du tableau :
+une ligne de message au-dessus des épreuves aurait fait lever `first` sur une liste vide, et échouer la
+rangée. Le test qui joue la liste l'a montré ; la version 3 nomme la première ligne à huit cellules.
+
+### 2. Ce que l'appareil garde
+
+[`shared/examens`](../../src/shared/examens/index.ts), le magasin, et
+[`epreuves.ts`](../../src/shared/examens/epreuves.ts) et [`projection.ts`](../../src/shared/examens/projection.ts), purs et testés :
+
+- **la lecture** : une ligne dont la date, l'heure ou la durée n'a pas sa forme est **illisible**, comptée
+  et jamais devinée ; la fin se calcule (début plus durée) ; l'intitulé se détache de sa nature et de son
+  code ; le bâtiment est le code après `_` ; une ligne servie deux fois ne fait qu'une épreuve ; le
+  numéro d'anonymat ne se garde que s'il est le même sur toutes les lignes ;
+- **la mémoire**, au trousseau, cloisonnée par établissement (`UKIT_EXAMENS_PAR_ETAB`) : une lecture
+  qui porte une épreuve lisible est la vérité — une épreuve absente s'en va, une salle changée se
+  reprend, une heure changée est une autre épreuve ; **une lecture sans épreuve lisible garde la liste
+  connue** et le dit (`sansEpreuveLe`) ;
+- **le titulaire** : la liste porte aussi le numéro étudiant de l'en-tête (`titulaire`, jamais le nom),
+  comparé à celui du dossier ; une liste d'un autre compte resté ouvert dans la session d'Apogée est
+  écartée, sans rien en garder ni en journaliser ;
+- **l'oubli** : la déconnexion et la réinitialisation l'effacent, comme les valeurs de widgets.
+
+La liste arrive par le run du widget ([`useWidgets`](../../src/features/Scolarite/widgets/useWidgets.ts)
+la confie au magasin) : au lancement et au retour au premier plan, borné par la péremption de douze
+heures. Une valeur de widget écrite sans liste gardée (une version d'avant la 7.0, un autre compte) se
+relit tout de suite.
+
+### 3. L'écran des examens
+
+[`ExamensScreen`](../../src/features/Scolarite/screens/ExamensScreen.tsx), composé par
+[`examens/presentation.ts`](../../src/features/Scolarite/examens/presentation.ts) :
+
+- **l'instrument de la Scolarité** : les épreuves à venir, le numéro d'anonymat tel quel (un
+  identifiant ne se groupe pas par milliers) ; dessous, « Lu sur Apogée il y a 2 heures », puis, au ton
+  d'avertissement, ce qui demande d'aller voir la page — une lecture sans épreuve après la liste
+  gardée, des lignes illisibles, l'échec de la dernière lecture (hors ligne, Apogée en panne) ;
+- **un jour par carte**, au gabarit d'`AgendaDeLaSemaine` : la date, « demain », « dans 8 jours » ;
+  chaque épreuve en rangée — le début, la fin calculée, le rail rouge des épreuves, l'intitulé, la
+  salle (le bâtiment en plus quand elle ne le nomme pas), et la place en chiffre à droite ;
+- **une rangée ouvre la fiche du Planning**, marquée comme épreuve : son jour, ses heures, sa place, sa
+  source, et la carte de son bâtiment quand le référentiel le place ;
+- **les états vides ne concluent jamais** : « Épreuves passées » (« Les 6 épreuves lues sur Apogée sont
+  passées. Dernière lecture il y a 6 jours. »), « Rien de publié » sur une page vide ; les deux mènent à
+  Apogée ;
+- tirer vers le bas relit la page ; « Ouvrir Apogée » ferme la liste.
+
+**La rangée** compte elle-même ce qui vient, sur la liste gardée : « 6 examens à venir » et la
+première, « lun. 7 déc. 08:30 — … ». Rien à venir n'est jamais zéro : la rangée redevient une porte.
+Un échec de lecture ne la remplace plus quand une liste est gardée : elle montre ce qu'elle sait et
+l'écran dit l'échec. Sans lecture gardée, elle ouvre Apogée, comme avant.
+
+### 4. Les épreuves dans le Planning
+
+Par le chemin des événements du [lot 5](5-evenements.md) : une épreuve est un `PlanningEvent` avec
+`source: 'telephone'` — ni rappel de cours, ni filtre d'UE, ni appui long, ni indexation des UE — et
+`epreuve` qui la marque là où il le faut. [`lireLeTelephoneEtLeCampus`](../../src/features/Planning/services/TelephoneSource.ts)
+la joint au téléphone et au campus, jour par jour, sans réseau.
+
+- **Le style d'épreuve** : le rouge de la rangée Examens (`courses.epreuve`, qui suit le thème), le badge
+  « Épreuve », et un **contour à sa couleur** sur la carte du jour — un cours peut être rouge, aucun
+  n'a de contour ; dans la vue semaine, le type « Épreuve » à sa couleur. La salle porte l'icône de
+  lieu, la place celle d'un siège (nature `place`), la source « Apogée » une ligne d'information.
+- **Une épreuve remplace les rangées de Celcat de la même UE**, aux mêmes heures : Celcat publie
+  certaines épreuves comme des cours de type « Examens », une rangée par amphithéâtre (vu sur un groupe
+  de L3 le 2026-12-03). La racine du code les relie, `4TMA301U` et `4TMA301EX`
+  ([`sansLesCoursDesEpreuves`](../../src/shared/examens/projection.ts)) ; dans le Planning comme dans
+  l'agenda.
+- **Un jour passé montre ses épreuves**, comme ses cours ; « à venir » se décide à l'écran, dans la carte
+  du jour et dans l'agenda.
+
+### 5. La carte du jour et la frise
+
+La carte nomme les épreuves du jour qui ne sont pas finies, avant midi : « Épreuve 14:00–15:00 », sa
+durée, l'intitulé, la salle. Une épreuve la garde même sur une journée sans trou ; le compte dit
+« 2 épreuves » à côté des cours. Le repère de l'heure dit « épreuve dans 9 min ». Midi cherche où manger
+près du bâtiment de l'épreuve qui suit, que la page déclare (`sites`).
+
+### 6. Le réglage et l'agenda
+
+- **« Examens »**, dans la page Agenda des Réglages, groupe « Dans le planning », **allumé par défaut**,
+  là seulement où l'établissement publie le widget Examens. Le couper retire les épreuves du Planning et
+  de l'agenda.
+- **La synchronisation** écrit les épreuves à venir sous `examen:<id>` dans `previousSyncData` :
+  « Épreuve : Algèbre linéaire », la salle et son bâtiment en lieu, la place et la source en notes,
+  jamais le numéro d'anonymat. Une épreuve passée, retirée ou déplacée quitte l'agenda au passage
+  suivant ; l'entretien repasse quand ce que l'agenda doit porter change (origine `examens`).
+- **Un trousseau refusé n'efface rien** : iOS peut le refuser à la tâche de fond, téléphone verrouillé.
+  La lecture dit alors son échec, et la purge garde les épreuves déjà posées
+  ([`calendrier/purge.ts`](../../src/shared/services/calendrier/purge.ts)).
+
+## Décisions et pièges
+
+- **Un run, pas deux.** La règle « un Blueprint par appel » veut qu'un fichier ne couple pas deux
+  écrans ; ici la rangée et la liste lisent la même page au même moment, et la liste ne peut pas faire
+  échouer la rangée. Un second fichier traverserait le CAS et Apogée une fois de plus toutes les douze
+  heures.
+- **Le magasin au trousseau, le réglage dans AsyncStorage** : une salle, une place et un numéro
+  d'anonymat sont des données de l'étudiant ; un interrupteur n'en est pas une.
+- **La lecture du trousseau dit son échec**, la seule : sans ça, une tâche de fond sur un iPhone
+  verrouillé lirait « aucune épreuve » et viderait l'agenda.
+- **Les versions installées ignorent la liste** : leur projection ne lit que `repere`, `nombre` et
+  `detail`. Leur rangée compte toujours les lignes, passées comprises si la page les garde.
+- **Pas de rappel avant une épreuve** : les rappels sont ceux des cours, et l'agenda synchronisé porte
+  les siens. Une notification d'épreuve se déciderait à part.
+
+## Définition de « terminé »
+
+- le Blueprint version 3 joué sur la vraie page (moteur Python), sur la fixture (`npm test`), publié ;
+- la lecture, la mémoire, la rangée, l'écran, le Planning, la carte du jour, la purge testés ; `tsc`,
+  ESLint à zéro, `npm test`, `npm run parity`, la console construite ;
+- au banc, avec le compte de l'ENT : l'écran, le Planning jour et semaine, la carte du jour, la fiche,
+  l'interrupteur, la synchronisation, hors ligne, en français et en anglais, dans les deux thèmes ;
+- les documents : ce fichier, la [première moitié](8-examens.md), [scolarite.md](../features/scolarite.md),
+  [planning.md](../features/planning.md), `PRIVACY.md`, le CHANGELOG, l'[état](README.md#létat).
+
+## Plan de test, joué le 2026-12-03
+
+1. **Au poste** : la version 3 sur la vraie page, chemin froid, six épreuves dans les huit colonnes, la
+   salle en HTML dans sa casse ; une première sonde en texte avait rendu les capitales.
+2. **Par `npm test`** : 1 799 tests ; le Blueprint sur la fixture et ses variantes (tableau vide,
+   ligne de message seule ou au-dessus des épreuves, page sans tableau), puis la même page de bout en
+   bout jusqu'aux épreuves ([le harnais](../../blueprints/portails/ukit-portail-bordeaux-examens.harnais.ts)).
+3. **Au banc** (`ukit`, build `ukit-dev-2026-11-25-barre-et-fonctionnalites`, compte de l'ENT) : la
+   rangée « 6 examens à venir » ; l'écran, sa fiche et la carte du bâtiment ; la vue semaine ;
+   l'horloge simulée au matin de la première épreuve — la carte du jour (« 2 épreuves », les deux
+   épreuves, midi), « épreuve dans 9 min », la carte d'épreuve dans la frise ; l'interrupteur coupé
+   (« Journée libre »), rallumé ; la synchronisation vers le calendrier « UKit » de l'émulateur, six
+   épreuves, retirées par l'interrupteur et reposées ; hors ligne, l'écran daté et « Pas de
+   connexion » ; l'horloge après la dernière épreuve, « Épreuves passées » et la rangée redevenue
+   porte ; en français et sombre, en anglais et clair. Celcat interrogé pour la formation du compte :
+   aucune épreuve d'Apogée n'y est publiée ; le dédoublonnage n'est joué que par les tests, sur la forme
+   des rangées « Examens » vues pour un groupe de L3. Les
+   captures, qui montrent les vraies épreuves, sont restées hors du dépôt et ont été effacées ; le banc
+   a été rendu à son état d'avant par un instantané de l'émulateur, calendrier compris.
+
+## Limites écrites
+
+- **Ce que la page fait d'une épreuve passée n'est toujours pas vu** : la première du compte du banc est
+  à venir. L'écran, le Planning et l'agenda ne dépendent pas de la réponse ; les versions 6.x, si.
+  Relire la page ce jour-là, selon la marche de la [première moitié](8-examens.md#limites-écrites).
+- **La page vide n'a pas été vue** : « Rien de publié » est joué par les tests, pas sur une vraie page.
+- **Une liste ne se rafraîchit qu'avec le widget** : au plus toutes les douze heures, au lancement ou au
+  retour au premier plan, jamais en arrière-plan. Une salle changée la veille se voit à l'ouverture
+  suivante.
+- **La synchronisation suit celle des cours** : sans groupe favori, ou si Celcat échoue, aucun passage
+  n'a lieu et les épreuves n'arrivent pas dans l'agenda.
+- **Les heures sont celles de la page, lues à l'heure de l'appareil** : un étudiant hors de France voit
+  l'heure de Paris comme une heure locale, comme pour les cours.
+- **Le dédoublonnage suppose la racine commune** des codes d'UE et d'épreuve (`4TMA301U`, `4TMA301EX`),
+  vue sur toutes les épreuves du banc ; une épreuve d'un autre code se montre à côté de sa rangée Celcat.
+- **Deux comptes sur un même téléphone** : la déconnexion efface les épreuves du premier, mais la session
+  PHP d'Apogée peut survivre et le second relire le planning du premier
+  ([registre](../defauts-fonctionnels.md)). La liste ne l'emporte plus : elle porte le numéro étudiant de
+  l'en-tête, comparé à celui du dossier, et une liste d'un autre compte est écartée. La page ouverte
+  dans le navigateur intégré, elle, le montre encore ; un en-tête sans numéro, ou un dossier pas encore
+  lu, laisse passer la liste.
+- **À la sortie de la 7.0**, le Blueprint version 3 entre au socle du tag : le manifeste, qui n'annonce que
+  ce qui bat le socle sorti, cessera d'annoncer `ukit.portail.bordeaux.examens` au publish suivant, et les
+  versions 6.x perdraient la rangée. À trancher avec la release : une version 4 publiée après le tag, ou
+  une exception dans la règle du manifeste.
+- **iOS n'est pas joué** : l'écran, la fiche et la synchronisation se jugent sur l'iPhone.

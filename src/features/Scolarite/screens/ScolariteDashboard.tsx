@@ -63,6 +63,9 @@ import { useSessionDemandeeIci } from '../hooks/useSessionDemandeeIci';
 import { PageScolarite } from '../components/PageScolarite';
 import { CampusNonRelie } from '../components/CampusNonRelie';
 import { serviceDuPoint, type PointWidget } from '../widgets/definitions';
+import { useMemoireDesEpreuves } from '../../../shared/examens';
+import { maintenantMs } from '../../../shared/services/Temps';
+import { avecLesEpreuves, echecsAvecLesEpreuves } from '../examens/presentation';
 import { EnTeteDOnglet, hauteurDeLEnTete } from '../../../shared/ui/EnTeteDOnglet';
 
 /** L'en-tete de l'onglet : celui de Campus et des Reglages, fixe, dans tous les etats. */
@@ -95,6 +98,7 @@ function destinations(navigation) {
         ouvrirRessaisie: () => navigation.navigate('CredentialsSettings', { ressaisie: true }),
         ouvrirFiche: () => navigation.navigate('CredentialsSettings'),
         ouvrirDocuments: () => navigation.navigate('Documents'),
+        ouvrirExamens: () => navigation.navigate('Examens'),
         ouvrirPorte: (point: string) => navigation.navigate('WebBrowser', { entrypoint: point }),
         // Un lien vers le formulaire, depuis une rangee de widget : avec la regle des domaines internes
         // (liensDuFormulaire), sans quoi la page d'engagement remplacait le formulaire (7-C).
@@ -146,6 +150,8 @@ const ScolariteDashboard = ({ navigation }) => {
     // `credentials` est pose au dixieme step, et sans ce drapeau l'ecran basculait en plein run
     // (voir le hook). Les deux hooks vivent au-dessus du premier retour, comme les regles l'exigent.
     const geste = useSessionDemandeeIci(progression.visible);
+    // Les epreuves gardees de la derniere lecture d'Apogee : la rangee les compte, et ouvre leur ecran.
+    const epreuves = useMemoireDesEpreuves();
 
     if (!credentialsLoaded) return null;
 
@@ -169,7 +175,7 @@ const ScolariteDashboard = ({ navigation }) => {
         retrySession();
     };
 
-    const { ouvrirRessaisie, ouvrirFiche, ouvrirDocuments, ouvrirPorte, ouvrirLien } = destinations(navigation);
+    const { ouvrirRessaisie, ouvrirFiche, ouvrirDocuments, ouvrirExamens, ouvrirPorte, ouvrirLien } = destinations(navigation);
 
     /**
      * Ou mene une rangee de widget.
@@ -183,8 +189,13 @@ const ScolariteDashboard = ({ navigation }) => {
      * widget. Les trois autres coincident (docs/features/scolarite.md).
      */
     const ouvrirWidget = (point: PointWidget) => {
+        // Des epreuves gardees s'ouvrent quoi qu'il arrive a la lecture suivante : la rangee les montre
+        // a la place de son echec, et l'ecran dit l'echec sous la date de la lecture (lot 8).
+        if (point === 'examens' && epreuves !== null && epreuves !== undefined && epreuves.epreuves.length > 0) return ouvrirExamens();
         const echec = widgets.echecs[point] ?? sessionFailure;
         if (demandeUneRessaisie(echec)) return ouvrirRessaisie();
+        // Une lecture d'Apogee gardee, meme vide, ouvre l'ecran natif, qui garde Apogee a un toucher.
+        if (point === 'examens' && epreuves !== null && epreuves !== undefined) return ouvrirExamens();
         return ouvrirPorte(serviceDuPoint(point));
     };
 
@@ -237,7 +248,7 @@ const ScolariteDashboard = ({ navigation }) => {
             progression={progression}
             scrapeProgress={scrapeProgress}
             coldData={coldData}
-            widgets={widgets}
+            widgets={{ ...widgets, valeurs: avecLesEpreuves(widgets.valeurs, epreuves, maintenantMs()), echecs: echecsAvecLesEpreuves(widgets.echecs, epreuves) }}
             credentials={credentials}
             portailDisponible={portailDisponible}
             sessionFailure={sessionFailure}

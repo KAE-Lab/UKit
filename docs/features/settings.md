@@ -314,10 +314,12 @@ syncCalendar(origine)        un passage à la fois : un second appel rejoint le 
   ├─ PlanningApiService.fetchCalendarForSynchronization(les groupes favoris, agrégés)
   │     └─ Blueprint ukit.celcat.annee, année universitaire complète (août → août)
   ├─ les filtres d'UE appliqués (coursASynchroniser : un cours reste tant qu'une UE n'est pas filtrée)
-  ├─ les événements du campus ajoutés un par un, à la suite (avecLesEvenementsDuCampus, lot 5) ;
-  │     jamais ceux de l'abonnement
+  ├─ les événements du campus ajoutés un par un, à la suite (avecLesEvenementsEtLesEpreuves, lot 5) ;
+  │     jamais ceux de l'abonnement ; puis les épreuves d'Apogée à venir (lot 8), qui remplacent les
+  │     rangées Celcat de la même UE
   ├─ pour chaque événement : mise à jour si connu, création sinon
-  ├─ suppression des événements devenus obsolètes
+  ├─ suppression des événements devenus obsolètes, sauf les épreuves déjà posées quand le trousseau
+  │     a refusé de les lire (calendrier/purge.ts)
   ├─ écriture de previousSyncData / previousSyncTime
   └─ écriture de la tentative (calendarSyncAttempt) : date, issue, origine, cause — réussie ou non
 ```
@@ -538,6 +540,15 @@ pas de `SettingsManager` ; la réinitialisation l'efface, une bascule d'établis
 Les événements ajoutés un par un partent dans l'agenda avec les cours, sous `annonce:<id>` dans
 `previousSyncData` : la purge d'un passage retire ce qui a été retiré ou annulé. L'entretien repasse
 quand ce que l'agenda doit porter change (origine `evenements`), et pas à chaque relecture des annonces.
+
+## Les épreuves d'Apogée
+
+Le même groupe porte, là où l'établissement publie le widget Examens, l'interrupteur **« Examens »**,
+**allumé par défaut** : les épreuves lues sur Apogée sont versées d'office dans le Planning (décision du
+2026-12-03), et l'interrupteur les retire, du Planning comme de l'agenda. Le réglage vit dans le magasin
+de [`shared/examens`](../../src/shared/examens/index.ts) ; les épreuves partent dans l'agenda sous
+`examen:<id>`, et l'entretien repasse quand ce qu'il doit porter change (origine `examens`)
+([lot 8](../phase-8/8-examens-ecran-et-planning.md#6-le-réglage-et-lagenda)).
 
 ## Les calendriers du téléphone
 

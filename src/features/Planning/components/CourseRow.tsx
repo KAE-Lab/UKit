@@ -226,6 +226,19 @@ function RangeeDuTitre({ data, theme, encre, unSeulRang }: { data: CourseData; t
     );
 }
 
+/**
+ * Le contour de la carte : celui des cartes, ou la couleur d'une epreuve d'Apogee (lot 8), qui se detache
+ * ainsi d'un cours de la meme teinte — le badge seul ne se lit qu'en lisant.
+ */
+function contourDeLaCarte(data: CourseData, couleur: string, theme: AppThemeType) {
+    return data.epreuve !== undefined ? [styles.contourDEpreuve, { borderColor: couleur }] : { borderColor: theme.contourDeCarte };
+}
+
+/** Ce que le lecteur d'ecran dit de la carte : une epreuve se dit epreuve d'abord. */
+function libelleAccessible(data: CourseData, salle: string | undefined): string {
+    return [data.epreuve !== undefined ? data.category : null, data.subject, `${data.starttime} – ${data.endtime}`, salle, avantDit(data.avant)].filter(Boolean).join(', ');
+}
+
 export function CourseRow({ data, theme, navigation, carouselMode = false, minute = null }: CourseRowProps) {
     const [popupVisible, setPopupVisible] = useState(false);
     const enfoncement = useEnfoncement();
@@ -256,10 +269,8 @@ export function CourseRow({ data, theme, navigation, carouselMode = false, minut
         <Reanimated.View
             style={[
                 styles.carte,
-                {
-                    backgroundColor: theme.eventBackground,
-                    borderColor: theme.contourDeCarte,
-                },
+                { backgroundColor: theme.eventBackground },
+                contourDeLaCarte(data, couleur, theme),
                 carouselMode && styles.etiree,
                 etat === 'passe' && styles.passe,
                 enfoncement.style,
@@ -292,7 +303,7 @@ export function CourseRow({ data, theme, navigation, carouselMode = false, minut
                 // Un evenement qui vient du calendrier ne s'y ajoute pas : pas d'appui long dessus (6.1.x-D).
                 onLongPress={duTelephone ? undefined : () => setPopupVisible(true)}
                 accessibilityRole="button"
-                accessibilityLabel={[data.subject, `${data.starttime} – ${data.endtime}`, salle, avantDit(data.avant)].filter(Boolean).join(', ')}
+                accessibilityLabel={libelleAccessible(data, salle)}
             >
                 {carte}
             </Pressable>
@@ -329,6 +340,9 @@ const styles = StyleSheet.create({
     },
     etiree: {
         flex: 1,
+    },
+    contourDEpreuve: {
+        borderWidth: 1,
     },
     passe: {
         opacity: 0.5,

@@ -23,6 +23,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import style from '../theme/Theme';
 import type { PlanningEvent } from '../../features/Planning/services/PlanningApiService';
 import { resoudreCible, type CauseEchecSynchro } from './calendrier/cible';
+import { purgeDuPassage } from './calendrier/purge';
 
 /** Un cours, tel que le calendrier systeme l'attend. */
 export function formatCalendarEventData(event: PlanningEvent): Record<string, unknown> {
@@ -145,14 +146,33 @@ function estBornable(event: PlanningEvent): boolean {
     return !Number.isNaN(debut) && !Number.isNaN(fin) && debut <= fin;
 }
 
+/** Ce qu'un passage ecrit, et les entrees deja posees qu'il garde sans pouvoir les relire. */
+export interface ContenuDuPassage {
+    readonly evenements: PlanningEvent[];
+    readonly aGarder: (cle: string) => boolean;
+}
+
 /**
  * Les cours d'un passage, suivis des evenements du campus ajoutes un par un (phase 8, lot 5) — jamais
- * ceux de l'abonnement. Le module s'importe a la demande : `AppCore`, qui appelle ce fichier, ne tire
- * jamais la base a son import (son en-tete), et le module des evenements la tire par `BdeService`.
+ * ceux de l'abonnement — et des epreuves d'Apogee a venir, si le reglage les montre (lot 8). Les modules
+ * s'importent a la demande : `AppCore`, qui appelle ce fichier, ne tire jamais la base a son import (son
+ * en-tete), le module des evenements la tire par `BdeService`, celui des epreuves le trousseau.
+ *
+ * Un trousseau qui refuse les epreuves (une tache de fond, iOS verrouille) garde celles deja posees :
+ * elles ne quittent l'agenda que sur une lecture qui sait (calendrier/purge.ts).
  */
-export async function avecLesEvenementsDuCampus(cours: PlanningEvent[]): Promise<PlanningEvent[]> {
-    const { evenementsASynchroniser } = await import('../evenements');
-    return [...cours, ...(await evenementsASynchroniser())];
+export async function avecLesEvenementsEtLesEpreuves(cours: PlanningEvent[]): Promise<ContenuDuPassage> {
+    const [{ evenementsASynchroniser }, { epreuvesASynchroniser }, { sansLesCoursDesEpreuves }] = await Promise.all([
+        import('../evenements'), import('../examens'), import('../examens/projection'),
+    ]);
+    const [evenements, epreuves] = await Promise.all([evenementsASynchroniser(), epreuvesASynchroniser()]);
+    const posees = epreuves.ok === true ? epreuves.evenements : [];
+    return {
+        // Une epreuve remplace les rangees de Celcat de la meme UE, comme dans le Planning : l'agenda ne
+        // porte pas trois fois le meme examen.
+        evenements: [...sansLesCoursDesEpreuves(cours, posees), ...evenements, ...posees],
+        aGarder: epreuves.ok === true ? () => false : (cle) => cle.startsWith('examen:'),
+    };
 }
 
 /**
@@ -167,6 +187,7 @@ export async function ecrireEvenementsDansCalendrier(
     calendarId: string,
     events: PlanningEvent[],
     existingCalendarEvents: Record<string, string>,
+    aGarder?: (cle: string) => boolean,
 ): Promise<Record<string, string>> {
     const updatedEvents: string[] = [];
     const nextExistingCalendarEvents: Record<string, string> = {};
@@ -190,10 +211,10 @@ export async function ecrireEvenementsDansCalendrier(
         });
     }, Promise.resolve());
 
-    const internalEventsToDelete = Object.values(existingCalendarEvents).filter((id) => updatedEvents.indexOf(id) === -1);
-    if (internalEventsToDelete.length) {
-        await Promise.all(internalEventsToDelete.map((id) => Calendar.deleteEventAsync(id)));
+    const { aSupprimer, gardees } = purgeDuPassage(existingCalendarEvents, new Set(updatedEvents), aGarder);
+    if (aSupprimer.length) {
+        await Promise.all(aSupprimer.map((id) => Calendar.deleteEventAsync(id)));
     }
 
-    return nextExistingCalendarEvents;
+    return { ...gardees, ...nextExistingCalendarEvents };
 }

@@ -95,7 +95,7 @@ injoignable.
 ### 6. La synchronisation vers l'agenda
 
 - Les événements **ajoutés un par un** suivent les cours dans le passage de la synchronisation
-  ([`avecLesEvenementsDuCampus`](../../src/shared/services/CalendarSyncHelpers.ts)), sous l'identifiant
+  ([`avecLesEvenementsEtLesEpreuves`](../../src/shared/services/CalendarSyncHelpers.ts), qui porte aussi les épreuves du [lot 8](8-examens-ecran-et-planning.md)), sous l'identifiant
   `annonce:<id>` dans `previousSyncData` : la purge d'un passage retire ce qui a été masqué ou annulé, et
   le Planning ne les relit pas en double. **Ceux de l'abonnement n'y vont pas.** Le lieu devient le lieu
   de l'événement de l'agenda.

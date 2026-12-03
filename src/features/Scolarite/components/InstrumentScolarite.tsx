@@ -28,8 +28,12 @@ import { useEnfoncement } from '../../../shared/ui/useEnfoncement';
 export interface ColonneInstrument {
     cle: string;
     icone: IconSpec;
-    /** Le chiffre ; `null` quand la colonne a un mot a dire plutot qu'un nombre (porte, echec). */
-    chiffre: number | null;
+    /**
+     * Le chiffre ; `null` quand la colonne a un mot a dire plutot qu'un nombre (porte, echec). Une chaine
+     * s'ecrit telle quelle : un identifiant (le numero d'anonymat de l'ecran des examens) ne se groupe
+     * pas par milliers et garde ses zeros de tete.
+     */
+    chiffre: number | string | null;
     /** Sous le chiffre, ou a sa place : l'unite, la phrase du zero, le nom du service, l'echec. */
     texte: string;
     /** La couleur du texte quand il porte un echec ; absente, le texte est secondaire. */
@@ -46,7 +50,7 @@ export interface ColonneInstrument {
 function Colonne({ colonne, theme }: { colonne: ColonneInstrument; theme: AppThemeType }) {
     const enfoncement = useEnfoncement();
     const { icone, chiffre, texte, couleurDuTexte, attenuee = false, invite, chargement = false, onPress, accessibilite } = colonne;
-    const nombre = chiffre === null ? null : chiffre.toLocaleString();
+    const nombre = chiffre === null ? null : typeof chiffre === 'number' ? chiffre.toLocaleString() : chiffre;
     return (
         <Pressable
             style={styles.colonne}

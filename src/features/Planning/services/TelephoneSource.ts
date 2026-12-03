@@ -25,6 +25,7 @@ import moment from 'moment';
 
 import { SettingsManager } from '../../../shared/services/AppCore';
 import { evenementsDuCampus } from '../../../shared/evenements';
+import { epreuvesDuPlanning } from '../../../shared/examens';
 import { joindreParJour, TELEPHONE_VIDE, type TelephoneParJour } from './FusionTelephone';
 import { calendriersLisibles, CLE_JOUR, projeterEvenementsDuTelephone, type CalendrierDuTelephone } from './TelephoneMapping';
 
@@ -125,16 +126,17 @@ export async function lireEvenementsDuTelephone(jours: readonly moment.Moment[])
 }
 
 /**
- * Le telephone et les evenements du campus (phase 8, lot 5), qui s'affichent comme lui : deux lectures
- * locales, sans reseau, mises bout a bout par jour.
+ * Le telephone, les evenements du campus (phase 8, lot 5) et les epreuves d'Apogee (lot 8), qui
+ * s'affichent comme lui : trois lectures locales, sans reseau, mises bout a bout par jour.
  */
 export async function lireLeTelephoneEtLeCampus(jours: readonly moment.Moment[]): Promise<TelephoneParJour> {
-    const [telephone, campus] = await Promise.all([
+    const [telephone, campus, epreuves] = await Promise.all([
         lireEvenementsDuTelephone(jours),
         // Comme le telephone : vide sur tout echec, jamais une exception dans le chargement du Planning.
         evenementsDuCampus(jours).catch(() => TELEPHONE_VIDE),
+        epreuvesDuPlanning(jours).catch(() => TELEPHONE_VIDE),
     ]);
-    return joindreParJour(telephone, campus);
+    return joindreParJour(joindreParJour(telephone, campus), epreuves);
 }
 
 /** Les evenements d'une journee, **tous calendriers de l'appareil confondus**. Pour savoir ce qui est neuf. */

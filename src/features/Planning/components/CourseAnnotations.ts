@@ -20,7 +20,7 @@
 import { getLocations } from '../../../shared/locations/salles';
 import type { NatureDeLigne } from '../services/PlanningAssembly';
 
-export type IconeAnnotation = 'info-outline' | 'date-range' | 'room' | 'group' | 'person';
+export type IconeAnnotation = 'info-outline' | 'date-range' | 'room' | 'group' | 'person' | 'event-seat';
 
 /** Une enumeration de semaines : `3,5-7,9-11,13-14`, ou `Semaines : 3-7`. */
 const SEMAINES = /^([sS]emaines?\s*:?\s*)?[\d\s,\-]+$/;
@@ -108,6 +108,8 @@ export function iconeDAnnotation(ligne: string): IconeAnnotation {
  */
 const PRIORITE: Readonly<Record<IconeAnnotation, number>> = {
     room: 0,
+    // La place d'une epreuve suit sa salle : c'est la seconde chose qu'on cherche devant l'amphi (lot 8).
+    'event-seat': 0,
     person: 1,
     group: 2,
     'info-outline': 3,
@@ -124,6 +126,7 @@ const ICONE_DE_NATURE: Readonly<Record<NatureDeLigne, IconeAnnotation>> = {
     salle: 'room',
     enseignant: 'person',
     information: 'info-outline',
+    place: 'event-seat',
 };
 
 /**

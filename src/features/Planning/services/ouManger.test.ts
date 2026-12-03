@@ -38,6 +38,11 @@ describe('trouDeMidi', () => {
         expect(trou?.coursSuivant).toBe(cours);
     });
 
+    it('cherche le batiment a l epreuve qui suit, que la page declare (lot 8)', () => {
+        const epreuve = { ...el('14:00', '15:00', 'telephone'), epreuve: '4TMA302EX@x' };
+        expect(trouDeMidi([{ ...el('08:30', '10:30', 'telephone'), epreuve: '4TMA301EX@x' }, epreuve])?.coursSuivant).toBe(epreuve);
+    });
+
     it('fond les cours superposes avant de chercher le trou', () => {
         expect(trouDeMidi([el('08:00', '12:00'), el('09:00', '13:00'), el('14:00', '16:00')])?.fenetre).toEqual({ debut: h('13:00'), fin: h('14:00') });
     });

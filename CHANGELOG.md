@@ -38,6 +38,13 @@ spécification dans `docs/phase-8/`.
 - **La rangée « Examens » de la Scolarité, au Collège ST** : le nombre d'épreuves programmées au
   planning d'examens d'Apogée, et la première, date et heure en tête ; elle ouvre le planning, déjà
   connecté. Publiée sans release le 2026-12-03 pour les versions installées, embarquée par la 7.0.
+- **L'écran des examens** : la rangée « Examens » compte les épreuves à venir et ouvre leur écran, un
+  jour par carte, l'heure de début et de fin, la salle, la place, le numéro d'anonymat une fois, la carte
+  du bâtiment au toucher ; daté hors ligne, et jamais « aucun examen » sur une page vide.
+- **Les épreuves dans le Planning**, versées d'office et marquées comme épreuves : jour et semaine, la
+  carte du jour qui les nomme, « épreuve dans 9 min », la synchronisation vers l'agenda, et un
+  interrupteur « Examens » dans les Réglages, page Agenda. Une épreuve remplace les rangées « Examens »
+  de Celcat de la même UE.
 - **Les événements dans le Planning** : une annonce d'événement dit son jour, ses heures et son lieu,
   « Ajouter à mon planning » la pose dans la journée comme un calendrier du téléphone, et
   l'abonnement aux événements du campus se propose une fois, désactivé par défaut.
@@ -61,8 +68,8 @@ spécification dans `docs/phase-8/`.
 ### Modifié
 
 - **La confidentialité** ([PRIVACY.md](PRIVACY.md)) dit ce que la communauté et le formulaire envoient,
-  qui le lit et combien de temps c'est gardé ; les fiches des stores suivent
-  ([la marche à suivre](docs/phase-8/fiches-des-stores.md)).
+  qui le lit et combien de temps c'est gardé, et ce que l'application garde des épreuves d'examen ; les
+  fiches des stores suivent ([la marche à suivre](docs/phase-8/fiches-des-stores.md)).
 
 ### Corrigé
 

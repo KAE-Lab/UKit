@@ -199,7 +199,7 @@ que son service a à annoncer.
 | **Messagerie** | tuile | messages non lus | messages non lus |
 | **Moodle** | tuile | échéances de la chronologie | *bientôt* |
 | **Notes et résultats** | rangée | *bientôt* | *pas porté ici* |
-| **Examens** | rangée | épreuves programmées, la première nommée (depuis le 2026-12-03) | *pas porté ici* |
+| **Examens** | rangée | épreuves programmées, la première nommée (depuis le 2026-12-03) ; en 7.0, celles à venir, et l'écran des examens | *pas porté ici* |
 
 #### La grille : trois formes, et la forme veut dire quelque chose
 
@@ -496,6 +496,20 @@ exactement le genre de logique qui régresse en silence.
 (`UKIT_WIDGETS_PAR_ETAB`, cloisonné par établissement comme le reste), et la relecture se fait
 **dessous** : la rangée garde sa valeur et pose un indicateur à côté. La messagerie n'avait pas ce
 cache — d'où l'indicateur tournant à chaque lancement, et le vide hors ligne.
+
+#### La rangée Examens ouvre son écran (7.0)
+
+Le widget Examens rend, en plus de son compte, la liste des épreuves (Blueprint version 3) :
+`useWidgets` la confie à [`shared/examens`](../../src/shared/examens/index.ts), qui la garde au
+trousseau, et la rangée ne se fie plus au compte du Blueprint. Elle compte ce qui vient à l'heure de
+l'appareil, nomme la première épreuve, redevient une porte quand rien ne vient — jamais « aucun
+examen » —, et garde ce qu'elle sait quand la lecture suivante échoue
+([`examens/presentation.ts`](../../src/features/Scolarite/examens/presentation.ts)). Dès qu'une lecture
+est gardée, le toucher ouvre l'[écran des examens](../../src/features/Scolarite/screens/ExamensScreen.tsx) :
+l'instrument (les épreuves à venir, le numéro d'anonymat une fois), un jour par carte, la fiche du
+Planning et la carte du bâtiment au toucher, la date de la lecture, Apogée à un toucher. Sans lecture
+gardée, la rangée ouvre Apogée comme avant. Le reste, et les épreuves dans le Planning :
+[lot 8, seconde moitié](../phase-8/8-examens-ecran-et-planning.md).
 
 ### La salutation est une règle, pas une condition
 

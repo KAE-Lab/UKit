@@ -32,6 +32,14 @@ test('une journee fusionnee est triee par heure, et rien ne change sans telephon
     expect(liste).toHaveLength(2);
 });
 
+test('une epreuve d Apogee remplace la rangee « Examens » de Celcat de la meme UE, aux memes heures (lot 8)', () => {
+    const quand = { start: '2026-12-09T15:00:00.000Z', end: '2026-12-09T17:00:00.000Z' };
+    const celcat = cours('Introduction aux impacts', '16:00', { id: 'celcat', category: 'Examens', date: quand, modules: ['4TTV599U Introduction aux impacts'] });
+    const autre = cours('Eloquence', '18:30', { id: 'autre', date: { start: '2026-12-09T17:30:00.000Z', end: '2026-12-09T19:30:00.000Z' }, modules: ['4TTV598U Eloquence'] });
+    const epreuve = cours('Introduction aux impacts', '16:00', { id: 'epreuve', source: 'telephone', epreuve: '4TTV599EX@2026-12-09T15:00:00.000Z', date: quand });
+    expect(fusionnerJour([celcat, autre], [epreuve]).map((e) => e.id)).toEqual(['epreuve', 'autre']);
+});
+
 test('une semaine recoit chaque jour dans sa colonne, les autres colonnes restent les memes objets', () => {
     const semaine: PlanningWeekDay[] = Array.from({ length: 6 }, (_, i) => ({ dayNumber: String(i + 1), dayTimestamp: 0, courses: [] }));
     const telephone = new Map([['2026-09-09', [cours('Dentiste', '09:00', { source: 'telephone' })]]]);

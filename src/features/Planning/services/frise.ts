@@ -15,6 +15,8 @@
 export interface CoursHoraire {
     readonly starttime: string;
     readonly endtime: string;
+    /** Une epreuve d'Apogee (lot 8) : le repere qui la precede dit « epreuve dans … ». */
+    readonly epreuve?: string;
 }
 
 export type EtatDeCreneau = 'passe' | 'en-cours' | 'a-venir';
@@ -30,6 +32,8 @@ export type ElementDeFrise<G> =
         readonly prochainDans: number | null;
         /** Le repere precede le premier cours de la journee. */
         readonly avantLePremier: boolean;
+        /** Ce qui suit est une epreuve d'Apogee (lot 8), et non un cours. */
+        readonly epreuve: boolean;
     };
 
 /**
@@ -113,7 +117,10 @@ export function construireFrise<G extends readonly CoursHoraire[]>(
         }
 
         if (repereAPoser && maintenant !== null && maintenant < b.debut) {
-            elements.push({ genre: 'maintenant', minutes: maintenant, prochainDans: b.debut - maintenant, avantLePremier: index === 0 });
+            elements.push({
+                genre: 'maintenant', minutes: maintenant, prochainDans: b.debut - maintenant, avantLePremier: index === 0,
+                epreuve: groupe.some((cours) => cours.epreuve !== undefined),
+            });
             repereAPoser = false;
         } else if (finPrecedente !== null && b.debut - finPrecedente >= PAUSE_MINIMALE) {
             elements.push({ genre: 'pause', minutes: b.debut - finPrecedente });
@@ -126,7 +133,7 @@ export function construireFrise<G extends readonly CoursHoraire[]>(
     });
 
     if (repereAPoser && maintenant !== null && elements.length > 0) {
-        elements.push({ genre: 'maintenant', minutes: maintenant, prochainDans: null, avantLePremier: false });
+        elements.push({ genre: 'maintenant', minutes: maintenant, prochainDans: null, avantLePremier: false, epreuve: false });
     }
     return elements;
 }

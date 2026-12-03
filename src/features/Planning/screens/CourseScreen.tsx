@@ -65,9 +65,10 @@ class CourseScreenComponent extends React.Component<CourseProps, CourseState> {
 		// matcherait un batiment (6.1.x-D). Son lieu se situe par le geocodeur du systeme (6.2.x).
 		if (this.duTelephone()) {
 			// Un evenement du campus porte le point de son annonce, quand elle en publie un : rien a
-			// geocoder, « Amphi A22 » ne se devine pas (lot 5).
-			const { annonce, point, lieu } = this.state.data;
-			if (annonce !== undefined) {
+			// geocoder, « Amphi A22 » ne se devine pas (lot 5). Une epreuve, celui de son batiment dans le
+			// referentiel (lot 8).
+			const { annonce, epreuve, point, lieu } = this.state.data;
+			if (annonce !== undefined || epreuve !== undefined) {
 				if (point !== undefined) this.setState({ locations: [{ title: lieu ?? this.state.data.subject, lat: point.lat, lng: point.lng }] });
 				return;
 			}
@@ -172,8 +173,9 @@ class CourseScreenComponent extends React.Component<CourseProps, CourseState> {
 		if (!this.duTelephone()) return null;
 		return (
 			<>
-				{/* Un evenement du campus n'est pas dans l'agenda du systeme : il se retire (lot 5). */}
-				{this.state.data.annonce !== undefined ? (
+				{/* Une epreuve ne se retire pas une a une et ne s'ouvre pas dans l'agenda : le reglage des
+				    Reglages les retire toutes, Apogee reste la source (lot 8). */}
+				{this.state.data.epreuve !== undefined ? null : this.state.data.annonce !== undefined ? (
 					<ActionButton
 						theme={theme}
 						variant="tonal"

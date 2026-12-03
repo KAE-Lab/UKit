@@ -186,7 +186,7 @@ la 7.0.
 |---|---|
 | 0. La console | **livré le 2026-11-25**, en ligne sur https://kae-lab.github.io/UKit/ ([spécification](0-console.md)) |
 | 7.0 | **ouverte le 2026-11-25**, en sept lots, ci-dessous |
-| 8. Le calendrier des examens | **première moitié livrée le 2026-12-03**, hors des sept lots : la rangée « Examens » du Collège ST allumée sans release, Blueprint publié et ligne de catalogue en base, banc joué ; reste à vérifier ce que la page fait d'une épreuve passée. À venir : l'écran des épreuves et leur place dans le Planning ([spécification](8-examens.md)) |
+| 8. Le calendrier des examens | **livré le 2026-12-03**, hors des sept lots. Première moitié : la rangée « Examens » du Collège ST allumée sans release, Blueprint publié et ligne de catalogue en base ([spécification](8-examens.md)). Seconde moitié, pour la 7.0 : l'écran des examens, les épreuves versées d'office dans le Planning et l'agenda, l'interrupteur des Réglages, le Blueprint en version 3 publié, banc joué ([spécification](8-examens-ecran-et-planning.md)). Reste : l'iPhone, et relire la page le jour de la première épreuve passée |
 | 7.1 | à ouvrir, après la 7.0 |
 | 7.2 | à ouvrir, après la 7.1 |
 
@@ -219,7 +219,9 @@ ou non reproduits, et une limite du correctif de la barre d'Android 9 sous une f
 
 **Ce qui reste avant la sortie de la 7.0**, les sept lots livrés :
 
-- **L'essai sur iPhone**, d'une demi-heure : [la liste](essai-iphone-7-0.md).
+- **L'essai sur iPhone**, d'une demi-heure : [la liste](essai-iphone-7-0.md), examens compris.
+- **Le manifeste après le tag** : le Blueprint des examens entre au socle de la 7.0, et le manifeste
+  cesserait de l'annoncer aux versions 6.x au publish suivant ([lot 8](8-examens-ecran-et-planning.md#limites-écrites)).
 - **Le chemin attesté**, jamais joué : App Attest sur un iPhone (build de développement `2575da3b`, prêt), Play
   Integrity configuré par Kylian puis joué sur un build de la piste de test interne
   ([lot 1](1-base-communautaire.md#le-protocole-sur-téléphone)), et son quota comparé à la croissance
