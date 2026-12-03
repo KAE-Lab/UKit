@@ -497,6 +497,15 @@ invalide, bucket injoignable, cache local corrompu — sont couvertes par
 registre. Les vérifier sur un appareil demanderait de publier neuf manifestes cassés en production ;
 l'appareil garde ce qu'il est seul à pouvoir dire, à savoir que la correction arrive et se joue.
 
+**Un portail n'a pas de parité** : il n'a pas de service historique, et sa source est derrière un
+compte. Depuis le [lot 8](phase-8/8-examens.md), il se teste sur **la page qu'il lit**, capturée avec
+le compte de quelqu'un puis anonymisée — même balisage, valeurs inventées, rangée sous
+`blueprints/portails/fixtures/` —, en rejouant ses `extract` avec l'analyseur CSS du moteur
+(`extractHtml`) et ses `outputs` avec son moteur de gabarits (`renderValue`) :
+[`ukit-portail-bordeaux-examens.test.ts`](../blueprints/portails/ukit-portail-bordeaux-examens.test.ts).
+La capture brute ne quitte jamais `/tmp`. Ce test dit que les sélecteurs lisent cette page ; le
+moteur Python sur la vraie page et le banc disent le reste.
+
 La question n'est pas « est-ce que ça tourne » mais « est-ce que ça rend **la même chose** ». Puis le
 chemin dégradé, qui est celui qu'on ne teste jamais et qui décide de l'expérience réelle : mode
 avion, source qui répond un statut inattendu, identifiants faux, sélecteur devenu introuvable. Chacun

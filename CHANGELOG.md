@@ -35,6 +35,9 @@ spécification dans `docs/phase-8/`.
 - **La boîte à idées** : les idées retenues par l'équipe, « moi aussi » et « moi aussi, et j'ajoute un
   détail », comme sur un problème connu ; la sortie d'une idée soutenue s'annonce.
 - **La notation**, par la fiche du système après un usage réussi, et « Noter UKit » dans les Réglages.
+- **La rangée « Examens » de la Scolarité, au Collège ST** : le nombre d'épreuves programmées au
+  planning d'examens d'Apogée, et la première, date et heure en tête ; elle ouvre le planning, déjà
+  connecté. Publiée sans release le 2026-12-03 pour les versions installées, embarquée par la 7.0.
 - **Les événements dans le Planning** : une annonce d'événement dit son jour, ses heures et son lieu,
   « Ajouter à mon planning » la pose dans la journée comme un calendrier du téléphone, et
   l'abonnement aux événements du campus se propose une fois, désactivé par défaut.

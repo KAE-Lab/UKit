@@ -141,7 +141,17 @@ même commande avec `git show origin/main:…` ; elle ne doit pas nommer
 ukit.portail.bordeaux.examens`). Une ligne qui nommerait un Blueprint désactivé ferait échouer la
 rangée chez tous.
 
-*État au 2026-12-03, avant la relecture : préparée, non faite.*
+**Faite le 2026-12-03**, après le banc et la relecture : la pull request #52 (le Blueprint, son test,
+sa fixture et `versions.json`) fusionnée par rebase dans `main`, vérifications vertes ; depuis
+`main`, `--dry-run` puis la publication, `ukit.portail.bordeaux.examens` 1 seul, hors socle
+(7 193 octets) ; le manifeste servi l'annonce, et l'empreinte du fichier servi est celle du dépôt.
+Puis la ligne `bordeaux`, prise sur `feat/examens`, répétée en transaction annulée (seul
+`portail_widgets` change), appliquée ; relue par l'API publique avec la clé de l'application, elle
+nomme le widget, et elle est identique, colonne par colonne, à celle du dépôt.
+
+**La livraison jouée au banc, comme la reçoit une version installée** : le Blueprint retiré du socle
+le temps de l'essai, l'application l'a pris dans le manifeste, a lu la ligne publiée, et la rangée
+a dit « 6 examens à venir » (run en 5,0 s).
 
 ## Ce que la page donne
 
@@ -179,6 +189,20 @@ son dossier, et non un contenu éditorial comme les événements du campus, dés
 ([lot 5](5-evenements.md)) ; l'enjeu est fort, et les épreuves sont peu nombreuses.
 
 Écartées : **B**, l'ajout en bloc sur proposition, et **C**, l'ajout une à une comme les événements.
+
+## Ce que la relecture a corrigé
+
+Une relecture du diff avant la publication, puis une contre-relecture des corrections :
+
+- **Un tableau sans ligne disait « Aucun examen prévu »** (bloquant) : il ne distingue pas « rien de
+  prévu » de « rien de publié encore ». Zéro ne descend plus en sortie, et une ligne de message en
+  `colspan` ne compte plus comme une épreuve.
+- **La marche de publication** ne disait pas d'où prendre la ligne : sur `main`, elle n'a pas le
+  widget. Le garde cherchait `"examens"`, que `services` porte déjà dans les deux versions : il cherche
+  le nom du Blueprint, et bloque le `psql`. La répétition en transaction annulée a sa commande.
+- **Ce que voient les versions installées** : la 6.0 ne connaît pas la règle `_INDISPONIBLE` ; une panne
+  du dorsal passe par le plafond du `navigate`, pas par `EXAMENS_INDISPONIBLE` ; le numéro étudiant
+  de la fixture avait la forme d'un vrai, il vaut `00000000`.
 
 ## Décisions et pièges
 
@@ -226,7 +250,7 @@ son dossier, et non un contenu éditorial comme les événements du campus, dés
 
 *Joué le 2026-12-03.* Au poste : chemin froid en 11,7 s, formulaire rempli, `nombre` 6, détail
 « date heure — intitulé » ; port fermé : `navigate: the source is unreachable`, échec réessayable.
-`npm test` : 1 738 tests. Au banc : « 6 examens à venir », la première épreuve dessous et le compteur
+`npm test` : 1 739 tests. Au banc : « 6 examens à venir », la première épreuve dessous et le compteur
 6, dans les deux thèmes ; le run en 5,0 s, session CAS ouverte, formulaire sauté ; le toucher ouvre
 le planning dans le navigateur intégré, déjà connecté. Captures hors du dépôt, effacées : elles
 montraient des données réelles. La correction de la relecture (zéro ne descend plus) est venue après
