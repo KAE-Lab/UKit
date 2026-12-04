@@ -110,7 +110,7 @@ const es: TranslationDict = {
 	GROUP_NAME: 'Nombre del grupo...',
 	HIDDEN_RESULT: 'Hay $- resultados ocultos',
 	LANGUAGE: 'Idioma',
-	LAST_SYNCHRONIZATION: 'Última sincronización',
+	LAST_SYNCHRONIZATION: 'Última sincronización: $-',
 	LEGAL_NOTICE: 'Aviso legal',
 	LIGHT_THEME: 'Claro',
 	MAILBOX: 'Buzón',
