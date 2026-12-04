@@ -23,12 +23,11 @@ import { oublierVus } from '../messages/vus';
 // Le reglage seul, et non l'index de la mesure : l'index importe ce fichier (7-D).
 import { reinitialiserLaMesure } from '../mesure/reglage';
 import { restaurerReglages } from './reglagesParEtablissement';
-import { avecLesEvenementsEtLesEpreuves, ecrireEvenementsDansCalendrier, preparerCibleDeSynchro, retirerEvenementsSynchronises } from './CalendarSyncHelpers';
-import { lireTentative, origineDuRun, type OrigineSynchro, type TentativeSynchro } from './calendrier/tentative';
-import { CALENDRIER_UKIT, causeDeLaSource, type CauseEchecSynchro } from './calendrier/cible';
+import { oublierSiDisparue, preparerCibleDeSynchro, retirerEvenementsSynchronises, synchroniserVers } from './CalendarSyncHelpers';
+import { lireTentative, type OrigineSynchro, type TentativeSynchro } from './calendrier/tentative';
+import { CALENDRIER_UKIT, type CauseEchecSynchro } from './calendrier/cible';
 import { NetworkMockService } from './NetworkMockService';
-import { PlanningApiService as FetchManager } from '../../features/Planning/services/PlanningApiService';
-import { coursASynchroniser, estMasque, poserLesUE, preparerPourAffichage, type CoursAvecUE } from '../../features/Planning/services/filtresUe';
+import { estMasque, poserLesUE, preparerPourAffichage, type CoursAvecUE } from '../../features/Planning/services/filtresUe';
 import type { ThemeKey } from '../theme/Theme';
 
 // ── CONTEXTE & DEVICE ─────────────────────────────────
@@ -162,6 +161,11 @@ class SettingsManagerService {
     _calendriersAffiches: string[];
     /** Les messages de service en notification push (6.1.x-E) : actif par defaut, l'interrupteur retire le jeton. */
     _messagesEnNotification: boolean;
+    /**
+     * La cible enregistree avait disparu du telephone et le chargement l'a ramenee a « UKit »
+     * (`reparerCibleDisparue`) : l'ecran le dit, jusqu'au prochain choix.
+     */
+    _cibleRemplacee = false;
     _groupName?: string;
 
     constructor() {
@@ -369,22 +373,63 @@ class SettingsManagerService {
         if (this._derniereTentative !== null && !this._derniereTentative.ok) this.enregistrerTentativeSynchro(null);
     };
     getSyncCalendar = () => this._calendar;
+    getCibleRemplacee = () => this._cibleRemplacee;
     /**
-     * Le retrait des anciens evenements est **attendu** avant de prevenir : l'entretien synchronise
-     * des que la cible change (6.1.x-B), et une synchronisation partie pendant le retrait aurait lu
-     * une table `previousSyncData` en train d'etre effacee.
+     * Le choix d'une cible **s'enregistre toujours**, quoi qu'il advienne du retrait de l'ancienne.
+     *
+     * Le retrait des anciens evenements est attendu avant de prevenir : l'entretien synchronise des
+     * que la cible change (6.1.x-B), et une synchronisation partie pendant le retrait aurait lu une
+     * table `previousSyncData` en train d'etre effacee. Mais le retrait rejetait sur un seul evenement
+     * disparu, et la cible n'etait alors ni changee ni enregistree : l'ecran montrait le nouveau
+     * choix, le service gardait l'ancien, et chaque synchronisation echouait sur un calendrier mort
+     * (Pixel 6a, bloque de septembre a decembre 2026, reproduit au banc le 2026-12-04). Le retrait
+     * tolere desormais les disparus, et la cible change dans un `finally`.
+     *
+     * Rend le bilan du retrait : un vrai refus — des cours restes dans l'ancien calendrier — est dit
+     * par l'ecran. Le retrait ne leve pas (CalendarSyncHelpers) ; le `finally` tient quand meme.
      */
-    setSyncCalendar = async (newCalendar: string | number): Promise<void> => {
-        if (this._calendar !== -1) await this.deleteAllPreviousCalendarEntries(this._calendar);
-        this._calendar = newCalendar;
-        this.notify('calendar', this._calendar);
+    setSyncCalendar = (newCalendar: string | number) => {
+        // Apres le passage en cours, qui reecrirait sinon la table de l'ancienne cible une fois le
+        // retrait fait, et apres le changement precedent : deux choix rapproches se suivent, le dernier
+        // gagne. Le passage suivant attend la fin du changement (`syncCalendar`).
+        const changement = Promise.all([this._synchroEnCours, this._changementDeCible]).then(() => this.deleteAllPreviousCalendarEntries(this._calendar))
+            .finally(() => {
+                this._calendar = newCalendar;
+                this._cibleRemplacee = false;
+                this.notify('calendar', this._calendar);
+            });
+        this._changementDeCible = changement.catch(() => null);
+        return changement;
     };
+
+    private _changementDeCible: Promise<unknown> = Promise.resolve();
 
     /** Le retrait vit dans CalendarSyncHelpers ; la date, elle, est un etat de ce module. */
     deleteAllPreviousCalendarEntries = async (calendar: string | number) => {
-        if (calendar === -1) return;
-        await retirerEvenementsSynchronises(calendar, this._calendars);
+        if (calendar === -1) return null;
+        const bilan = await retirerEvenementsSynchronises(calendar);
         this._lastSyncDate = null;
+        return bilan;
+    };
+
+    /**
+     * Une cible enregistree qui designe un calendrier disparu du telephone est ramenee a « UKit », au
+     * chargement, sans geste.
+     *
+     * C'est ce qui debloque les telephones restes bloques par l'ancien `setSyncCalendar` : leur cible
+     * morte etait enregistree, et chaque passage echouait sur `calendrier-introuvable` jusqu'a un choix
+     * que l'ecran ne savait plus faire aboutir. Les evenements sont partis avec leur calendrier : la
+     * table s'oublie sans rien supprimer, et la date et l'echec, qui parlaient de lui, s'effacent. La
+     * synchronisation suivante recree « UKit » ; l'entretien la joue sans attendre l'echeance
+     * (`entretien.ts`). Sur la liste lue avec la permission seulement : sans elle, rien ne prouve rien.
+     */
+    reparerCibleDisparue = async () => {
+        if (!(await oublierSiDisparue(this._calendar, this._calendars))) return;
+        this._calendar = CALENDRIER_UKIT;
+        this._cibleRemplacee = true;
+        this._lastSyncDate = null;
+        // Enregistre aussi la cible : `notify` ecrit les reglages. Personne n'ecoute encore `calendar`.
+        this.enregistrerTentativeSynchro(null);
     };
 
     getCalendriersAffiches = (): string[] => this._calendriersAffiches;
@@ -407,7 +452,7 @@ class SettingsManagerService {
         // ensuite qu'un exemplaire. Vu au banc le 2026-11-10 (deux entretiens apres un rechargement
         // a chaud) ; l'entretien les coalesce deja, mais le service ne s'en protegeait pas lui-meme.
         if (this._synchroEnCours !== null) return this._synchroEnCours;
-        this._synchroEnCours = this.jouerSynchro(origine).finally(() => { this._synchroEnCours = null; });
+        this._synchroEnCours = this._changementDeCible.then(() => this.jouerSynchro(origine)).finally(() => { this._synchroEnCours = null; });
         return this._synchroEnCours;
     };
 
@@ -436,48 +481,11 @@ class SettingsManagerService {
         // calendrier que l'utilisateur pouvait avoir supprime, au lieu de se recreer.
         if (cible.ukit) this._calendar = CALENDRIER_UKIT;
 
-        // `resultat.ok === false` et non `!resultat.ok` : sans `strictNullChecks`, TypeScript ne
-        // restreint pas une union sur la veracite du discriminant (shared/aetherius/runBlueprint.ts).
-        // Une synchronisation qui echoue laisse le calendrier tel quel et repassera dans 12 h : purger
-        // les evenements deja poses sur la foi d'une source injoignable serait pire que ne rien faire.
-        //
-        // Le planning **agrege** des favoris, pas le premier seul (6.1-C) : un etudiant qui agrege deux
-        // groupes attend les deux dans son agenda. Un cours commun aux deux porte le meme identifiant
-        // Celcat, et c'est par cet identifiant que `previousSyncData` est indexee — il n'est ecrit
-        // qu'une fois.
-        const resultat = await FetchManager.fetchCalendarForSynchronization(this._favoriteGroups, { origine: origineDuRun(origine) });
-        if (resultat.ok === false) {
-            this.enregistrerTentativeSynchro({
-                at: Date.now(), ok: false, origine, raison: `source : ${resultat.failure.kind}`, cause: causeDeLaSource(resultat.failure.kind),
-            });
-            return false;
-        }
-
-        let existingCalendarEvents: Record<string, string> = {};
-
-        // Un calendrier UKit recree est vide : ses anciens evenements sont partis avec lui, et les
-        // supprimer un par un viserait des identifiants morts.
-        if (!cible.recree) {
-            try {
-                const data = await AsyncStorage.getItem('previousSyncData');
-                existingCalendarEvents = data === null ? {} : JSON.parse(data) || {};
-            } catch { existingCalendarEvents = {}; }
-        }
-
-        // L'ecriture vit dans CalendarSyncHelpers, comme les autres pieces sans etat du calendrier.
-        // Les filtres d'UE s'appliquent ici comme a l'ecran (6.2.x) : la purge finale de l'ecriture
-        // retire d'elle-meme, au passage suivant, les cours qu'un filtre vient de masquer.
-        // Puis les evenements du campus ajoutes un par un (lot 5), jamais ceux de l'abonnement, et les
-        // epreuves d'Apogee a venir (lot 8).
-        const passage = await avecLesEvenementsEtLesEpreuves(coursASynchroniser(resultat.courses, this._filters));
-        const nextExistingCalendarEvents = await ecrireEvenementsDansCalendrier(cible.id, passage.evenements, existingCalendarEvents, passage.aGarder);
-
-        await AsyncStorage.setItem('previousSyncData', JSON.stringify(nextExistingCalendarEvents));
-        await AsyncStorage.setItem('previousSyncTime', String(Date.now()));
-
-        this._lastSyncDate = moment();
-        this.enregistrerTentativeSynchro({ at: Date.now(), ok: true, origine });
-        return true;
+        // L'emploi du temps lu puis ecrit, dans CalendarSyncHelpers comme les autres pieces sans etat.
+        const issue = await synchroniserVers(cible, this._favoriteGroups, this._filters, origine);
+        if (issue.ecrit) this._lastSyncDate = moment();
+        this.enregistrerTentativeSynchro(issue.tentative);
+        return issue.tentative.ok;
         } catch (erreur) {
             const raison = erreur instanceof Error ? erreur.message : String(erreur);
             console.warn(`[calendrier] synchronisation interrompue : ${raison}`);
@@ -591,10 +599,11 @@ class SettingsManagerService {
         this.notify('filter', this._filters);
     };
 
-    loadCalendars = async () => {
-        if ((await Calendar.getCalendarPermissionsAsync()).status === 'granted') {
-            this._calendars = await Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT);
-        }
+    /** Rend `true` si la liste a ete lue : sans la permission, `_calendars` garde ce qu'il avait. */
+    loadCalendars = async (): Promise<boolean> => {
+        if ((await Calendar.getCalendarPermissionsAsync()).status !== 'granted') return false;
+        this._calendars = await Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT);
+        return true;
     };
 
     /**
@@ -656,7 +665,7 @@ class SettingsManagerService {
 
         AsyncStorage.setItem('firstload', JSON.stringify(this._firstload));
         AsyncStorage.setItem('settings', JSON.stringify({
-            calendar: this._calendar, theme: this._theme, favoriteGroups: this._favorisParEtablissement,
+            calendar: this._calendar, cibleRemplacee: this._cibleRemplacee, theme: this._theme, favoriteGroups: this._favorisParEtablissement,
             // `openAppOnFavoriteGroup` n'est plus ecrit (2026-11-06) : le reglage n'avait aucun effet, il
             // est retire. Une valeur deja enregistree reste dans le fichier, sans lecteur.
             language: this._language,
@@ -703,6 +712,7 @@ class SettingsManagerService {
         this._filtresParEtablissement = restaures.filtresParEtablissement;
 
         if (settings.calendar !== undefined) this._calendar = settings.calendar as string | number;
+        this._cibleRemplacee = settings.cibleRemplacee === true;
         if (settings.calendarSyncEnabled) this._calendarSyncEnabled = true;
         if (settings.courseNotificationsEnabled !== undefined) {
             this._courseNotificationsEnabled = settings.courseNotificationsEnabled as boolean;
@@ -717,7 +727,7 @@ class SettingsManagerService {
     };
 
     loadSettings = async () => {
-        await this.loadCalendars();
+        const calendriersLus = await this.loadCalendars();
         try {
             const data = await AsyncStorage.getItem('firstload');
             const isFirstLoad = data ? JSON.parse(data) : null;
@@ -747,6 +757,8 @@ class SettingsManagerService {
             // Meme un chargement echoue rouvre l'ecriture, sinon plus rien ne se sauvegarderait.
             this._chargementTermine = true;
         }
+        // Apres l'ouverture de l'ecriture : la cible reparee doit s'enregistrer.
+        if (calendriersLus) await this.reparerCibleDisparue();
     };
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { calendriersChoisissables, causeDeLaSource, lireCause, resoudreCible, type CalendrierConnu } from './cible';
+import { calendriersChoisissables, causeDeLaSource, cibleDisparue, lireCause, resoudreCible, type CalendrierConnu } from './cible';
 
 const PERSONNEL: CalendrierConnu = { id: '3', title: 'Personnel', allowsModifications: true };
 const FERIES: CalendrierConnu = { id: '5', title: 'Jours fériés', allowsModifications: false };
@@ -31,6 +31,26 @@ describe('resoudreCible', () => {
 
     it('reconnait l identifiant resolu du calendrier UKit, celui des anciennes installations', () => {
         expect(resoudreCible('9', [UKIT])).toEqual({ kind: 'ecrire', id: '9', ukit: true });
+    });
+});
+
+describe('cibleDisparue', () => {
+    it('reconnait un identifiant absent de la liste du telephone', () => {
+        expect(cibleDisparue('4', [PERSONNEL, UKIT])).toBe(true);
+    });
+
+    it('garde un calendrier present, en lecture seule compris : celui-la se dit par sa propre cause', () => {
+        expect(cibleDisparue(3, [PERSONNEL])).toBe(false);
+        expect(cibleDisparue('5', [FERIES])).toBe(false);
+    });
+
+    it('ne dit jamais disparus « UKit », qui se recree, ni l absence de cible', () => {
+        expect(cibleDisparue('UKit', [PERSONNEL])).toBe(false);
+        expect(cibleDisparue(-1, [PERSONNEL])).toBe(false);
+    });
+
+    it('une liste vide ne prouve rien', () => {
+        expect(cibleDisparue('4', [])).toBe(false);
     });
 });
 

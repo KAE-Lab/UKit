@@ -219,7 +219,14 @@ async function jouer(origine: OrigineEntretien): Promise<BilanEntretien> {
     await viderLaBoite();
     await relireLesReponses();
 
-    const du = force(origine) || estDu(await dernierEntretienAt(), maintenantMs());
+    // Une cible disparue vient d'etre ramenee a « UKit » au chargement, et rien n'a ete tente depuis :
+    // le telephone, bloque jusque-la, se remplit a ce lancement plutot qu'a l'echeance (2026-12-04).
+    // Synchronisation active seulement : eteinte, aucune tentative ne viendrait clore la condition,
+    // et chaque lancement rejouerait l'entretien.
+    const cibleAReprendre = SettingsManager.getCalendarSyncEnabled()
+        && SettingsManager.getCibleRemplacee()
+        && SettingsManager.getDerniereTentativeSynchro() === null;
+    const du = force(origine) || cibleAReprendre || estDu(await dernierEntretienAt(), maintenantMs());
 
     if (!du) {
         return { origine, at, synchro: 'trop-tot', rappels: 'trop-tot', push, mesure };
