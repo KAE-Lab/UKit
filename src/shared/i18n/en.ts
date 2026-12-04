@@ -108,7 +108,7 @@ const en = {
 	GROUP_NAME: 'Group name...',
 	HIDDEN_RESULT: 'There are $- hidden results',
 	LANGUAGE: 'Language',
-	LAST_SYNCHRONIZATION: 'Last synchronization',
+	LAST_SYNCHRONIZATION: 'Last synchronization: $-',
 	LEGAL_NOTICE: 'Legal Notice',
 	LIGHT_THEME: 'Light',
 	MAILBOX: 'Mailbox',

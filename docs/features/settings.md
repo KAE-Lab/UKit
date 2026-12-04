@@ -391,7 +391,10 @@ La **dernière tentative** — date, issue, origine — est désormais écrite
   rien ne peut plus échouer, et un avertissement qui survit à la disparition de sa cause ment ;
 - **la ligne d'état dit les deux choses** : la date du dernier succès, et, sous elle, en
   avertissement, « Dernière tentative échouée il y a 3 heures ». Avant, l'échec remplaçait la date,
-  et se lisait comme « rien n'a jamais marché ».
+  et se lisait comme « rien n'a jamais marché ». Les deux dates sont écrites dans la langue de l'application : une
+  instance `moment` garde la locale de sa création, et celle du dernier succès naît au chargement,
+  avant que la langue enregistrée soit posée — « 4 décembre 2026 10:13 » s'affichait dans une
+  interface en anglais (corrigé le 2026-12-04).
 
 L'écran s'abonne à l'événement `synchroCalendrier` : un effacement sans synchronisation ne
 provoquait aucun rendu, et la pastille restait orange le temps d'un autre geste.
