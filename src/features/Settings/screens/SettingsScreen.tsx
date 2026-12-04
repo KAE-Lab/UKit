@@ -37,13 +37,13 @@ import {
     CalendarSection,
     ConfidentialiteSection,
     DisplaySection,
-    messageDeCause,
     InstitutionSection,
     NotificationsSection,
     PreferencesSection,
     ReinitialisationSection,
     RetoursSection,
 } from '../components/SettingsSections';
+import { messageDeCause } from '../components/EtatDeLaSynchro';
 import { ouvrirLeFormulaire } from '../../../shared/navigation/formulaireDeRetours';
 
 export interface SettingsProps {
@@ -115,15 +115,21 @@ class Settings extends React.Component<SettingsProps, SettingsState> {
 
     }
 
-    setCalendar = (calendar: import('expo-calendar/legacy').Calendar | 'UKit') => {
-        if (calendar === 'UKit') {
-            this.setState({ selectedCalendar: calendar });
-            void SettingsManager.setSyncCalendar(calendar);
-        } else {
-            this.setState({ selectedCalendar: calendar.id });
-            void SettingsManager.setSyncCalendar(calendar.id);
-        }
+    /**
+     * Le choix s'affiche tout de suite, puis l'ecran relit la cible du service : il montrait son
+     * propre etat pendant que le service, dont le retrait de l'ancienne cible avait rejete, gardait
+     * l'ancienne (2026-12-04). Des cours restes dans l'ancien calendrier se disent.
+     */
+    setCalendar = async (calendar: import('expo-calendar/legacy').Calendar | 'UKit') => {
+        const cible = calendar === 'UKit' ? calendar : calendar.id;
+        this.setState({ selectedCalendar: cible });
+        const retrait = await SettingsManager.setSyncCalendar(cible);
+        this.setState({ selectedCalendar: SettingsManager.getSyncCalendar() });
+        // Une raison : un refus, ou un retrait interrompu — des cours ont pu rester dans l'ancien calendrier.
+        if (retrait !== null && retrait.raison !== undefined) new ErrorAlert(Translator.get('SYNC_OLD_EVENTS_LEFT')).show();
     };
+
+    choisirCalendrier = (calendar: import('expo-calendar/legacy').Calendar | 'UKit') => { void this.setCalendar(calendar); };
 
     // La modale de choix ne confirme que ce qui change : pas de garde a repeter ici.
     setSelectedLanguage = (newLang: string) => {
@@ -413,7 +419,7 @@ class Settings extends React.Component<SettingsProps, SettingsState> {
                 <SettingsLanguagePopup theme={themeSettings} popupVisible={this.state.languageDialogVisible} popupClose={this.closeLanguageDialog} language={this.state.language} onConfirm={this.setSelectedLanguage} />
                 <SettingsSyncOffPopup theme={themeSettings} popupVisible={this.state.syncOffDialogVisible} popupClose={this.closeSyncOffDialog} disableSync={this.onSyncOffConfirmed} />
                 <SettingsResetPopup theme={themeSettings} popupVisible={this.state.resetDialogVisible} popupClose={this.closeResetDialog} resetApp={this.resetApp} />
-                <SettingsCalendarPopup theme={themeSettings} popupVisible={this.state.calendarDialogVisible} popupClose={this.closeCalendarDialog} setCalendar={this.setCalendar} selectedCalendar={this.state.selectedCalendar} />
+                <SettingsCalendarPopup theme={themeSettings} popupVisible={this.state.calendarDialogVisible} popupClose={this.closeCalendarDialog} setCalendar={this.choisirCalendrier} selectedCalendar={this.state.selectedCalendar} />
                 <ChoixEtablissement theme={theme} visible={this.state.institutionDialogVisible} fermer={this.closeInstitutionDialog} codeActif={SettingsManager.getEtablissement()} onConfirmer={this.onInstitutionConfirmed} />
             </>
         );
@@ -448,6 +454,7 @@ class Settings extends React.Component<SettingsProps, SettingsState> {
                         toggleCalendarSync={this.toggleCalendarSync}
                         onForceSync={this.forcerSynchronisation}
                         calendarName={calendarName}
+                        cibleRemplacee={SettingsManager.getCibleRemplacee() && this.state.selectedCalendar === 'UKit'}
                         openCalendarDialog={this.openCalendarDialog}
                         isSynchronizingCalendar={this.state.isSynchronizingCalendar}
                         selectedCalendar={this.state.selectedCalendar}

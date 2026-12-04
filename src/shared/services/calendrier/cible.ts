@@ -86,6 +86,20 @@ export function resoudreCible(cible: string | number, calendriers: readonly Cale
 }
 
 /**
+ * La cible enregistree designe-t-elle un calendrier qui n'existe plus sur le telephone ?
+ *
+ * Au chargement, sur la liste lue avec la permission : une telle cible ne peut plus rien recevoir, et
+ * ses evenements sont partis avec elle. Un telephone bloque ainsi depuis septembre 2026 echouait a
+ * chaque passage sur `calendrier-introuvable` ; il est ramene a « UKit », qui se recree. « UKit »
+ * lui-meme n'est jamais « disparu » : il se recree au passage suivant. Une liste vide ne prouve rien —
+ * un fournisseur pas encore pret ne doit pas effacer le choix de quelqu'un.
+ */
+export function cibleDisparue(cible: string | number, calendriers: readonly CalendrierConnu[]): boolean {
+    if (cible === -1 || cible === CALENDRIER_UKIT || calendriers.length === 0) return false;
+    return !calendriers.some((calendrier) => String(calendrier.id) === String(cible));
+}
+
+/**
  * Les calendriers du telephone qu'on peut choisir comme cible : ceux qui acceptent l'ecriture, hors
  * UKit, que le choix propose a part et en tete.
  */

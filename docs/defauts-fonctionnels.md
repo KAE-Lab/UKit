@@ -19,6 +19,70 @@ de la leur laisser en travers.
 
 ## Ouverts
 
+### ~~Un téléphone dont le calendrier cible a disparu ne se synchronise plus, quel que soit le choix suivant~~ — rapporté avec des captures, reproduit au banc et corrigé le 2026-12-04
+
+Une utilisatrice, Pixel 6a sous Android 17, application 6.3.x : aucune synchronisation réussie depuis
+le 16 septembre 2026, ni en arrière-plan ni à l'ouverture. Après « Forcer une synchronisation », la
+ligne d'état dit `calendrier-introuvable` (« Le calendrier choisi n'existe plus sur ce téléphone »),
+que la cible affichée soit « UKit » ou son calendrier Google, que le sélecteur propose pourtant. Aucun
+calendrier du téléphone n'est coché pour l'affichage dans le Planning : sans rapport, la liste
+d'`expo-calendar` ne filtre pas sur la visibilité. Second défaut sur les mêmes captures : la date de la
+dernière synchronisation est en français dans une interface en anglais.
+
+**Cause, confirmée au banc** (`ukit`, Android 15, build de développement du 2026-11-25). Un calendrier
+local créé par le fournisseur d'Android, choisi et synchronisé (322 événements), puis supprimé par le
+fournisseur : « Forcer » dit `calendrier-introuvable`, ce qui est juste. Choisir alors « UKit » laisse
+dans le journal `Uncaught (in promise) … ExpoCalendar.deleteEventAsync … Event with id '1639' could
+not be deleted`, et « Forcer » donne `[calendrier] cible 4 refusee : calendrier-introuvable` alors que
+l'écran affiche « UKit » ; relancée, l'application affiche « Non trouvé ». `setSyncCalendar` retirait
+d'abord les événements de l'ancienne cible par `Promise.all`, Android rejette la suppression d'un
+événement absent (zéro ligne supprimée), et la nouvelle cible n'était alors ni posée ni enregistrée.
+L'écran gardait son propre état, le service l'identifiant mort : chaque choix échouait de la même
+façon. Ce qui a fait disparaître la cible d'origine en septembre n'est pas connu.
+
+**Corrigé** : un événement disparu compte comme retiré, un événement qui existe encore et que le
+téléphone refuse de supprimer est rendu et dit
+([`calendrier/retrait.ts`](../src/shared/services/calendrier/retrait.ts)) ; le choix s'enregistre dans
+un `finally`, après le passage en cours, et l'écran relit la cible du service ; la purge de fin de
+passage suit la même règle (lu dans le code, non joué au banc : un événement supprimé à la main puis
+retiré de la source faisait échouer chaque passage en `ecriture`, table non écrite, cours recréés en
+double) ; au chargement, sur Android, une cible absente de la liste lue avec la permission est
+ramenée à « UKit », sa table oubliée, et la ligne d'état le dit jusqu'au prochain choix ; l'entretien
+du lancement synchronise alors sans attendre l'échéance. Trois défauts voisins trouvés à la relecture
+et corrigés avec : un « UKit » recréé pendant la session restait en place au choix suivant (la liste
+gardée datait d'avant sa recréation), un changement de cible pendant un passage laissait ce passage
+réécrire la table de l'ancienne cible, et un retrait interrompu ne disait rien. Les dates de la ligne d'état sont écrites dans la langue de l'application, et le « : » de
+« Dernière synchronisation » vient de la traduction. Testé par `retrait.test.ts`, `cible.test.ts` et
+`AppCore.test.ts` (choix, nettoyage qui échoue, réparation au chargement, purge finale).
+
+Vérifié sur `ukit` : cible supprimée puis « UKit » choisi, le passage part de lui-même
+(`activation : synchro jouee`) et « UKit » est recréé avec ses 322 cours ; cible supprimée puis
+application relancée sans aucun geste, `cible 4 disparue du telephone : ramenee a UKit`, puis
+`lancement : synchro jouee` malgré un entretien joué cinq minutes plus tôt, 322 cours dans « UKit », la
+ligne d'état verte avec la phrase du remplacement ; dans la même session, un autre calendrier choisi
+reçoit les 322 cours et le « UKit » recréé par la réparation est retiré, sans doublon. En anglais, « Last synchronization: December 4,
+2026 10:13 AM » et « Last attempt failed a few seconds ago », là où le même écran sans le correctif
+écrivait « Last synchronization : 4 décembre 2026 10:13 ».
+
+**Le téléphone bloqué se répare seul** à la première ouverture de la version corrigée, sur Android,
+à deux conditions : la permission de l'agenda accordée (sans elle rien n'est lu, donc rien n'est
+réparé), et une liste de calendriers non vide. Sur iOS, la réparation ne joue pas — une absence de la
+liste n'y prouve pas une suppression — et un nouveau choix de cible suffit. La synchronisation part à ce lancement si elle est active et qu'un
+groupe favori existe. **Reste à voir sur un vrai Android 17 avec Google Agenda**, que le banc n'a pas
+(aucun compte Google sur l'émulateur) : la réparation et le premier passage sans geste ; l'écriture
+dans un calendrier Google choisi ensuite ; et si le refus « vrai » d'un fournisseur synchronisé
+(événement marqué supprimé, pas encore effacé) se lit bien comme un événement présent.
+
+### Sur Android, un cours supprimé à la main de l'agenda n'y revient pas — relevé en lisant le code le 2026-12-04
+
+`updateEventAsync` d'`expo-calendar` n'échoue pas sur Android quand l'événement n'existe plus : la mise
+à jour touche zéro ligne sans le vérifier (`EventRepository.updateEvent` dans le module Android
+d'`expo-calendar` 57.0.4).
+Le passage croit l'avoir réécrit, garde son identifiant dans `previousSyncData`, et ne le recrée
+jamais : le cours manque à l'agenda jusqu'à un changement de cible ou une extinction. Non joué au banc.
+Piste : vérifier l'existence (`getEventAsync`) des événements à mettre à jour, ou recréer sur zéro
+ligne.
+
 ### Un second compte sur le même téléphone peut lire le planning d'examens du premier — relevé par la relecture du lot 8 le 2026-12-03, non joué ; borné dans la 7.0
 
 La déconnexion ferme la session du CAS, pas celles des services
@@ -733,6 +797,10 @@ nouveaux événements : choisis-en un autre, ou « UKit » » dans le toast et l
 supprimé du système, puis « Forcer » : recréé avec ses 263 cours. La synchronisation vers un compte
 Google réel n'est pas au banc (aucun compte sur l'émulateur) : la cause du Pixel 6a reste à lire
 dans sa ligne d'état.
+
+*Suite, 2026-12-04.* Sa ligne d'état disait `calendrier-introuvable`, et un défaut de plus la bloquait :
+le changement de cible échouait sur les événements de la cible disparue
+([plus haut](#un-téléphone-dont-le-calendrier-cible-a-disparu-ne-se-synchronise-plus-quel-que-soit-le-choix-suivant--rapporté-avec-des-captures-reproduit-au-banc-et-corrigé-le-2026-12-04)).
 
 ### ~~Les « UE non suivies » s'acceptent en lot et peuvent masquer un vrai cours~~ — rapporté le 2026-09-23, corrigé le 2026-11-10
 

@@ -305,7 +305,12 @@ Activation
   ├─ permission calendrier demandée si nécessaire
   ├─ liste des calendriers du système chargée
   ├─ l'échec précédent est effacé, et l'entretien arme la tâche de fond (entretien.ts)
-  └─ choix de la cible : un calendrier existant, ou un calendrier "UKit" dédié
+  └─ choix de la cible : un calendrier existant, ou un calendrier "UKit" dédié — enregistré
+        quoi qu'il advienne du retrait des événements de l'ancienne cible
+
+Chargement (Android)
+  └─ une cible enregistrée qui n'existe plus sur le téléphone est ramenée à "UKit"
+        (reparerCibleDisparue), et l'entretien du lancement synchronise sans attendre l'échéance
 
 syncCalendar(origine)        un passage à la fois : un second appel rejoint le premier
   ├─ la cible résolue avant toute lecture (preparerCibleDeSynchro, calendrier/cible.ts) :
@@ -319,7 +324,8 @@ syncCalendar(origine)        un passage à la fois : un second appel rejoint le 
   │     rangées Celcat de la même UE
   ├─ pour chaque événement : mise à jour si connu, création sinon
   ├─ suppression des événements devenus obsolètes, sauf les épreuves déjà posées quand le trousseau
-  │     a refusé de les lire (calendrier/purge.ts)
+  │     a refusé de les lire (calendrier/purge.ts) ; un événement déjà disparu compte comme retiré,
+  │     un refus reste dans la table et fait échouer le passage (calendrier/retrait.ts)
   ├─ écriture de previousSyncData / previousSyncTime
   └─ écriture de la tentative (calendarSyncAttempt) : date, issue, origine, cause — réussie ou non
 ```
@@ -330,7 +336,8 @@ Elle sert aussi dans l'autre sens depuis 6.1.x-D : ce qu'elle nomme ne se relit 
 Planning. Le retrait de ce qu'un passage a écrit — le calendrier dédié entier, ou les seuls
 événements de la table dans un calendrier du système — vit dans
 [`CalendarSyncHelpers.retirerEvenementsSynchronises`](../../src/shared/services/CalendarSyncHelpers.ts),
-sorti d'`AppCore.tsx` quand il a frôlé ses 400 lignes.
+sorti d'`AppCore.tsx` quand il a frôlé ses 400 lignes ; la lecture de l'emploi du temps et l'écriture
+d'un passage (`synchroniserVers`) l'ont suivi pour la même raison le 2026-12-04.
 
 **Elle porte le planning agrégé des favoris** depuis 6.1-C, et non plus le premier favori seul : un
 étudiant qui agrège deux groupes attend les deux dans son agenda. Le doublon qu'on redoutait pour
@@ -359,6 +366,30 @@ l'identifiant du calendrier créé au premier passage : supprimé depuis le tél
 synchronisation viser pour toujours un identifiant mort. La valeur symbolique reste désormais, et le
 calendrier se recrée s'il manque (vide : la table `previousSyncData` repart de zéro). Un ancien
 identifiant qui désigne un calendrier titré « UKit » est reconnu et ramené à la valeur symbolique.
+
+**Un événement disparu ne bloque plus rien.** Les suppressions partaient ensemble par
+`Promise.all`, et Android rejette la suppression d'un événement qui n'existe plus. Une cible disparue
+avec ses événements rendait alors tout changement de cible impossible : `setSyncCalendar` retirait
+d'abord les anciens événements, rejetait au premier, et n'enregistrait jamais le nouveau choix.
+L'écran montrait « UKit », le service gardait l'identifiant mort, et chaque passage échouait sur
+`calendrier-introuvable` (un Pixel 6a, de septembre à décembre 2026, reproduit au banc le 2026-12-04).
+Désormais un événement disparu compte comme retiré, et un événement qui existe encore et que le
+téléphone refuse de supprimer est un vrai refus
+([`calendrier/retrait.ts`](../../src/shared/services/calendrier/retrait.ts), testé). Au changement de
+cible, un refus ou un retrait interrompu se dit par un toast, et la table s'oublie quand même ; en fin
+de passage, un refus reste dans la table et se retente au passage suivant. La cible change dans un
+`finally`, **après** le passage en cours — qui sinon réécrivait la table de l'ancienne cible une fois
+le retrait fait — et après le changement précédent, si deux choix se suivent de près ; le passage
+suivant attend la fin du changement. « UKit » se cherche dans la
+liste relue : recréé pendant la session, il restait en place avec ses cours.
+
+Les téléphones Android déjà bloqués se réparent au chargement : une cible absente de la liste lue avec
+la permission est ramenée à « UKit », sa table oubliée sans rien supprimer, et la ligne d'état dit
+« Le calendrier choisi n'existe plus sur ce téléphone : les cours vont désormais dans « UKit » »
+jusqu'au prochain choix. Une liste vide ne prouve rien et ne répare rien. Pas sur iOS : un compte
+désactivé un temps dans les Réglages y sort de la liste puis revient avec ses événements, et un
+identifiant peut changer après une resynchronisation complète ; un iPhone bloqué se débloque en
+choisissant une cible, ce qui marche désormais.
 
 **Un passage à la fois.** L'entretien coalesçait déjà ses appels, mais `syncCalendar` ne se
 protégeait pas lui-même : au banc, deux passages parallèles (deux entretiens réabonnés par un
@@ -391,10 +422,11 @@ La **dernière tentative** — date, issue, origine — est désormais écrite
   rien ne peut plus échouer, et un avertissement qui survit à la disparition de sa cause ment ;
 - **la ligne d'état dit les deux choses** : la date du dernier succès, et, sous elle, en
   avertissement, « Dernière tentative échouée il y a 3 heures ». Avant, l'échec remplaçait la date,
-  et se lisait comme « rien n'a jamais marché ». Les deux dates sont écrites dans la langue de l'application : une
-  instance `moment` garde la locale de sa création, et celle du dernier succès naît au chargement,
-  avant que la langue enregistrée soit posée — « 4 décembre 2026 10:13 » s'affichait dans une
-  interface en anglais (corrigé le 2026-12-04).
+  et se lisait comme « rien n'a jamais marché ». Les deux dates sont écrites dans la langue de l'application
+  ([`EtatDeLaSynchro`](../../src/features/Settings/components/EtatDeLaSynchro.tsx)) : une instance
+  `moment` garde la locale de sa création, et celle du dernier succès naît au chargement, avant que la
+  langue enregistrée soit posée — « 4 décembre 2026 10:13 » s'affichait dans une interface en anglais
+  (corrigé le 2026-12-04).
 
 L'écran s'abonne à l'événement `synchroCalendrier` : un effacement sans synchronisation ne
 provoquait aucun rendu, et la pastille restait orange le temps d'un autre geste.

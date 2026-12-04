@@ -139,6 +139,8 @@ const en = {
 	SYNC_CAUSE_CALENDAR_MISSING: "The chosen calendar no longer exists on this phone: pick another one, or “UKit”.",
 	SYNC_CAUSE_CALENDAR_READ_ONLY: "The chosen calendar doesn’t accept new events: pick another one, or “UKit”.",
 	SYNC_CAUSE_WRITE: "The phone refused to write to the calendar.",
+	SYNC_TARGET_REPLACED: "The chosen calendar no longer exists on this phone: classes now go to “UKit”.",
+	SYNC_OLD_EVENTS_LEFT: "Some classes could not be removed from the previous calendar: delete them from the phone’s calendar app.",
 	SYNC_NEEDS_CALENDAR: 'Choose a destination calendar first.',
 	SYNC_NEEDS_FAVORITES: 'Add a favorite group first: it is what fills the calendar.',
 	NOTIFICATIONS_REFUSEES: 'Notifications are turned off for UKit. Allow them in your phone settings.',

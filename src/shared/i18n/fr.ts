@@ -143,6 +143,8 @@ const fr: TranslationDict = {
 	SYNC_CAUSE_CALENDAR_MISSING: "Le calendrier choisi n’existe plus sur ce téléphone : choisis-en un autre, ou « UKit ».",
 	SYNC_CAUSE_CALENDAR_READ_ONLY: "Le calendrier choisi n’accepte pas de nouveaux événements : choisis-en un autre, ou « UKit ».",
 	SYNC_CAUSE_WRITE: "Le téléphone a refusé l’écriture dans l’agenda.",
+	SYNC_TARGET_REPLACED: "Le calendrier choisi n’existe plus sur ce téléphone : les cours vont désormais dans « UKit ».",
+	SYNC_OLD_EVENTS_LEFT: "Certains cours n’ont pas pu être retirés de l’ancien calendrier : supprime-les depuis l’agenda du téléphone.",
 	SYNC_NEEDS_CALENDAR: 'Choisis d’abord un calendrier de destination.',
 	SYNC_NEEDS_FAVORITES: 'Ajoute un groupe favori : c’est lui qui remplit l’agenda.',
 	NOTIFICATIONS_REFUSEES: 'Les notifications sont refusées pour UKit. Autorise-les dans les réglages de ton téléphone.',
