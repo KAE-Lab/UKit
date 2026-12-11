@@ -95,7 +95,9 @@ Le [protocole du lot 1](1-base-communautaire.md#le-protocole-sur-téléphone), e
 
 ## 6. Examens (lot 8)
 
-Avec le compte du Collège ST, en période d'épreuves (le calendrier d'Apogée n'est rempli qu'alors) :
+Avec le compte du Collège ST, en période d'épreuves (le calendrier d'Apogée n'est rempli qu'alors), et
+une fois la ligne `bordeaux` republiée avec le widget : elle ne le nomme plus depuis le 2026-12-11
+([pourquoi](8-examens.md#limites-écrites)), et sans lui la section ne montre rien.
 
 - **La rangée** — Scolarité. **ok** : « N examens à venir » et la première épreuve, date et heure en
   tête. **ko** : la rangée ouvre Apogée alors qu'elle compte des épreuves.

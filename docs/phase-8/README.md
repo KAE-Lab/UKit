@@ -186,7 +186,7 @@ la 7.0.
 |---|---|
 | 0. La console | **livré le 2026-11-25**, en ligne sur https://kae-lab.github.io/UKit/ ([spécification](0-console.md)) |
 | 7.0 | **ouverte le 2026-11-25**, en sept lots, ci-dessous |
-| 8. Le calendrier des examens | **livré le 2026-12-03**, hors des sept lots. Première moitié : la rangée « Examens » du Collège ST allumée sans release, Blueprint publié et ligne de catalogue en base ([spécification](8-examens.md)). Seconde moitié, pour la 7.0 : l'écran des examens, les épreuves versées d'office dans le Planning et l'agenda, l'interrupteur des Réglages, le Blueprint en version 3 publié, banc joué ([spécification](8-examens-ecran-et-planning.md)). Reste : l'iPhone, et relire la page le jour de la première épreuve passée |
+| 8. Le calendrier des examens | **livré le 2026-12-03**, hors des sept lots. Première moitié : la rangée « Examens » du Collège ST allumée sans release, Blueprint publié et ligne de catalogue en base ([spécification](8-examens.md)). Seconde moitié, pour la 7.0 : l'écran des examens, les épreuves versées d'office dans le Planning et l'agenda, l'interrupteur des Réglages, le Blueprint en version 3 publié, banc joué ([spécification](8-examens-ecran-et-planning.md)). Relu le 2026-12-11 : la page garde les épreuves passées, la rangée des versions installées est éteinte. Reste : une version 4 du Blueprint qui compte sans elles, la ligne de nouveau, puis l'iPhone ([limites](8-examens.md#limites-écrites)) |
 | 7.1 | à ouvrir, après la 7.0 |
 | 7.2 | à ouvrir, après la 7.1 |
 

@@ -2,8 +2,8 @@
 
 > **Livrée le 2026-12-03** sur `feat/examens`, pour la 7.0, après la [première moitié](8-examens.md)
 > du même jour. Le Blueprint passe en version 3 et se publie ; tout le reste vient avec la 7.0. **Reste**
-> : le passage sur iPhone ([la liste](essai-iphone-7-0.md#6-examens-lot-8)), et la relecture de la page
-> le jour de la première épreuve passée du compte du banc.
+> : le passage sur iPhone ([la liste](essai-iphone-7-0.md#6-examens-lot-8)), qui attend que la ligne
+> publiée nomme de nouveau le widget ([pourquoi](8-examens.md#limites-écrites)).
 
 ## La direction
 
@@ -20,7 +20,7 @@ s'en sert à trois endroits :
 - **l'agenda du téléphone**, quand la synchronisation est active.
 
 Chacune dit sa source, Apogée. L'application décide seule de ce qui est « à venir », à l'heure de
-l'appareil : on ne sait pas encore ce que la page fait d'une épreuve passée.
+l'appareil : la page garde les épreuves passées (relu le 2026-12-11).
 
 ## Ce qui a été fait
 
@@ -223,9 +223,9 @@ testés.
 
 ## Limites écrites
 
-- **Ce que la page fait d'une épreuve passée n'est toujours pas vu** : la première du compte du banc est
-  à venir. L'écran, le Planning et l'agenda ne dépendent pas de la réponse ; les versions 6.x, si.
-  Relire la page ce jour-là, selon la marche de la [première moitié](8-examens.md#limites-écrites).
+- **La page garde les épreuves passées** (relu le 2026-12-11) : l'écran, le Planning et l'agenda
+  comptent à l'heure de l'appareil et n'en souffrent pas. Leur liste arrive pourtant par le widget, que
+  la ligne publiée ne nomme plus depuis ce jour-là ([première moitié](8-examens.md#limites-écrites)).
 - **La page vide n'a pas été vue** : « Rien de publié » est joué par les tests, pas sur une vraie page.
 - **Une liste ne se rafraîchit qu'avec le widget** : au plus toutes les douze heures, au lancement ou au
   retour au premier plan, jamais en arrière-plan. Une salle changée la veille se voit à l'ouverture
