@@ -217,10 +217,11 @@ le binaire n'embarque un établissement que s'il embarque de quoi le jouer.
 | Campus | Statut |
 |---|---|
 | Talence, Enseirb-Matmeca | **déjà couverts** — étape 1 |
-| IUT de Bordeaux | **joué le 2026-11-10** sur le compte prêté : portail de l'université vérifié, emploi du temps PRONOTE **lu sur le compte** sans rien coller, vérifié au banc ; **publication préparée, non faite** ([fiche](campus/bordeaux-iut.md), [prochaine-version.md](prochaine-version.md#lot-3--les-deux-campus)) |
+| IUT de Bordeaux | **joué le 2026-11-10** sur le compte prêté : portail de l'université vérifié, emploi du temps PRONOTE **lu sur le compte** sans rien coller, vérifié au banc ; **publié le 2026-11-18** ([fiche](campus/bordeaux-iut.md), [prochaine-version.md](prochaine-version.md#lot-3--les-deux-campus)) |
 | Victoire | composante de l'Université de Bordeaux, portail déjà écrit, **absence du Celcat confirmée** ; **un compte prêté annoncé le 2026-09-14** ; source d'emploi du temps **indéterminée sans compte** ([fiche](campus/bordeaux-victoire.md)) |
 | Carreire, AES, Droit, INSPE | composantes de l'Université de Bordeaux : portail déjà écrit, emploi du temps et géographie à mesurer, **vérification par un compte de cette composante à obtenir** |
-| Université Bordeaux Montaigne | **joué le 2026-11-11** sur le compte prêté : établissement entier, cinq Blueprints écrits de zéro (dossier lu sur le profil d'e-campus faute de dossier de scolarité, Carbonio, e-campus, certificat, lien PRONOTE), emploi du temps **lu sur le compte**, quatorze bâtiments, vérifié au banc ; **publication préparée, non faite** ([fiche](campus/bordeaux-montaigne.md), [prochaine-version.md](prochaine-version.md#bordeaux-montaigne-joué-le-2026-11-11)) |
+| Université Bordeaux Montaigne | **joué le 2026-11-11** sur le compte prêté : établissement entier, cinq Blueprints écrits de zéro (dossier lu sur le profil d'e-campus faute de dossier de scolarité, Carbonio, e-campus, certificat, lien PRONOTE), emploi du temps **lu sur le compte**, quatorze bâtiments, vérifié au banc ; **publié le 2026-11-18** ([fiche](campus/bordeaux-montaigne.md), [prochaine-version.md](prochaine-version.md#bordeaux-montaigne-joué-le-2026-11-11)) |
+| IUT Bordeaux Montaigne | composante de Bordeaux Montaigne, **deux demandes le 2026-12-11** : compte Université commun, mais emploi du temps sur l'**ADE de l'IUT**, pas sur PRONOTE ; la ligne `bordeaux-montaigne` ne lui donne donc pas son emploi du temps, et « IUT » mène à `bordeaux-iut` ; à trancher après l'essai d'un de ses étudiants ([fiche](campus/bordeaux-montaigne.md#liut-bordeaux-montaigne)) |
 
 Les codes proposés, les lots et les fiches de chaque campus sont dans le jalon
 [7-B](phase-7/7-b-nouveaux-campus.md#les-trois-campus).

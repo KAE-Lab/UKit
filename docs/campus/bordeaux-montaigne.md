@@ -130,6 +130,36 @@ la Scolarité. Pour l'emploi du temps seul, les deux gestes du verdict de l'IUT 
 (la boîte d'export en capture, trois intitulés et trois salles recopiés) — à condition d'ajouter
 **un cours annulé ou déplacé** aux exemples : c'est là que l'export de Montaigne cachait ses défauts.
 
+## L'IUT Bordeaux Montaigne
+
+Relevé le 2026-12-11 sur les pages publiques, après deux demandes du même jour venues d'étudiants de
+cet IUT.
+
+- **Deux comptes.** « Chaque usager dispose de deux comptes informatiques ; un compte IUT et un compte
+  Université », liés à un même identifiant
+  ([services numériques de l'IUT](https://www.iut.u-bordeaux-montaigne.fr/vie-etudiante/services-numeriques/)).
+  La même page renvoie à Carbonio et à e-campus, ceux de l'université.
+- **Un emploi du temps à part.** « Consultez votre emploi du temps en ligne avec l'outil ADE » :
+  `edt.iut.u-bordeaux-montaigne.fr`, ADE Web 6.17, et non PRONOTE sur `flaubert2`. Sans compte,
+  `direct/index.jsp` et `direct/myplanning.jsp` répondent et `anonymous_cal.jsp` existe : le produit que
+  lit déjà le Blueprint de Bordeaux INP ([sources-externes.md](../sources-externes.md#8-ade--emploi-du-temps-par-export-icalendar)).
+  Si l'export y est anonyme, sur quel projet et quel arbre : non mesuré.
+- **Ce que la ligne `bordeaux-montaigne` lui donnerait**, déduit et non mesuré : la connexion, la
+  messagerie et e-campus ; le dossier et le certificat si l'`intranet` sert les inscrits de l'IUT ; un
+  lien PRONOTE où il n'a sans doute aucun cours. Le cas à craindre est une lecture qui réussit sur un
+  emploi du temps vide : un Planning vide sans erreur, au lieu du repli universel où il collerait
+  l'export d'ADE.
+- **La recherche l'envoie à l'autre IUT.** Elle compare par sous-chaîne
+  ([`regroupement.ts`](../../src/shared/etablissements/regroupement.ts)) : « IUT », « BUT » ou « DUT » ne
+  trouvent que `bordeaux-iut`, dont le CAS (Université de Bordeaux) refuse ses identifiants. Aucun
+  alias de `bordeaux-montaigne` ne contient « IUT ».
+
+L'essai d'un de ces étudiants sur la ligne actuelle décide entre deux réponses. Si le Planning tombe
+sur le repli universel, un alias « IUT Bordeaux Montaigne » sur `bordeaux-montaigne` suffit, avec
+l'export d'ADE à coller. S'il montre un Planning vide sans erreur, l'alias seul l'y enverrait : reste
+une ligne à part, les portes de Montaigne et l'emploi du temps d'ADE par le mécanisme de l'INP, qui
+demande un compte de l'IUT pour relever le projet et l'arbre.
+
 ## Ce qui reste
 1. ~~Publier, dans l'ordre de [prochaine-version.md](../prochaine-version.md#bordeaux-montaigne-joué-le-2026-11-11) :
    les Blueprints, la ligne, les bâtiments. Juger d'abord sur l'iPhone la liste ci-dessus.~~ Fait le
@@ -142,3 +172,5 @@ la Scolarité. Pour l'emploi du temps seul, les deux gestes du verdict de l'IUT 
    champ que l'export ne porte pas. À rouvrir avec un exemple de cours annulé confirmé.
 6. Signaler à Aetherius la navigation qui recharge au lieu de charger
    ([registre](../defauts-fonctionnels.md)).
+7. L'IUT Bordeaux Montaigne : l'essai d'un de ses étudiants, puis l'une des deux réponses
+   [ci-dessus](#liut-bordeaux-montaigne).
