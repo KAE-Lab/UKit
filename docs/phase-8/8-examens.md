@@ -6,7 +6,9 @@
 > release : la source sondée et figée dans une fixture anonymisée, le Blueprint qui la lit, la rangée
 > « Examens » de la Scolarité allumée par publication. La **seconde**, livrée le même jour pour la 7.0 :
 > l'écran natif des épreuves et leur place dans le Planning, [sa spécification](8-examens-ecran-et-planning.md).
-> **Reste** : le passage sur iPhone, et la relecture de la page le jour de la première épreuve passée.
+> **Reste** : la page garde les épreuves passées, et la rangée des versions installées est éteinte
+> depuis le 2026-12-11 ; une version 4 qui compte sans elles, la ligne de nouveau, puis le passage sur
+> iPhone ([limites](#limites-écrites)).
 
 ## La direction
 
@@ -262,14 +264,23 @@ rejoué sur la vraie page au poste : 6, le même détail.
 
 ## Limites écrites
 
-- **Le compte inclut les épreuves passées, si la page les garde**, dans les versions 6.x. Le moteur n'a
-  aucune notion de « maintenant » (ses filtres de date travaillent sur une date reçue), et le
-  2026-12-03 aucune épreuve n'était encore passée : on ne sait pas si la page les retire. Si elle les
-  garde, la rangée des 6.x dira « 6 examens à venir » et nommera la première, passée, jusqu'à ce que la
-  page se vide. **À vérifier le jour de la première épreuve passée** du compte du
-  banc, en relisant la page : si elle la garde, retirer `examens` de la ligne à la fin de la session
-  (le retour arrière ci-dessus, sa première moitié). La 7.0 n'en dépend plus : elle reçoit la liste et
-  compte elle-même ce qui vient ([seconde moitié](8-examens-ecran-et-planning.md)).
+- **La page garde les épreuves passées : la rangée des 6.x est éteinte depuis le 2026-12-11.** Relue ce
+  jour-là au poste (moteur Python, compte de l'ENT), une fois des épreuves du compte passées : elles
+  restent dans le tableau, le repère compte toujours toute la page et son détail nomme une épreuve
+  passée. Le moteur n'a aucune notion de « maintenant » (ses filtres de date travaillent sur une date
+  reçue). La ligne
+  `bordeaux` a donc été reprise sur `main` (le retour arrière ci-dessus, sa première moitié), répétée en
+  transaction annulée (seul `portail_widgets` change), appliquée et relue par l'API publique : la rangée
+  des versions installées redevient une porte. Le Blueprint reste publié ; aucune ligne ne le nomme.
+- **La 7.0 dépend de cette ligne.** Elle compte elle-même ce qui vient, mais sa liste arrive par le run
+  du widget, que seule la ligne publiée déclenche ([`shared/examens`](../../src/shared/examens/index.ts)).
+  Tant que la ligne ne nomme pas le widget, le build d'essai n'a ni rangée, ni écran rempli, ni épreuve
+  dans le Planning. La ligne de `prochaine-version` le nomme toujours : la republier telle quelle à la
+  sortie rallumerait le défaut chez les 6.x.
+- **La correction, à faire** : une version 4 dont une étape `evaluate` marque dans la page les lignes
+  passées, à l'heure du téléphone, et dont `nombre` et `detail` ne lisent que les autres ; les listes
+  restent entières pour la 7.0. À vérifier d'abord : `evaluate` dans chaque moteur en service (`0.5.5`
+  à `0.5.10`) et dans le moteur Python. Puis la ligne, de nouveau, selon la marche ci-dessus.
 - **Un autre compte sur le même téléphone peut voir le planning du précédent**, le temps que vive la
   session PHP d'Apogée : la déconnexion ferme le CAS, pas les sessions des services
   ([scolarite.md](../features/scolarite.md#le-pendant-obligatoire--la-déconnexion-ferme-la-session-distante)).
