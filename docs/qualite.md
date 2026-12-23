@@ -378,7 +378,7 @@ Ce que le banc ne dit pas, et qui reste aux deux appareils :
 - **la lenteur de l'A8** : l'émulateur tourne sur seize cœurs ;
 - **la WebView récente de l'A8** : celle de `ukit-a8` est figée en version 69, de 2018, quand l'A8 se
   met à jour par le Play Store. Un parcours de WebView (Scolarité, connexion universitaire) se juge sur
-  `ukit` ;
+  `ukit`, et une carte aussi : MapLibre demande `globalThis`, absent de la 69, et la laisse vide ;
 - l'haptique, les notifications push, la biométrie, le calendrier du système.
 
 L'émulateur pèse 3,5 Go : il tourne dans un service systemd plafonné à 4 Go, pour que le manque de

@@ -162,6 +162,9 @@ file locale ; rien de ce qui a été compté avant ne part. [PRIVACY.md](../PRIV
   première de la page ; l'écart est borné, et la grille de l'écran Annonces, elle, est exacte. Une
   carte spéciale, placée en tête d'un carrousel de lieux plus bas dans la page, en hérite davantage :
   elle compte dès que son carrousel est monté, même hors de l'écran.
+- **La console a jusqu'à six heures de retard sur un appareil** (quatre envois par jour au plus, depuis la
+  7.0) : un envoi à chaque passage en arrière-plan coûtait autant que toute la lecture de la publication
+  ([backend.md](backend.md)). La file attend, et la base accepte quatorze jours en arrière.
 - **Une réponse perdue peut compter deux fois.** La file n'est soustraite qu'à la réponse de la base,
   et la base ne porte pas d'idempotence par lot, par choix de simplicité : un lot accepté dont la
   réponse n'est jamais revenue est renvoyé.

@@ -48,7 +48,7 @@ hors de la documentation publique, qui ne décrit que les mécanismes.
 | Notation | La fiche native du système (`expo-store-review`), sans quitter l'application, après un usage réussi et **jamais après une question d'avis** ; le système en borne l'affichage. La rangée « Noter UKit » des Réglages ouvre directement la page d'avis du store. |
 | Conditions d'utilisation | **Aucun écran d'acceptation au lancement.** L'obligation est d'informer : `PRIVACY.md`, les mentions légales, et des **règles de la communauté** publiées sur le site, dès que des étudiants publient des signalements ([ce qu'elles doivent tenir](#ce-que-les-spécifications-devront-tenir)). Elles se rappellent **une fois, d'un toucher**, à la première contribution. |
 | Console | **Refaite** dans le style de l'application et du site, avec les statistiques de 7-G, **avant la 7.0** (lot 0). Les pages qui lisent des données de la 7.0 — modération des signalements, des appareils et des sondages, retours enrichis et leurs réponses, événements, boîte à idées — arrivent avec le lot de la 7.0 qui crée ces données, sur `main` avant la sortie de l'application. |
-| Supabase | **Le Pro reste.** Le plan gratuit tiendrait la base et le stockage, pas l'egress de l'API avec la croissance visée, et il retire les sauvegardes quotidiennes. |
+| Supabase | ~~Le Pro reste~~, **renversé le 2026-12-23** : retour au plan gratuit. L'egress venait de lectures refaites à chaque ouverture, pas du nombre d'étudiants ; la publication se lit désormais en une requête, les 6.x ont un cache, et la sauvegarde quotidienne se fait sur le poste ([backend.md](../backend.md)). |
 
 ## Les signalements, type par type
 
@@ -217,12 +217,21 @@ vue sur l'A8) ; quatre relevés au [registre](../defauts-fonctionnels.md), aucun
 ou non reproduits, et une limite du correctif de la barre d'Android 9 sous une fenêtre modale. Le build iOS de développement `2575da3b` est prêt, et l'essai sur iPhone a sa liste :
 [essai-iphone-7-0.md](essai-iphone-7-0.md).
 
+**La passe d'avant sortie**, le 2026-12-23, l'application parcourue au banc avec les comptes des quatre
+campus. Corrigé : les balises HTML d'une fiche de cours, la semaine qui s'ouvrait sur le lundi, la carte
+blanche en thème sombre, les horaires des restaurants, la fiche sans menu qui perdait ses horaires, un
+emploi du temps qui attendait un dossier universitaire en panne, un site fermé qui passait pour un défaut
+de UKit. Ajouté : les épreuves de l'emploi du temps à l'IUT et à Montaigne
+([campus par campus](8-examens.md#les-autres-campus--la-source-campus-par-campus)). Portes vertes
+(1 865 tests, console, `expo export` des deux plateformes). Pas vus, faute de source ouverte ce soir-là :
+Bordeaux INP avec un emploi du temps, le dossier de Bordeaux.
+
 **Ce qui reste avant la sortie de la 7.0**, les sept lots livrés :
 
 - **L'essai sur iPhone**, d'une demi-heure : [la liste](essai-iphone-7-0.md), examens compris.
 - **Le manifeste après le tag** : le Blueprint des examens entre au socle de la 7.0, et le manifeste
   cesserait de l'annoncer aux versions 6.x au publish suivant ([lot 8](8-examens-ecran-et-planning.md#limites-écrites)).
-- **Le chemin attesté**, jamais joué : App Attest sur un iPhone (build de développement `2575da3b`, prêt), Play
+- **Le chemin attesté**, jamais joué : App Attest sur un iPhone, Play
   Integrity configuré par Kylian puis joué sur un build de la piste de test interne
   ([lot 1](1-base-communautaire.md#le-protocole-sur-téléphone)), et son quota comparé à la croissance
   visée. D'ici là, aucune contribution Android ne compte.
