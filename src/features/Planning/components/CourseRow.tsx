@@ -29,7 +29,7 @@ import { tokens, toneColor, type AppThemeType } from '../../../shared/theme/Them
 import Translator from '../../../shared/i18n/Translator';
 import { useEnfoncement } from '../../../shared/ui/useEnfoncement';
 import { CourseData } from './CourseCard';
-import { lignesDuCreneau, type LigneDeCreneau } from './CourseAnnotations';
+import { lignesDuCreneau, pastilleDuCours, type LigneDeCreneau } from './CourseAnnotations';
 import { CalendarNewEventPrompt } from './CalendarNewEventPrompt';
 import { couleurDeCours, encreDeCours } from '../services/couleurDeCours';
 import { etatDuCours, formaterDuree, minutesDe } from '../services/frise';
@@ -204,7 +204,7 @@ function ColonneDesHeures({ data, theme, resteMinutes }: { data: CourseData; the
 
 /** Le titre et le badge du type ; en carrousel, le titre tient sur une ligne. */
 function RangeeDuTitre({ data, theme, encre, unSeulRang }: { data: CourseData; theme: AppThemeType; encre: string; unSeulRang: boolean }) {
-    const badge = data.category !== '' && data.category !== data.subject;
+    const pastille = pastilleDuCours(data, Translator.get('EPREUVE'));
     return (
         <View style={styles.rangeeDuTitre}>
             {data.subject !== 'N/C' ? (
@@ -217,9 +217,9 @@ function RangeeDuTitre({ data, theme, encre, unSeulRang }: { data: CourseData; t
                     {data.subject.trim()}
                 </Text>
             ) : <View style={styles.titre} />}
-            {badge ? (
+            {pastille !== null ? (
                 <View style={[styles.badge, { backgroundColor: `${encre}1F` }]}>
-                    <Text style={[styles.texteBadge, { color: encre }]}>{data.category}</Text>
+                    <Text style={[styles.texteBadge, { color: encre }]}>{pastille}</Text>
                 </View>
             ) : null}
         </View>
@@ -227,7 +227,7 @@ function RangeeDuTitre({ data, theme, encre, unSeulRang }: { data: CourseData; t
 }
 
 /**
- * Le contour de la carte : celui des cartes, ou la couleur d'une epreuve d'Apogee (lot 8), qui se detache
+ * Le contour de la carte : celui des cartes, ou la couleur d'une epreuve (lot 8), qui se detache
  * ainsi d'un cours de la meme teinte — le badge seul ne se lit qu'en lisant.
  */
 function contourDeLaCarte(data: CourseData, couleur: string, theme: AppThemeType) {
@@ -236,7 +236,7 @@ function contourDeLaCarte(data: CourseData, couleur: string, theme: AppThemeType
 
 /** Ce que le lecteur d'ecran dit de la carte : une epreuve se dit epreuve d'abord. */
 function libelleAccessible(data: CourseData, salle: string | undefined): string {
-    return [data.epreuve !== undefined ? data.category : null, data.subject, `${data.starttime} – ${data.endtime}`, salle, avantDit(data.avant)].filter(Boolean).join(', ');
+    return [data.epreuve !== undefined ? pastilleDuCours(data, Translator.get('EPREUVE')) : null, data.subject, `${data.starttime} – ${data.endtime}`, salle, avantDit(data.avant)].filter(Boolean).join(', ');
 }
 
 export function CourseRow({ data, theme, navigation, carouselMode = false, minute = null }: CourseRowProps) {

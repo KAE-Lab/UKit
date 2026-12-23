@@ -45,6 +45,9 @@ spécification dans `docs/phase-8/`.
   carte du jour qui les nomme, « épreuve dans 9 min », la synchronisation vers l'agenda, et un
   interrupteur « Examens » dans les Réglages, page Agenda. Une épreuve remplace les rangées « Examens »
   de Celcat de la même UE.
+- **À l'IUT et à Montaigne, les épreuves de l'emploi du temps se voient comme des épreuves** : un devoir
+  surveillé ou une « évaluation » prend le contour, la pastille et la place des examens dans la carte du
+  jour, au lieu de passer pour un cours.
 - **Les événements dans le Planning** : une annonce d'événement dit son jour, ses heures et son lieu,
   « Ajouter à mon planning » la pose dans la journée comme un calendrier du téléphone, et
   l'abonnement aux événements du campus se propose une fois, désactivé par défaut.

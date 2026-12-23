@@ -31,7 +31,7 @@ publique : la sonde `cas-bordeaux-montaigne` la surveille. Détail des hôtes et
 | Messagerie | **Carbonio** (`carbonio.`, par `carb-cas.`) | `.messagerie`, widget des non lus |
 | Documents | le certificat de scolarité, un PDF à adresse fixe (`intranet/certificats_etudiant/certificat.php`) | `.documents` |
 | Notes | les relevés en ligne (`intranet/relevesDeNotesEtudiant`) | une porte, rangée « Bientôt disponible » comme au Collège ST |
-| Examens | aucune porte trouvée | rangée « Bientôt disponible », sans porte |
+| Examens | un Apogée à elle, `www.apogee-montaigne.u-bordeaux.fr` (trouvé le 2026-12-23, fermé ce soir-là) ; les évaluations de l'emploi du temps, en tête de mémo | rangée « Bientôt disponible », sans porte ; [les évaluations marquées dans le Planning](../phase-8/8-examens.md#les-autres-campus--la-source-campus-par-campus) |
 | ENT | aucun portail à rangées : l'espace étudiant public `etu.` en tient lieu, la racine de l'intranet est une page de test du serveur | la rangée ENT ouvre `etu.` |
 | Emploi du temps | PRONOTE Campus 2026.5 (`flaubert2.`, alias `hyperplanning.`) | `.edt.lien`, puis le repli universel |
 

@@ -262,3 +262,22 @@ describe('description a champs nommes, les formes elargies', () => {
         expect(cours.category).toBe('TD');
     });
 });
+
+describe('une epreuve annoncee par l\'emploi du temps', () => {
+    const creneau = (lignes: string) => [
+        'BEGIN:VEVENT', 'DTSTART:20261016T120000Z', 'DTEND:20261016T140000Z', 'SUMMARY:x',
+        `DESCRIPTION;LANGUAGE=fr:Matière : R5.03 Animation\\n${lignes}\\nSalle : 105\\n`, 'UID:uid-1', 'END:VEVENT',
+    ].join('\r\n');
+    const lu = (lignes: string) => lireCalendrier(`BEGIN:VCALENDAR\r\nVERSION:2.0\r\n${creneau(lignes)}\r\nEND:VCALENDAR`, 'x')[0];
+
+    it.each(['Type : DS_2h', 'Mémo : ÉVALUATION', 'Mémo : Évaluation + 1/3 Temps', 'Mémo : DST Examen CC', 'Mémo : Examen- Rattrapage'])('« %s » en est une', (ligne) => {
+        expect(lu(ligne)).toMatchObject({ epreuve: 'uid-1', color: 'epreuve', subject: 'R5.03 Animation' });
+        // Elle reste un cours : ses rappels et ses filtres ne changent pas.
+        expect(lu(ligne).source).toBeUndefined();
+    });
+
+    it.each(['Type : TD_2h', 'Mémo : Correction du DST', 'Mémo : Évaluation des enseignements', 'Mémo : Sujets d’examens corrigés en TD', 'Mémo : Dstat', 'Type : TD_2h\\nMémo : Rendu du livrable'])('« %s » n\'en est pas une', (ligne) => {
+        expect(lu(ligne).epreuve).toBeUndefined();
+        expect(lu(ligne).color).not.toBe('epreuve');
+    });
+});

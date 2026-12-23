@@ -195,6 +195,26 @@ son dossier, et non un contenu éditorial comme les événements du campus, dés
 
 Écartées : **B**, l'ajout en bloc sur proposition, et **C**, l'ajout une à une comme les événements.
 
+## Les autres campus : la source, campus par campus
+
+Cherchée le 2026-12-23. Ce soir-là, les portails étaient fermés : ADE et le dossier de Bordeaux INP
+rendent `403` (« temporarily not available for security reason »), Apogée refuse `/planning/` même sans
+compte (`403`), et `mondossierweb.u-bordeaux.fr`, `www.apogee-montaigne.u-bordeaux.fr` et
+`intranet.u-bordeaux-montaigne.fr` coupent la connexion. Rien n'a été écrit contre une page qu'on n'a pas vue.
+
+| Campus | La source | État |
+|---|---|---|
+| IUT de Bordeaux | l'**emploi du temps** : les devoirs surveillés y sont typés `DS_2h`, neuf sur l'export du compte prêté | **servi par la 7.0** |
+| Bordeaux Montaigne | l'**emploi du temps**, en tête de mémo (« ÉVALUATION », « DST Examen CC ») : six sur 255 | **servi par la 7.0** |
+| Bordeaux Montaigne | sa **convocation** pour les examens terminaux, sur [un Apogée à elle](https://www.apogee-montaigne.u-bordeaux.fr/), que [sa page](https://etu.u-bordeaux-montaigne.fr/fr/news/examens/convocations-aux-examens.html) désigne ; session du 4 au 9 janvier 2027 | **à sonder pendant la session** : la page n'est pleine qu'alors |
+| IUT de Bordeaux | la porte `?srv=RE02` d'Apogée, celle du Collège ST | à sonder à la réouverture ; un BUT n'y a peut-être rien |
+| Bordeaux INP | aucune trouvée : ni page publique, ni portail ouvert pour chercher | **inconnu** ; relire les types d'ADE et le menu du dossier à la réouverture |
+
+Une épreuve de l'emploi du temps ([`estUneEpreuve`](../../src/features/Planning/services/IcsChampsNommes.ts))
+reste un cours : ses rappels, ses filtres et sa synchronisation ne changent pas. Seul son aspect change.
+Les deux sources ne se rapprochent pas encore à Montaigne : le jour où sa convocation se lira, la règle
+« une épreuve remplace les cours de la même UE » devra reconnaître ses codes (`3LRGE11`).
+
 ## Ce que la relecture a corrigé
 
 Une relecture du diff avant la publication, puis une contre-relecture des corrections :

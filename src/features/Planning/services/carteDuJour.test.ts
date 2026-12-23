@@ -23,6 +23,13 @@ describe('trousDuJour', () => {
 });
 
 describe('composerLaCarte', () => {
+    it('nomme une epreuve de l\'emploi du temps avec sa salle, sans la compter comme un cours', () => {
+        const ds = { ...el('14:00', '16:00', { epreuve: 'uid-1', subject: 'Devoir surveillé' }), natures: { 'Mme MARTIN': 'enseignant', 'Salle 105': 'salle' } };
+        const carte = composerLaCarte([el('08:00', '10:00'), ds], h('07:00'), []);
+        expect(carte).toMatchObject({ nombreDeCours: 1, nombreDEpreuves: 1 });
+        expect(carte?.epreuves).toEqual([{ debut: h('14:00'), fin: h('16:00'), intitule: 'Devoir surveillé', lieu: 'Salle 105' }]);
+    });
+
     it('dit la journee : ses bornes, ses segments, ses cours et ses trous', () => {
         const carte = composerLaCarte(journee, h('07:00'), []);
         expect(carte?.jauge).toMatchObject({ debut: h('08:00'), fin: h('17:30'), maintenant: null });
