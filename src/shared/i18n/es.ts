@@ -372,6 +372,8 @@ const es: TranslationDict = {
 	AGENDA_LIBRE: 'Libre',
 	AGENDA_UN_COURS: '1 clase',
 	AGENDA_N_COURS: '$- clases',
+	FICHE_SEMAINE: 'Semana $-',
+	FICHE_SEMAINES: 'Semanas $-',
 	FRISE_PROCHAIN: "próxima clase en $-",
 	FRISE_PREMIER: "primera clase en $-",
 	FRISE_FIN: "No hay más clases hoy",

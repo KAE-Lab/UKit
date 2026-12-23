@@ -9,7 +9,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { iconeDAnnotation, lignesDuCreneau } from './CourseAnnotations';
+import { iconeDAnnotation, lignesDuCreneau, semainesDuCours } from './CourseAnnotations';
 import { appliquerSurcouche } from '../../../shared/locations/referentiel';
 import {
     ETABLISSEMENT_DEFAUT,
@@ -159,5 +159,16 @@ describe('lignesDuCreneau', () => {
         ]);
         // Sans natures, l'heuristique d'avant : c'est elle qui se trompait.
         expect(iconeDAnnotation('Fermeture des bâtiments')).toBe('room');
+    });
+});
+
+describe('semainesDuCours', () => {
+    it.each([
+        ['1', '1', false],
+        ['Semaine : 12', '12', false],
+        ['3,5-7,9-11', '3, 5-7, 9-11', true],
+        ['Semaines : 3-7', '3-7', true],
+    ])('lit « %s »', (ligne, texte, plusieurs) => {
+        expect(semainesDuCours(ligne)).toEqual({ texte, plusieurs });
     });
 });

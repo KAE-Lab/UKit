@@ -17,7 +17,7 @@ import moment from 'moment';
 import { tokens, type AppThemeType } from '../../../shared/theme/Theme';
 import Translator from '../../../shared/i18n/Translator';
 import { CourseData } from './CourseCard';
-import { lignesDuCreneau, type LigneDeCreneau } from './CourseAnnotations';
+import { lignesDuCreneau, semainesDuCours, type LigneDeCreneau } from './CourseAnnotations';
 import { formaterDuree, minutesDe } from '../services/frise';
 import { phraseDuCompte } from '../services/seancesRestantes';
 import { useSeancesRestantes } from '../hooks/useSeancesRestantes';
@@ -26,13 +26,19 @@ import { upperCaseFirstLetter } from '../../../shared/services/AppCore';
 
 type LigneDeFiche = LigneDeCreneau | { texte: string; icone: 'code' | 'repeat' };
 
+function texteDeLigne(ligne: LigneDeFiche): string {
+    if (ligne.icone !== 'date-range') return ligne.texte;
+    const { texte, plusieurs } = semainesDuCours(ligne.texte);
+    return Translator.get(plusieurs ? 'FICHE_SEMAINES' : 'FICHE_SEMAINE', texte);
+}
+
 function Ligne({ ligne, theme, encre }: { ligne: LigneDeFiche; theme: AppThemeType; encre: string }) {
     const salle = ligne.icone === 'room';
     return (
         <View style={styles.ligne}>
             <Icon icon={{ family: 'material', name: ligne.icone }} size={18} color={salle ? encre : theme.fontTertiary} style={styles.iconeLigne} />
             <Text style={[styles.texteLigne, { color: salle ? theme.font : theme.fontSecondary }, salle && styles.texteSalle]}>
-                {ligne.texte}
+                {texteDeLigne(ligne)}
             </Text>
         </View>
     );
