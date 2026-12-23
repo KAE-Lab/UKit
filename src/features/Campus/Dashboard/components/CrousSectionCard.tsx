@@ -33,7 +33,7 @@ export function CrousSectionCard({ item, theme, isFavorite, onToggleFavorite, on
             style={{ width: LARGEUR_CARTE_LIEU, marginRight: tokens.space.md }}
         >
             <View style={{ width: '100%', height: HAUTEUR_VISUEL_CARTE, backgroundColor: theme.greyBackground }}>
-                <VisuelAvecRepli uri={item.image_url} repli={defaultRuImage} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" largeur={LARGEUR_CARTE_LIEU} />
+                <VisuelAvecRepli uri={item.image_url} repli={defaultRuImage} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" />
             </View>
 
             <View style={{ padding: tokens.space.md }}>

@@ -42,8 +42,6 @@ export const LARGEUR_TELEPHONE = 390;
 export const LARGEUR_CARROUSEL = Math.round(LARGEUR_TELEPHONE * 0.6);
 /** La largeur d'une cellule de la grille : deux par rangee, moins le rembourrage et la gouttiere (BdeScreen). */
 export const LARGEUR_CELLULE = Math.floor((LARGEUR_TELEPHONE - tokens.space.sm * 2 - tokens.space.md) / 2);
-/** La largeur d'un visuel de la fiche : l'ecran moins la gouttiere de chaque cote (BdeDetailsScreen). */
-export const LARGEUR_VISUEL = LARGEUR_TELEPHONE - 2 * tokens.space.md;
 /** La hauteur logique de l'iPhone 13 Pro : la fiche n'en montre pas plus qu'un telephone. */
 export const HAUTEUR_TELEPHONE = 844;
 

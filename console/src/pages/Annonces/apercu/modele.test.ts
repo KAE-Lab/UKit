@@ -7,12 +7,11 @@
 import { expect, test } from 'vitest';
 
 import { PALETTES } from '../../../../../src/shared/theme/palettes';
-import { annonceDApercu, badgeDeType, carrouselsSpeciaux, heuresDeLEvenement, jourDeLEvenement, LARGEUR_CARROUSEL, LARGEUR_CELLULE, LARGEUR_VISUEL, ratioDeCadre, teinteDe, vueDuChamp, zoneDuChamp } from './modele';
+import { annonceDApercu, badgeDeType, carrouselsSpeciaux, heuresDeLEvenement, jourDeLEvenement, LARGEUR_CARROUSEL, LARGEUR_CELLULE, ratioDeCadre, teinteDe, vueDuChamp, zoneDuChamp } from './modele';
 
 test('les largeurs sont celles que l application calcule sur un iPhone 13 Pro', () => {
     expect(LARGEUR_CARROUSEL).toBe(234);
     expect(LARGEUR_CELLULE).toBe(179);
-    expect(LARGEUR_VISUEL).toBe(358);
 });
 
 test('la saisie du formulaire se projette avec des replis lisibles', () => {

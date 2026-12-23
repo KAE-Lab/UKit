@@ -5,7 +5,7 @@
  * reinitialisation complete — il n'est pas dans AsyncStorage — ni par l'interrupteur HORS LIGNE, qui
  * ne coupe que le `fetch` de l'application : les images passent par les chargeurs natifs. Pour voir
  * le repli d'une carte, il faut donc vider ce cache puis couper le reseau de l'appareil ; pour voir le
- * cache, relancer et lire `[visuels] disk` dans Metro (useSourceRendue.ts).
+ * cache, relancer et lire `[visuels] disk` dans Metro (useSourceDistante.ts).
  *
  * Un bloc et non un onglet : la barre du menu n'a pas la place (MENU_WIDTH). Libelles en dur, comme
  * le reste du menu (docs/qualite.md).

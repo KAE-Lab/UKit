@@ -258,7 +258,7 @@ l'identique dans au moins deux endroits ([inventaire-visuel.md](inventaire-visue
 | [`ScreenState`](../src/shared/ui/ScreenState.tsx) | **l'hôte** d'un état plein écran : il décide où le bloc se pose, pas de quoi il est fait | 6 fois |
 | [`ActionButton`](../src/shared/ui/ActionButton.tsx) | une action hors dialogue : `filled`, `tonal`, `destructive`. Il s'enfonce sur un ressort ; le bouton plein vibre et prend une matière, l'accent qui descend vers `accentProfond` sous un liseré de lumière, une seule teinte (troisième passe de 7-J) | 4 fois |
 | [`PiedDAction`](../src/shared/ui/PiedDAction.tsx) | l'action principale d'une fiche, flottante : un `ActionButton` rempli au gabarit des flottants, sur la fumée de `PiedFlottant` | 2 fois, remonté au 6.2.x |
-| [`VisuelAvecRepli`](../src/shared/ui/VisuelAvecRepli.tsx) | une image distante et son repli : le repli seulement si l'image manque ou échoue, jamais dessous ni avant ; depuis 7-C par `expo-image` — cache disque, fondu de 200 ms, adresse de rendu aux dimensions de la carte, puis l'origine si le rendu échoue ([`useSourceRendue`](../src/shared/ui/useSourceRendue.ts)) | 4 fois, remonté au 6.2.x |
+| [`VisuelAvecRepli`](../src/shared/ui/VisuelAvecRepli.tsx) | une image distante et son repli : le repli seulement si l'image manque ou échoue, jamais dessous ni avant ; depuis 7-C par `expo-image` — cache disque, fondu de 200 ms ([`useSourceDistante`](../src/shared/ui/useSourceDistante.ts)) | 4 fois, remonté au 6.2.x |
 | [`Dialogue`](../src/shared/ui/Dialogue.tsx) | le dialogue informatif : titre, corps, action pleine, sortie secondaire, lien discret — sur le gabarit des popups des Réglages | 3 fois |
 | [`GroupeDeReglages`](../src/shared/ui/GroupeDeReglages.tsx) | le groupe encadré et sa rangée (`RangeeDeReglage`), le paragraphe de tête d'une page (`IntroDePage`) : le gabarit d'une page de réglage | les Réglages, remonté au lot 3 de la 7.0 pour le formulaire de retour |
 | [`ModaleBientot`](../src/shared/ui/ModaleBientot.tsx) | ce que le voile d'un teaser promet : « bientôt », et la porte du service — une composition de `Dialogue` | 2 fois |
@@ -789,13 +789,10 @@ Acquises, et qui ont coûté à être trouvées :
   `Image` de React Native n'a ni cache disque réglable ni transition : chaque ouverture de l'onglet
   Campus redemandait chaque visuel. Partout où une image distante s'affiche, `cachePolicy`
   `memory-disk`, `transition` de la durée d'[`ApparitionEnFondu`](../src/shared/ui/ApparitionEnFondu.tsx)
-  (`DUREE_FONDU_MS`), `contentFit` en prop — un `resizeMode` posé dans un style n'existe plus —, et
-  une **adresse de rendu** aux dimensions affichées ([`rendu.ts`](../src/shared/visuels/rendu.ts) :
-  un palier de largeur, une qualité par surface) avec un repli sur l'adresse d'origine si la
-  transformation échoue. La règle « le repli remplace, jamais dessous » tient telle quelle : le repli
+  (`DUREE_FONDU_MS`), `contentFit` en prop — un `resizeMode` posé dans un style n'existe plus. La règle « le repli remplace, jamais dessous » tient telle quelle : le repli
   local passe par le même composant, sans transition. Les ressources locales (`require`) — écran de
   démarrage, menu de développement, accueil, À propos — restent sur le `Image` de React Native. La
-  visionneuse plein écran reste hors de ce cache (une descente par ouverture, à 1600 px).
+  visionneuse plein écran reste hors de ce cache (une descente par ouverture).
 - **Une ombre n'a pas d'`elevation`, et un bandeau posé sous un en-tête transparent n'a pas de Z**
   (2026-09-11). Sur Android, `elevation` fait deux choses : une ombre dure, sans flou comparable à
   celui d'iOS, et un **ordre de dessin** — un enfant élevé passe devant ce que `zIndex` avait mis

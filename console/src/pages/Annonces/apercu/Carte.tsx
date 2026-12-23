@@ -7,14 +7,10 @@
  */
 
 import { positionDeFocale } from '../../../../../src/shared/annonces/carte';
-import { urlDeRendu } from '../../../../../src/shared/visuels/rendu';
 import { badgeDeType, type AnnonceApercu } from './modele';
 
-/** La densite de l'ecran de reference : un rendu deux fois plus large que ses points. */
-const DENSITE = 2;
-
 export function Carte({ annonce, largeur, teinte }: { readonly annonce: AnnonceApercu; readonly largeur: number; readonly teinte: string }) {
-    const source = annonce.imageUrl === null ? null : urlDeRendu(annonce.imageUrl, { largeur: largeur * DENSITE, qualite: 70 });
+    const source = annonce.imageUrl;
     const badge = badgeDeType(annonce.type);
     return (
         <div className="ap-carte" style={{ width: largeur }}>
