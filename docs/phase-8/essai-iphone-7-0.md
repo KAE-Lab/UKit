@@ -8,20 +8,38 @@ note avec l'heure, il se consigne au [registre](../defauts-fonctionnels.md).
 ## 0. Préparer (cinq minutes, une fois)
 
 1. **Installer « UKit Dev »** : sur l'iPhone, ouvrir dans Safari la page du build iOS
-   `2575da3b-aeb6-4584-b269-10b9f8cd2c14`
-   (https://expo.dev/accounts/kaelab/projects/Ukit/builds/2575da3b-aeb6-4584-b269-10b9f8cd2c14),
+   `9484fd6e-f816-41de-93fc-131579d319bc`
+   (https://expo.dev/accounts/kaelab/projects/Ukit/builds/9484fd6e-f816-41de-93fc-131579d319bc),
    **Install**. Si iOS le demande : *Réglages → Confidentialité et sécurité → Mode développeur*, puis
    redémarrer. **ok** : « UKit Dev » à côté de l'application du store. **ko** : « impossible
    d'installer » — le profil ne porte pas l'appareil ; refaire le build avec
    `--refresh-ad-hoc-provisioning-profile` ([plateforme.md](../plateforme.md#le-build-de-développement--les-quatre-choses-qui-se-perdent)).
-2. **Servir le JavaScript** depuis le poste, sur `prochaine-version` :
-   `npx expo start --dev-client --port 8081` (ajouter `--tunnel` si le Wi-Fi isole les appareils), puis
-   ouvrir le projet dans UKit Dev.
+2. **Rien à servir** : ce build (profil `essai`) embarque son JavaScript et tourne sans le poste, comme
+   celui du store. Un correctif demande donc un nouveau build ; pour itérer avec Metro, le profil
+   `development`.
 3. **Faire de l'iPhone un testeur** : UKit Dev → Réglages → À propos → sept touchers sur la version →
    bulle « UKit » → onglet Testeur → **Copier** ; dans la console, ajouter l'identifiant aux testeurs.
    Le build de développement a son propre identifiant : celui de l'application du store ne vaut pas.
 4. **Dans la console**, audience **Les testeurs seulement** : une annonce datée d'aujourd'hui (une heure
    dans la soirée, un lieu) ; une seconde avec un sondage à deux choix. Les effacer à la fin.
+
+## La passe courte (dix minutes, sans la console)
+
+Ce que la passe du 2026-12-23 a changé, et ce que le banc Android ne peut pas dire.
+
+1. **La carte en sombre** : un cours avec une salle, tout en bas de sa fiche. **ok** : fond noir, rues et
+   noms lisibles, le bouton du plan visible. **ko** : un rectangle blanc ou vide.
+2. **La semaine** : Planning → Semaine, un jour de cours. **ok** : la liste s'ouvre sur aujourd'hui, les jours
+   passés au-dessus. **ko** : elle s'ouvre sur lundi, ou saute après coup.
+3. **Une cafétéria sans menu** (Cafet' de l'IEP) : **ok** : ses horaires et sa carte ; au défilement, rien
+   ne passe sous le titre. **ko** : « Aucun menu » seul.
+4. **Une annonce avec image**, touchée en grand : **ok** : l'image nette, le zoom. **ko** : un écran noir.
+5. **La Scolarité**, connexion comprise : **ok** : une vingtaine de secondes. Le dossier de Bordeaux et
+   l'emploi du temps de l'INP peuvent être fermés par l'université : « Service injoignable », avec
+   « Réessayer », est alors le bon écran.
+6. **Le glissement et la barre d'état**, en clair puis en sombre.
+7. **Avec un compte de l'IUT ou de Montaigne** : un devoir surveillé ou un examen de l'emploi du temps porte
+   « Épreuve ». **ko** : un cours ordinaire en épreuve.
 
 ## 1. Accueil et première connexion
 

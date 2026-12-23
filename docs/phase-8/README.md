@@ -223,7 +223,7 @@ blanche en thème sombre, les horaires des restaurants, la fiche sans menu qui p
 emploi du temps qui attendait un dossier universitaire en panne, un site fermé qui passait pour un défaut
 de UKit. Ajouté : les épreuves de l'emploi du temps à l'IUT et à Montaigne
 ([campus par campus](8-examens.md#les-autres-campus--la-source-campus-par-campus)). Portes vertes
-(1 865 tests, console, `expo export` des deux plateformes). Pas vus, faute de source ouverte ce soir-là :
+(1 872 tests, console, `expo export` des deux plateformes). Pas vus, faute de source ouverte ce soir-là :
 Bordeaux INP avec un emploi du temps, le dossier de Bordeaux.
 
 **Ce qui reste avant la sortie de la 7.0**, les sept lots livrés :

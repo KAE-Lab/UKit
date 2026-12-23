@@ -285,6 +285,12 @@ pas, parce que c'est propre à ce projet.
 > sort, `@react-native-community/slider`, remplacé par un curseur maison. Expo Go les porte déjà
 > tous ; **un build de développement doit être refait** avant de vérifier ce jalon sur iPhone.
 
+**Un build sans le poste** : le profil `essai` est le même « UKit Dev », JavaScript embarqué
+(`EAS_NO_VCS=1 npx eas-cli build -p ios --profile essai --non-interactive --no-wait --message "<commit>"`).
+Pour juger une version, pas pour itérer. `EAS_NO_VCS` laisse l'historique git hors de l'archive : 12 Mo à
+envoyer au lieu de 97, mais le build ne connaît plus son commit, d'où le message ; et l'archive prend alors
+le dossier tel qu'il est, fichiers non suivis compris (`eas build:inspect --stage archive` la montre).
+
 **On ne reconstruit que sur un changement natif.** Le build embarque le runtime ; le JavaScript vient
 de Metro comme avec Expo Go. Ajouter un module `expo-*`, toucher à la configuration native
 d'`app.config.ts`, monter de SDK : on reconstruit. Modifier du code, un Blueprint, un écran : non.
