@@ -20,7 +20,7 @@ import {
 } from '../../../shared/etablissements/catalogue';
 import { appliquerLiensEdt } from '../../../shared/etablissements/lienEdt';
 import type { EtablissementRow } from '../../../shared/supabase/types';
-import { blueprintDuLienALire, lienDuMemeCompte, lienLuSurLeCompte, projeterLienLu } from './LienDuCompte';
+import { blueprintDuLienALire, lienDuMemeCompte, lienLuSurLeCompte, lienRangeDUnAutre, projeterLienLu } from './LienDuCompte';
 
 const LIEN = 'https://pronote.exemple.fr/Telechargements/ical/Edt_ESSAI.ics?version=2026.4.7&icalsecurise=ABC&param=66'
     + '6f6f';
@@ -136,5 +136,21 @@ describe('lienDuMemeCompte', () => {
     it('ne tranche pas sans identite ni fichier reconnaissable', () => {
         expect(lienDuMemeCompte(LIEN, '')).toBe(true);
         expect(lienDuMemeCompte('https://ade.exemple.fr/anonymous_cal.jsp?resources=7', 'Jean DUPONT')).toBe(true);
+    });
+});
+
+describe('lienRangeDUnAutre', () => {
+    it('confronte le lien range au dossier enfin lu', () => {
+        publier({ edt: { abonnement: { blueprint_lien: 'ukit.portail.essai.edt.lien' } } });
+        appliquerLiensEdt({ essai: LIEN });
+        expect(lienRangeDUnAutre('Camille Autre')).toBe(true);
+        expect(lienRangeDUnAutre('Camille Essai')).toBe(false);
+        // Sans identite, rien ne contredit : une panne du dossier ne fait pas relire.
+        expect(lienRangeDUnAutre('')).toBe(false);
+    });
+
+    it('se tait sans lien range', () => {
+        publier({ edt: { abonnement: { blueprint_lien: 'ukit.portail.essai.edt.lien' } } });
+        expect(lienRangeDUnAutre('Camille Autre')).toBe(false);
     });
 });
