@@ -77,6 +77,8 @@ spécification dans `docs/phase-8/`.
 
 ### Corrigé
 
+- **À l'IUT et à Montaigne, l'emploi du temps se lit même quand le dossier universitaire est en panne** :
+  un étudiant tout juste connecté se voyait demander de coller un lien que son compte savait donner.
 - **La vue semaine s'ouvre sur aujourd'hui** : un jeudi, elle montrait lundi et mardi, déjà passés. Un
   intitulé long y passe sur deux lignes au lieu d'être coupé par le type du cours.
 - **La carte suit le thème sombre**, bâtiments et noms de rues lisibles.
