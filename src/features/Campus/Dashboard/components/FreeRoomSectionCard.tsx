@@ -1,6 +1,5 @@
 import React, { useContext } from 'react';
 import { View } from 'react-native';
-import moment from 'moment';
 
 import style, { tokens } from '../../../../shared/theme/Theme';
 import { AppContext } from '../../../../shared/services/AppCore';
@@ -8,6 +7,7 @@ import Translator from '../../../../shared/i18n/Translator';
 import { Card } from '../../../../shared/ui/Card';
 import { MetaRow } from '../../../../shared/ui/MetaRow';
 import { CardTitleRow, DistanceBadge } from '../../components/CampusCardParts';
+import { resumeDuBatiment } from '../../FreeRoom/resumeDuBatiment';
 import { BuildingInfo } from '../../services/FreeRoomService';
 import { VisuelAvecRepli } from '../../../../shared/ui/VisuelAvecRepli';
 
@@ -27,19 +27,6 @@ interface FreeRoomSectionCardProps {
 export function FreeRoomSectionCard({ item, navigation, isFavorite, onToggleFavorite, rang }: FreeRoomSectionCardProps) {
     const { themeName } = useContext(AppContext);
     const theme = style.Theme[themeName];
-
-    const totalRooms = item.rooms ? item.rooms.length : 0;
-
-    let hoursText = Translator.get('UNKNOWN');
-    if (item.schedule) {
-        const currentDay = moment().day() || 7; // 1-7, et suit le mock temporel
-        const daySchedule = item.schedule[String(currentDay)];
-        if (daySchedule) {
-            hoursText = `${daySchedule.open} - ${daySchedule.close}`;
-        } else {
-            hoursText = Translator.get('BUILDING_CLOSED_LABEL');
-        }
-    }
 
     return (
         <Card
@@ -73,7 +60,7 @@ export function FreeRoomSectionCard({ item, navigation, isFavorite, onToggleFavo
                 <MetaRow
                     theme={theme}
                     icon={{ name: 'clock-outline' }}
-                    label={`${hoursText} • ${totalRooms} ${Translator.get('ROOMS')}`}
+                    label={resumeDuBatiment(item)}
                 />
             </View>
         </Card>

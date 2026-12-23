@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Translator from '../../../../shared/i18n/Translator';
 import { tokens, AppThemeType } from '../../../../shared/theme/Theme';
 import { SectionHeader } from '../../../../shared/ui/SectionHeader';
+import { formaterDuree } from '../../../Planning/services/frise';
 import { FreeRoomSlot, grouperParEtage } from '../../services/FreeRoomService';
 import { HAUTEUR_DU_FONDU } from '../../../../shared/ui/FonduDeBord';
 
@@ -20,8 +21,6 @@ function libelleDEtage(etage: number | null): string {
  * etage, un filet entre deux, comme les cours d'une journee de l'agenda.
  */
 function LigneDeSalle({ slot, theme }: { slot: FreeRoomSlot; theme: AppThemeType }) {
-    const minutes = slot.durationMinutes % 60;
-    const duree = `${Math.floor(slot.durationMinutes / 60)}h${minutes > 0 ? minutes.toString().padStart(2, '0') : ''}`;
     return (
         <View style={styles.ligne}>
             <View style={{ flex: 1 }}>
@@ -31,7 +30,7 @@ function LigneDeSalle({ slot, theme }: { slot: FreeRoomSlot; theme: AppThemeType
                     {Translator.get('AVAILABLE_UNTIL')} {slot.availableUntil}
                 </Text>
             </View>
-            <Text style={[styles.duree, tokens.texte.chiffres, { color: theme.fontSecondary }]}>{duree}</Text>
+            <Text style={[styles.duree, tokens.texte.chiffres, { color: theme.fontSecondary }]}>{formaterDuree(slot.durationMinutes)}</Text>
         </View>
     );
 }
