@@ -22,6 +22,8 @@ import { choisirLesRestaurants, platPrincipal, type Lieu } from './ouManger';
 import type { Plage } from './carteDuJour';
 
 const MEMOIRE_MS = 30 * 60 * 1000;
+/** Ce que la communaute dit de l'attente ou du plat ne vaut qu'a l'approche du repas : avant, on ne le lit pas. */
+const APPROCHE_MINUTES = 90;
 
 interface Garde<T> {
     readonly quand: number;
@@ -95,9 +97,11 @@ function lignesDu(id: string, signalements: readonly Signalement[], officiels: r
  */
 export async function proposerOuManger(demande: { readonly fenetre: Plage; readonly lieu: Lieu; readonly instant: Date }): Promise<ResultatDeMidi> {
     const instant = demande.instant.getTime();
+    const minute = demande.instant.getHours() * 60 + demande.instant.getMinutes();
+    const approche = demande.fenetre.debut - minute <= APPROCHE_MINUTES;
     const [resultat, jour, officiel] = await Promise.all([
         lireLaListe(),
-        lireLesSignalementsDuJour(demande.instant),
+        approche ? lireLesSignalementsDuJour(demande.instant) : { signalements: [] },
         lireLesEtatsOfficiels(instant),
     ]);
     if (resultat.ok === false) return { etat: 'indisponible' };

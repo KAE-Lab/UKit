@@ -13,10 +13,9 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { describeSupabaseFailure, getSupabase, reportSupabaseFailure } from '../supabase';
+import { lireLaSection } from '../publication';
 import { identifiantInstallation, lireIdentifiant } from './identifiant';
 
-const TABLE = 'testeurs';
 const CLE_CACHE = 'testeur@1';
 
 interface Statut {
@@ -64,22 +63,14 @@ function rapporter(rapport: RapportTesteur): RapportTesteur {
 }
 
 /** Relit la liste des testeurs. Ne leve jamais ; une base injoignable garde la derniere reponse. */
-export async function rafraichirStatutTesteur(): Promise<RapportTesteur> {
+export async function rafraichirStatutTesteur(force = false): Promise<RapportTesteur> {
     const { valeur: id, source } = await lireIdentifiant();
 
-    const supabase = getSupabase();
-    if (supabase === null) {
-        return rapporter({ ok: false, reason: 'base non configuree' });
-    }
-
     try {
-        const { data, error } = await supabase.from(TABLE).select('id');
-        if (error) {
-            reportSupabaseFailure(TABLE, describeSupabaseFailure(error));
-            return rapporter({ ok: false, reason: error.message });
-        }
+        const lecture = await lireLaSection('testeurs', force);
+        if (lecture.ok === false) return rapporter({ ok: false, reason: lecture.failure.detail });
 
-        const testeur = (data ?? []).some((ligne) => ligne.id === id);
+        const testeur = lecture.lignes.some((ligne) => ligne.id === id);
         statut = { id, testeur };
         // Une identite de session — graine illisible a l'instant — ne vaut pas une reponse durable :
         // la mettre en cache degraderait un testeur en « non » au prochain demarrage (6.2.x).

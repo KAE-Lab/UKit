@@ -14,9 +14,10 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { lireLaSection } from '../publication';
 import { getSupabase, describeSupabaseFailure, reportSupabaseFailure } from '../supabase';
 import { assertion, identiteDeLAppareil, jetonPlayIntegrity, oublierLaCleAppAttest, type Identite } from './appareil';
-import { COLONNES_OFFICIELS, lireEtatOfficiel, type EtatOfficiel } from './lieu';
+import { lireEtatOfficiel, type EtatOfficiel } from './lieu';
 import {
     COLONNES, depuis, ecrireCache, fusionner, jourDeParis, lireCache, lireResultat, lireSignalement, serialiserDonnees,
     type Contribution, type ResultatDeContribution, type Signalement,
@@ -188,16 +189,12 @@ let officielsEnCours: Promise<LectureDesOfficiels> | null = null;
 
 async function lireOfficiels(maintenant: number): Promise<LectureDesOfficiels> {
     const cache = relireLeCache(await AsyncStorage.getItem(CLE_CACHE_OFFICIELS).catch(() => null), maintenant);
-    const supabase = getSupabase();
-    if (supabase === null) return { etat: 'sans-base', officiels: cache };
-    // Tous ceux qui valent encore, en une page : l'equipe en publie quelques-uns, jamais des milliers.
-    // Une relecture entiere, et non par curseur : un etat retire est supprime, et seule son absence le dit.
-    const { data, error } = await supabase.from('etats_officiels').select(COLONNES_OFFICIELS).order('cree_le').limit(TAILLE_DE_PAGE);
-    if (error !== null) {
-        reportSupabaseFailure('etats_officiels', describeSupabaseFailure(error));
-        return { etat: 'cache', officiels: cache };
-    }
-    const lignes = (data ?? []) as unknown[];
+    if (getSupabase() === null) return { etat: 'sans-base', officiels: cache };
+    // Tous ceux qui valent encore, avec le reste de la publication : l'equipe en publie quelques-uns, jamais
+    // des milliers. La section vient entiere : un etat retire est supprime, et seule son absence le dit.
+    const lecture = await lireLaSection('etats_officiels');
+    if (lecture.ok === false) return { etat: 'cache', officiels: cache };
+    const lignes = lecture.lignes;
     await AsyncStorage.setItem(CLE_CACHE_OFFICIELS, JSON.stringify(lignes)).catch(() => undefined);
     return { etat: 'ok', officiels: lignes.map(lireEtatOfficiel).filter((o): o is EtatOfficiel => o !== null) };
 }

@@ -21,7 +21,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DeviceEventEmitter } from 'react-native';
 
 import SecureStoreService from '../services/SecureStoreService';
-import { getSupabase } from '../supabase';
+import { lireLaSection } from '../publication';
 import {
     ETABLISSEMENT_DEFAUT,
     appliquerCatalogue,
@@ -89,7 +89,6 @@ export type { EdtsPersonnels } from './edtPersonnel';
 export { lienEdtActif } from './lienEdt';
 export { purgerCachesDePlanning, purgerDonneesEtablissement, purgerTrousseau } from './purge';
 
-const TABLE = 'etablissements';
 /**
  * La cle du cache, **versionnee** — et c'est exactement a ca qu'elle sert.
  *
@@ -136,26 +135,6 @@ const TABLE = 'etablissements';
  * que son compte sait lire jusqu'au rafraichissement suivant.
  */
 const CLE_CACHE = 'etablissements@6';
-/**
- * Les colonnes lues, nommees une par une.
- *
- * **Toute colonne ajoutee au schema doit etre ajoutee ici**, sans quoi elle ne sera jamais lue et
- * l'application se comportera comme si l'etablissement ne la declarait pas — un service qui
- * disparait sans raison, ou un defaut qui se cherche du cote de la projection alors qu'il est dans la
- * requete. Le corollaire vaut aussi : la table doit porter la colonne **avant** qu'une version de
- * l'application qui la nomme n'arrive, sinon la lecture entiere echoue et le catalogue retombe sur le
- * socle (supabase/README.md, « ajouter avant de retirer »).
- *
- * **La consigne ci-dessus a ete violee deux fois**, et les deux fois en silence : `logo_url` (corrige
- * le 2026-08-28) puis `nom_court` (corrige le 2026-08-29, decouvert en ajoutant `portail_documents`).
- * Le symptome est trompeur parce qu'il ne ressemble pas a une colonne manquante : une ligne publiee
- * REMPLACE l'entree du socle, donc la valeur ne reste pas a ce qu'elle etait — elle disparait. « Le
- * College ST » etait redevenu « College Sciences et Technologies » partout ou la place manque, et
- * rien n'echouait. La verification tient en une requete SQL comparee a cette chaine ; elle est
- * decrite dans docs/backend.md.
- */
-const COLONNES =
-    'code,nom,nom_court,ville,logo_url,actif,portail_dossier,portail_messagerie,portail_widgets,portail_documents,celcat_domaine,celcat_res_types,edt,salles,salles_libres,bibliotheques_points,services,libelles,crous_region,ordre,credits,campus,alias';
 
 /** Ce que rend un rafraichissement : un resultat, jamais une exception. */
 export interface EtablissementsReport {
@@ -298,19 +277,12 @@ export const attendrePremierRafraichissement = premier.attendre;
 export const premierRafraichissementRepondu = premier.repondu;
 
 async function lireCataloguePublie(): Promise<EtablissementsReport> {
-    const supabase = getSupabase();
-    if (supabase === null) {
-        return rapporter({ ok: false, reason: 'base non configuree' });
-    }
-
     try {
-        const { data, error } = await supabase.from(TABLE).select(COLONNES);
-        if (error) {
-            return rapporter({ ok: false, reason: error.message });
-        }
+        const lecture = await lireLaSection('etablissements');
+        if (lecture.ok === false) return rapporter({ ok: false, reason: lecture.failure.detail });
 
         const surcouche: Record<string, Etablissement> = {};
-        for (const row of data ?? []) {
+        for (const row of lecture.lignes) {
             if (typeof row.code === 'string' && row.code !== '') {
                 surcouche[row.code] = projeterEtablissement(row);
             }

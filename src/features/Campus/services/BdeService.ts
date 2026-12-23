@@ -15,38 +15,15 @@
  * Voir docs/features/campus-vie-etudiante.md et docs/phase-6/6-b-supabase.md.
  */
 
-import {
-    baseNonConfiguree,
-    describeSupabaseFailure,
-    getSupabase,
-    reportSupabaseFailure,
-} from '../../../shared/supabase';
-
 import type { UkitFailure } from '../../../shared/aetherius';
 import { ordonner } from '../../../shared/annonces/ordre';
 import { contexteDeCiblage, estCible } from '../../../shared/ciblage';
+import { lireLaSection } from '../../../shared/publication';
 import { maintenant } from '../../../shared/services/Temps';
 import { appliquerVisuel } from '../../../shared/visuels';
 import { avecImage, estValide, projeterAnnonce, type BdeAnnonce } from './BdeMapping';
 
 export type { BdeAnnonce } from './BdeMapping';
-
-const TABLE = 'annonces';
-
-/**
- * Les colonnes que la projection lit, nommees plutot que `*` : le schema peut grossir sans cout.
- * `statut` et `publiee_le` n'y sont pas : la politique de lecture ne laisse sortir que ce qui est
- * publie et deja date (supabase/policies.sql), l'application n'a rien a en decider — et l'ordre du
- * carrousel a remplace celui de la date de publication.
- */
-const COLONNES = 'id,titre,emetteur,accroche,description,image_url,images,lat,lng,couleur,cta_texte,cta_lien,expire_le,active,audience,etablissements,version_min,version_max,plateformes,type,emplacements,ajustement,focale,priorite,epinglee,creneaux,blurhash,partenaire,sondage,evenement_debut,evenement_fin,evenement_lieu';
-
-/**
- * Ce que le Planning lit des evenements (lot 5) : de quoi les situer, les nommer et les cibler, sans le
- * recit ni les visuels — une lecture legere, refaite au plus toutes les demi-heures et seulement pour qui
- * suit un evenement.
- */
-const COLONNES_D_EVENEMENT = 'id,titre,emetteur,lat,lng,expire_le,active,audience,etablissements,version_min,version_max,plateformes,type,evenement_debut,evenement_fin,evenement_lieu';
 
 /**
  * Ce qu'un ecran recoit : une liste, ou un echec deja traduit.
@@ -61,11 +38,6 @@ const COLONNES_D_EVENEMENT = 'id,titre,emetteur,lat,lng,expire_le,active,audienc
 export type BdeAnnoncesResult =
     | { readonly ok: true; readonly annonces: BdeAnnonce[] }
     | { readonly ok: false; readonly failure: UkitFailure };
-
-function echec(failure: UkitFailure): BdeAnnoncesResult {
-    reportSupabaseFailure(TABLE, failure);
-    return { ok: false, failure };
-}
 
 const BdeService = {
     /**
@@ -82,18 +54,13 @@ const BdeService = {
      * Le ciblage (jalon 6.1-B) se filtre **ici**, pas dans la base : la base ne sait ni la version de
      * l'application, ni l'etablissement choisi, ni si l'appareil est un testeur — et c'est voulu,
      * l'appareil ne lui dit rien de lui (shared/ciblage). Les ecrans ignorent qu'un filtre existe.
+     *
+     * Les lignes viennent de la publication, relue au plus tous les quarts d'heure ; `force`, le geste de
+     * tirer pour rafraichir, relit la base tout de suite.
      */
-    fetchAnnonces: async (): Promise<BdeAnnoncesResult> => {
-        const supabase = getSupabase();
-        if (supabase === null) {
-            return echec(baseNonConfiguree());
-        }
-
-        const { data, error } = await supabase.from(TABLE).select(COLONNES);
-
-        if (error) {
-            return echec(describeSupabaseFailure(error));
-        }
+    fetchAnnonces: async (force = false): Promise<BdeAnnoncesResult> => {
+        const lecture = await lireLaSection('annonces', force);
+        if (lecture.ok === false) return lecture;
 
         // Une liste vide est un resultat, pas un echec : la base a bien repondu, elle n'a rien a
         // publier aujourd'hui. C'est la distinction que toute la Phase 6 existe pour rendre visible.
@@ -101,7 +68,7 @@ const BdeService = {
         // verifiable sans attendre son echeance (docs/qualite.md).
         const now = maintenant();
         const contexte = contexteDeCiblage();
-        const visibles = (data ?? [])
+        const visibles = lecture.lignes
             .map(projeterAnnonce)
             .map((annonce) => avecImage(annonce, appliquerVisuel('annonce', annonce.id, annonce.image_url)))
             .filter((annonce) => estValide(annonce, now) && estCible(annonce.ciblage, contexte));
@@ -118,17 +85,13 @@ const BdeService = {
      * un evenement que l'appareil ne voit pas dans le Campus ne s'affiche pas dans son Planning.
      */
     fetchEvenements: async (): Promise<BdeAnnoncesResult> => {
-        const supabase = getSupabase();
-        if (supabase === null) return echec(baseNonConfiguree());
-
-        const { data, error } = await supabase.from(TABLE).select(COLONNES_D_EVENEMENT)
-            .eq('type', 'evenement')
-            .not('evenement_debut', 'is', null);
-        if (error) return echec(describeSupabaseFailure(error));
+        const lecture = await lireLaSection('annonces');
+        if (lecture.ok === false) return lecture;
 
         const now = maintenant();
         const contexte = contexteDeCiblage();
-        const evenements = (data ?? [])
+        const evenements = lecture.lignes
+            .filter((ligne) => ligne.type === 'evenement')
             .map(projeterAnnonce)
             .filter((annonce) => annonce.evenement !== undefined && estValide(annonce, now) && estCible(annonce.ciblage, contexte));
         return { ok: true, annonces: evenements };

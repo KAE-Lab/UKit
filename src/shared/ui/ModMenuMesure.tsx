@@ -62,7 +62,7 @@ export default function ModMenuMesure({ theme }: ModMenuMesureProps) {
 
     const envoyer = useCallback(() => {
         setOccupe(true);
-        void envoyerLesMesures().finally(() => {
+        void envoyerLesMesures(true).finally(() => {
             setOccupe(false);
             relire();
         });

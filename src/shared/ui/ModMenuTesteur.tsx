@@ -107,16 +107,16 @@ export default function ModMenuTesteur({ theme }: ModMenuTesteurProps) {
     }, [identifiant]);
 
     const verifier = useCallback(() => {
-        void rafraichirStatutTesteur().then(relire);
+        void rafraichirStatutTesteur(true).then(relire);
     }, [relire]);
 
     const relireLesMessages = useCallback(() => {
-        void rafraichirMessages().then(relire);
+        void rafraichirMessages(true).then(relire);
     }, [relire]);
 
     const oublier = useCallback(() => {
         // Oublier puis relire : la relecture previent l'hote, qui rejoue la presentation.
-        void oublierVus().then(rafraichirMessages).then(relire);
+        void oublierVus().then(() => rafraichirMessages(true)).then(relire);
     }, [relire]);
 
     const testeur = estTesteur();

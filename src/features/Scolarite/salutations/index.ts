@@ -15,17 +15,16 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { describeSupabaseFailure, getSupabase, reportSupabaseFailure } from '../../../shared/supabase';
+import { lireLaSection } from '../../../shared/publication';
+import type { SalutationRow } from '../../../shared/supabase/types';
 import { SALUTATIONS_SOCLE } from './socle';
 import type { ConditionSalutation, RegleSalutation } from './regles';
 
-const TABLE = 'salutations';
 /**
  * La cle du cache, **versionnee** — meme role qu'ailleurs : elle garde des regles **deja projetees**,
  * donc changer leur forme doit invalider ce qui a ete ecrit avant.
  */
 const CLE_CACHE = 'salutations@1';
-const COLONNES = 'id,priorite,condition,messages,actif';
 
 /** La surcouche en memoire. Vide tant que rien n'a ete lu : le socle repond seul. */
 let surcouche: readonly RegleSalutation[] = [];
@@ -107,7 +106,7 @@ function texteDeLaLigne(messages: unknown, langue: string): string | null {
     return null;
 }
 
-function projeterLignes(lignes: readonly Record<string, unknown>[], langue: string): RegleSalutation[] {
+function projeterLignes(lignes: readonly Partial<Record<keyof SalutationRow, unknown>>[], langue: string): RegleSalutation[] {
     const regles: RegleSalutation[] = [];
     for (const ligne of lignes) {
         const texte = texteDeLaLigne(ligne.messages, langue);
@@ -145,19 +144,12 @@ async function lireCache(langue: string): Promise<void> {
 export async function rafraichirSalutations(langue: string): Promise<void> {
     await lireCache(langue);
 
-    const supabase = getSupabase();
-    if (supabase === null) return;
-
-    try {
-        const { data, error } = await supabase.from(TABLE).select(COLONNES);
-        if (error !== null || data === null) {
-            if (error !== null) reportSupabaseFailure(TABLE, describeSupabaseFailure(error));
-            return;
-        }
-        const lignes = (data as Record<string, unknown>[]).filter((ligne) => ligne.actif !== false);
-        surcouche = projeterLignes(lignes, langue);
-        await AsyncStorage.setItem(CLE_CACHE, JSON.stringify(lignes));
-    } catch (erreur) {
-        reportSupabaseFailure(TABLE, describeSupabaseFailure(erreur as { message?: string }));
-    }
+    const lecture = await lireLaSection('salutations');
+    // L'echec est deja journalise par la publication ; le cache lu ci-dessus reste en place.
+    if (lecture.ok === false) return;
+    const lignes = lecture.lignes.filter((ligne) => ligne.actif !== false);
+    surcouche = projeterLignes(lignes, langue);
+    await AsyncStorage.setItem(CLE_CACHE, JSON.stringify(lignes)).catch((erreur: unknown) => {
+        console.warn(`[salutations] cache non ecrit : ${erreur instanceof Error ? erreur.message : String(erreur)}`);
+    });
 }
