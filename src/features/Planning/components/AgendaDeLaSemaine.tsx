@@ -14,7 +14,7 @@
  */
 
 import React from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import Reanimated from 'react-native-reanimated';
 import moment from 'moment';
 
@@ -64,7 +64,7 @@ function RangeeDeCours({ cours, theme, navigation, largeurDesHeures }: {
                 </View>
                 <View style={[styles.rail, { backgroundColor: couleurDeCours(theme.courses, cours.color) }]} />
                 <View style={styles.textes}>
-                    <Text numberOfLines={1} style={[styles.intitule, { color: theme.font }]}>{cours.subject}</Text>
+                    <Text numberOfLines={2} style={[styles.intitule, { color: theme.font }]}>{cours.subject}</Text>
                     {salle !== undefined ? (
                         <Text numberOfLines={1} style={[styles.salle, { color: theme.fontSecondary }]}>{salle}</Text>
                     ) : null}
@@ -75,20 +75,21 @@ function RangeeDeCours({ cours, theme, navigation, largeurDesHeures }: {
                 </View>
                 {type !== null ? (
                     // Le type d'une epreuve (lot 8) a sa couleur : la seule rangee de la semaine qui ne soit pas un cours a heures.
-                    <Text numberOfLines={1} style={[styles.type, { color: cours.epreuve !== undefined ? encreDeCours(couleurDeCours(theme.courses, cours.color), theme.eventBackground) : theme.fontTertiary }]}>{type}</Text>
+                    <Text numberOfLines={2} style={[styles.type, { maxWidth: largeurDesHeures + tokens.space.xl, color: cours.epreuve !== undefined ? encreDeCours(couleurDeCours(theme.courses, cours.color), theme.eventBackground) : theme.fontTertiary }]}>{type}</Text>
                 ) : null}
             </Reanimated.View>
         </Pressable>
     );
 }
 
-function JourDeLAgenda({ date, etat, cours, theme, navigation, largeurDesHeures }: {
+function JourDeLAgenda({ date, etat, cours, theme, navigation, largeurDesHeures, onLayout }: {
     date: moment.Moment;
     etat: EtatDuJour;
     cours: PlanningEvent[] | undefined;
     theme: AppThemeType;
     navigation: Navigation;
     largeurDesHeures: number;
+    onLayout?: (event: LayoutChangeEvent) => void;
 }) {
     const { bandeaux, horaires } = coursDuJour(cours);
     // Le jour s'affiche s'il porte quoi que ce soit — un bandeau compris —, mais le compte ne dit que
@@ -103,6 +104,7 @@ function JourDeLAgenda({ date, etat, cours, theme, navigation, largeurDesHeures 
 
     return (
         <View
+            onLayout={onLayout}
             style={[styles.jour, etat === 'passe' && styles.passe]}
             // Un jour passe s'estompe d'un bloc : sans composition hors ecran, Android applique
             // l'opacite a chaque vue, et le fond transparaitrait sous le texte (CourseRow).
@@ -135,9 +137,11 @@ export interface AgendaDeLaSemaineProps {
     repli: (rang: number) => moment.Moment;
     theme: AppThemeType;
     navigation: Navigation;
+    /** La place d'aujourd'hui dans la page, quand la semaine le contient. */
+    onAujourdhui: (event: LayoutChangeEvent) => void;
 }
 
-export function AgendaDeLaSemaine({ jours, repli, theme, navigation }: AgendaDeLaSemaineProps) {
+export function AgendaDeLaSemaine({ jours, repli, theme, navigation, onAujourdhui }: AgendaDeLaSemaineProps) {
     const { fontScale } = useWindowDimensions();
     const largeurDesHeures = Math.ceil(TEXTE_DES_HEURES * Math.max(1, fontScale));
     const instant = maintenant();
@@ -145,11 +149,13 @@ export function AgendaDeLaSemaine({ jours, repli, theme, navigation }: AgendaDeL
         <>
             {jours.map((jour, rang) => {
                 const date = dateDuJour(jour, repli(rang));
+                const etat = etatDuJour(date, instant);
                 return (
                     <JourDeLAgenda
                         key={rang}
                         date={date}
-                        etat={etatDuJour(date, instant)}
+                        etat={etat}
+                        onLayout={etat === 'aujourdhui' ? onAujourdhui : undefined}
                         cours={jour.courses}
                         theme={theme}
                         navigation={navigation}
@@ -226,6 +232,7 @@ const styles = StyleSheet.create({
     type: {
         fontSize: tokens.fontSize.xs,
         fontWeight: tokens.fontWeight.semibold,
+        textAlign: 'right',
     },
     filet: {
         height: StyleSheet.hairlineWidth,
