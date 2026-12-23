@@ -533,10 +533,10 @@ rappel de cours, et l'en-tête d'un jour ne la compte pas comme un cours.
 Montaigne, réglé sur l'export de l'IUT (mesure du 2026-11-10). Son `SUMMARY` empile tout —
 `R5.03 Animation de réunion - TD_2h - M. DUPONT, Mme MARTIN - Mémo` — mais sa description nomme chaque
 champ : `Matière : …`, `Type : TD_2h`, `Salle : 203  BUT3B`, `Enseignants : …`, `Mémo : …`. Quand
-**toutes** les lignes ont une clé et que la matière est là, la projection lit les champs par leur nom :
+la première ligne a une clé et que la matière est là, la projection lit les champs par leur nom :
 la matière en titre, le type sans sa durée en pastille (`TD_2h` → `TD`), puis la salle — précédée du
 mot de la source si sa valeur ne nomme pas déjà un lieu (`Salle 203 BUT3B`, mais `Amphi 2`) —, un
-enseignant par ligne, et les autres champs avec leur clé. Une seule ligne sans clé suffit à rester sur
+enseignant par ligne, et les autres champs avec leur clé. Une première ligne sans clé suffit à rester sur
 la projection d'ADE, qui ne change pas. Les salles de l'IUT n'ont pas de code de bâtiment : pas de
 carte, et c'est voulu (`salles: null`).
 
@@ -551,6 +551,16 @@ et `Hors UBM` se disent sans le mot « Salle ». Il n'écrit **aucun `Type`** : 
 N séances » chez lui, puisque compter par matière seule mêlerait le CM et les TD d'une même UE. La
 lecture des champs nommés vit dans [`IcsChampsNommes.ts`](../../src/features/Planning/services/IcsChampsNommes.ts),
 celle des journées entières dans [`IcsJourneesEntieres.ts`](../../src/features/Planning/services/IcsJourneesEntieres.ts).
+
+**PRONOTE écrit le contenu d'une séance en HTML, et à la ligne** (mesure du 2026-12-23, les deux
+exports relus). `Contenu pédagogique de cette séance :` est suivi d'une ligne
+`<span style="font-weight:bold;">Shark Tank pitch</span>`, ou de `Sans titre` en gris quand l'enseignant
+n'a rien écrit. Cette ligne sans clé faisait retomber le cours sur l'intitulé empilé, enseignant en
+titre, et la fiche affichait la balise. Une ligne sans clé continue donc le champ qui la précède, et la
+fiche dit « Contenu : Shark Tank pitch », ou rien. Le HTML se retire à l'entrée des trois sources
+(Celcat, iCalendar, calendriers du téléphone) par
+[`texteDeSource`](../../src/shared/utils/texteDeSource.ts), qui ne connaît que les balises HTML : PRONOTE
+nomme aussi ses groupes entre chevrons (`<INFO_BUT_S5>`).
 
 ### L'icône d'une ligne se déduit de son contenu, pas de son rang
 

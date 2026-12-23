@@ -4,7 +4,7 @@
  * Sorti d'IcsMapping.ts, qui garde la projection d'ADE et l'assemblage : ce module ne connait ni
  * `ical.js` ni le contrat de l'emploi du temps, il recoit les lignes deja decoupees. Mesures sur les
  * exports d'abonnement de l'IUT de Bordeaux (2026-11-10) et de Bordeaux Montaigne (2026-11-11) ; ses
- * cas sont dans IcsMapping.test.ts, qui les joue par la projection entiere.
+ * cas sont dans IcsChampsNommes.test.ts, qui les joue par la projection entiere.
  *
  * Voir docs/features/planning.md.
  */
@@ -25,6 +25,9 @@ import type { NatureDeLigne } from './PlanningAssembly';
  * et une seule de ces lignes faisait retomber tout le cours sur l'intitule empile, enseignant en titre.
  */
 const CHAMP_NOMME = /^([^:]{2,60}?)\s+:(?:\s+(.*))?$/;
+
+/** Les champs que la projection interprete : le titre, la pastille, la salle, les enseignants. */
+const INTERPRETES: readonly string[] = ['Matière', 'Type', 'Salle', 'Salles', 'Enseignant', 'Enseignants'];
 
 /** Les champs qu'une description nommee porte, lus par leur cle et non par leur rang. */
 export interface ChampsNommes {
@@ -59,40 +62,63 @@ function valeurNommee(valeur: string): string {
     return listeDeCodes ? [...new Set(elements)].join(', ') : propre;
 }
 
+/** Le champ ou PRONOTE range ce que l'enseignant a ecrit de la seance, et sa valeur quand il n'a rien ecrit. */
+const CONTENU = 'Contenu pédagogique de cette séance';
+const CONTENU_VIDE = 'Sans titre';
+
+interface Champ {
+    readonly cle: string;
+    /** Une valeur par ligne : la source revient a la ligne dans un memo comme dans un contenu. */
+    readonly valeurs: string[];
+}
+
+/** Les lignes qu'un champ non interprete affiche : la cle devant la premiere valeur, les suivantes telles quelles. */
+function lignesDuChamp({ cle, valeurs }: Champ): string[] {
+    const ecrites = valeurs.map(valeurNommee).filter((valeur) => valeur !== '' && !(cle === CONTENU && valeur === CONTENU_VIDE));
+    if (cle === CONTENU) return ecrites.map((valeur, rang) => (rang === 0 ? `Contenu : ${valeur}` : valeur));
+    // Une cle sans valeur se dit seule : `Rattrapage (Annulation du …)` porte tout son sens dans la
+    // cle, et un deux-points final s'y lisait comme une valeur oubliee.
+    return ecrites.length === 0 ? [cle] : ecrites.map((valeur, rang) => (rang === 0 ? `${cle} : ${valeur}` : valeur));
+}
+
 /**
  * Les champs d'une description nommee, ou `null` si elle n'en est pas une.
  *
- * **Toutes** les lignes non vides doivent avoir une cle, et la matiere doit etre la : une description
- * ADE dont une ligne contiendrait un deux-points par hasard ne bascule pas. Hors de cette forme, rien ne
- * change — la projection d'ADE est celle que Bordeaux INP joue depuis 6-I.
+ * La premiere ligne doit avoir une cle, et la matiere doit etre la : une description ADE dont une ligne
+ * contiendrait un deux-points par hasard ne bascule pas. Hors de cette forme, rien ne change — la
+ * projection d'ADE est celle que Bordeaux INP joue depuis 6-I.
+ *
+ * **Une ligne sans cle continue le champ qui la precede.** Toutes devaient en avoir une jusqu'au
+ * 2026-12-23 ; PRONOTE ecrit le contenu d'une seance a la ligne sous sa cle, et le cours entier
+ * retombait alors sur l'intitule empile, enseignant en titre (« … - TD_2h - Mme MARTIN »).
  */
 export function champsNommes(lignesDecoupees: readonly string[]): ChampsNommes | null {
-    const lignes = lignesDecoupees.filter((ligne) => ligne !== '');
-    if (lignes.length === 0) return null;
-
-    const paires: [string, string][] = [];
-    for (const ligne of lignes) {
+    const champs: Champ[] = [];
+    for (const ligne of lignesDecoupees) {
+        if (ligne === '') continue;
         const morceaux = CHAMP_NOMME.exec(ligne);
-        if (morceaux === null) return null;
-        paires.push([morceaux[1].trim(), (morceaux[2] ?? '').trim()]);
+        if (morceaux !== null) {
+            const valeur = (morceaux[2] ?? '').trim();
+            champs.push({ cle: morceaux[1].trim(), valeurs: valeur === '' ? [] : [valeur] });
+            continue;
+        }
+        if (champs.length === 0) return null;
+        champs[champs.length - 1].valeurs.push(ligne);
     }
 
-    const valeur = (...cles: string[]): string => paires.find(([cle]) => cles.includes(cle))?.[1] ?? '';
+    const valeur = (...cles: string[]): string => champs.find(({ cle }) => cles.includes(cle))?.valeurs[0] ?? '';
     const matiere = valeur('Matière');
     if (matiere === '') return null;
 
-    const salle = paires.find(([cle]) => cle === 'Salle' || cle === 'Salles');
+    const salle = champs.find(({ cle }) => cle === 'Salle' || cle === 'Salles');
+    const valeurDeSalle = valeurNommee(salle?.valeurs[0] ?? '');
     return {
         matiere,
         type: valeur('Type'),
         // Une salle nommee mais vide ne fait pas de ligne : « Salle » seul poserait une epingle sur rien.
-        salle: salle === undefined || valeurNommee(salle[1]) === '' ? null : { cle: salle[0], valeur: valeurNommee(salle[1]) },
+        salle: salle === undefined || valeurDeSalle === '' ? null : { cle: salle.cle, valeur: valeurDeSalle },
         enseignants: [...new Set(valeur('Enseignant', 'Enseignants').split(',').map(resserrer))].filter((nom) => nom !== ''),
-        // Une cle sans valeur se dit seule : `Rattrapage (Annulation du …)` porte tout son sens dans
-        // la cle, et un deux-points final s'y lisait comme une valeur oubliee.
-        autres: paires
-            .filter(([cle]) => !['Matière', 'Type', 'Salle', 'Salles', 'Enseignant', 'Enseignants'].includes(cle))
-            .map(([cle, texte]) => (valeurNommee(texte) === '' ? cle : `${cle} : ${valeurNommee(texte)}`)),
+        autres: champs.flatMap((champ) => (INTERPRETES.includes(champ.cle) ? champ.valeurs.slice(1).map(resserrer) : lignesDuChamp(champ))),
     };
 }
 

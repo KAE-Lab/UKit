@@ -147,6 +147,10 @@ describe('projeterEvenementsDuTelephone', () => {
         expect(projete.subject).toBe('Perso');
         expect(projete.lieu).toBe('Chez Marie');
         expect(projete.description).toBe('Apporter le dossier\net le cheque');
+
+        // Des notes ecrites depuis un calendrier du web arrivent en HTML.
+        const [duWeb] = projeterEvenementsDuTelephone([evenement({ notes: '<b>Apporter</b> le dossier<br>et le ch&egrave;que' })], CALENDRIERS, AUCUN, '2026-09-08', IOS);
+        expect(duWeb.description).toBe('Apporter le dossier\net le chèque');
     });
 
     it('ne pose pas de lieu quand il est nul ou vide', () => {
