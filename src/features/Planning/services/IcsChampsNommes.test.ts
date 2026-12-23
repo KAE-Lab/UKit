@@ -276,7 +276,7 @@ describe('une epreuve annoncee par l\'emploi du temps', () => {
         expect(lu(ligne).source).toBeUndefined();
     });
 
-    it.each(['Type : TD_2h', 'Mémo : Correction du DST', 'Mémo : Évaluation des enseignements', 'Mémo : Sujets d’examens corrigés en TD', 'Mémo : Dstat', 'Type : TD_2h\\nMémo : Rendu du livrable'])('« %s » n\'en est pas une', (ligne) => {
+    it.each(['Type : TD_2h', 'Mémo : Correction du DST', 'Mémo : Évaluation des enseignements', 'Mémo : Sujets d’examens corrigés en TD', 'Mémo : Dstat', 'Mémo : Examen annulé', 'Mémo : DS reporté au 12/01', 'Mémo : Évaluation du module par les étudiants', 'Mémo : Partiel : pas de séance', 'Type : TD_2h\\nMémo : Rendu du livrable'])('« %s » n\'en est pas une', (ligne) => {
         expect(lu(ligne).epreuve).toBeUndefined();
         expect(lu(ligne).color).not.toBe('epreuve');
     });

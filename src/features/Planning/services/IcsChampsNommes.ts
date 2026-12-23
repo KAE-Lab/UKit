@@ -138,9 +138,11 @@ const TYPE_DEPREUVE = /^(?:DST?|Examen|Partiel)$/i;
 /**
  * Un memo qui s'ouvre par le mot : « ÉVALUATION », « DST Examen CC », « Examen- Rattrapage ». En tete
  * seulement, un memo pouvant parler d'une epreuve sans en etre une (« Correction du DST ») ; et jamais
- * « Évaluation des enseignements », un questionnaire.
+ * « Évaluation des enseignements », un questionnaire, ni une epreuve qui n'a plus lieu la. Dans le doute
+ * le creneau reste un cours, son memo sous les yeux : une epreuve annoncee a tort est pire.
  */
-const MEMO_DEPREUVE = /^Mémo : (?:DST?|Examens?|Partiel|[ÉEée]valuation(?!\s+des?\s))(?![\p{L}\d])/iu;
+const MEMO_DEPREUVE = /^Mémo : (?:DST?|Examens?|Partiel|[ÉEée]valuation(?!\s+(?:d|par\s)))(?![\p{L}\d])/iu;
+const EPREUVE_DEFAITE = /annul|report|d[ée]plac|supprim|pas d/i;
 
 /**
  * Ce creneau est-il une epreuve ? La source le dit ou non, rien ne se devine : son type a l'IUT, son
@@ -149,7 +151,7 @@ const MEMO_DEPREUVE = /^Mémo : (?:DST?|Examens?|Partiel|[ÉEée]valuation(?!\s+
  */
 export function estUneEpreuve(nommes: ChampsNommes | null): boolean {
     if (nommes === null) return false;
-    return TYPE_DEPREUVE.test(typeNomme(nommes.type)) || nommes.autres.some((ligne) => MEMO_DEPREUVE.test(ligne));
+    return TYPE_DEPREUVE.test(typeNomme(nommes.type)) || nommes.autres.some((ligne) => MEMO_DEPREUVE.test(ligne) && !EPREUVE_DEFAITE.test(ligne));
 }
 
 /**
