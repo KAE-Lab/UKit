@@ -16,7 +16,7 @@
  */
 
 import React, { useContext, useEffect, useState } from 'react';
-import { View, Text, Animated, TouchableOpacity, Linking, Dimensions } from 'react-native';
+import { View, Text, Animated, TouchableOpacity, Linking } from 'react-native';
 import { Image } from 'expo-image';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
@@ -27,7 +27,7 @@ import { PIED_FLOTTANT_DEGAGEMENT } from '../../../shared/ui/PiedFlottant';
 import { PiedDAction } from '../../../shared/ui/PiedDAction';
 import { VisionneuseImages } from '../../../shared/ui/VisionneuseImages';
 import { DUREE_FONDU_MS } from '../../../shared/ui/ApparitionEnFondu';
-import { useSourceRendue } from '../../../shared/ui/useSourceRendue';
+import { useSourceDistante } from '../../../shared/ui/useSourceDistante';
 import { CampusMapSection } from '../components/CampusMapSection';
 import { DescriptionAnnonce } from './DescriptionAnnonce';
 import { SondageDAnnonce } from './SondageDAnnonce';
@@ -44,9 +44,6 @@ export interface BdeDetailsScreenProps {
     navigation: { goBack: () => void; navigate: (screen: string, params?: Record<string, unknown>) => void };
     onAnimatedScroll?: (event: unknown) => void;
 }
-
-/** La largeur d'un visuel de la fiche : l'ecran moins la gouttiere `md` de chaque cote. */
-const LARGEUR_VISUEL = Dimensions.get('window').width - 2 * tokens.space.md;
 
 /**
  * Le ratio du cadre d'un visuel : celui de l'image, borne.
@@ -83,7 +80,7 @@ function AccrocheAnnonce({ texte, theme }: { texte: string; theme: AppThemeType 
  */
 function CadreVisuel({ url, theme, onPress }: { url: string; theme: AppThemeType; onPress: () => void }) {
     const [ratio, setRatio] = useState(1);
-    const { source, onError, onLoad } = useSourceRendue(url, { largeur: LARGEUR_VISUEL, qualite: 80 });
+    const { source, onError, onLoad } = useSourceDistante(url);
 
     return (
         <TouchableOpacity

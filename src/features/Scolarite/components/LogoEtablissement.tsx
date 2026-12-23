@@ -38,8 +38,7 @@
  *
  * `onError` et non une verification prealable : on ne sait pas si une image chargera avant d'avoir
  * essaye, et une requete de controle doublerait le trafic pour deviner ce que l'echec dira de
- * lui-meme. Depuis 7-C, l'image est celle d'`expo-image` — cache disque, adresse de rendu a la
- * largeur du logo, et un second temps sur l'adresse d'origine si le rendu echoue (useSourceRendue).
+ * lui-meme. Depuis 7-C, l'image est celle d'`expo-image`, avec son cache disque (useSourceDistante).
  *
  * ## Deux tailles, meme gabarit
  *
@@ -66,7 +65,7 @@ import { Image, type ImageLoadEventData } from 'expo-image';
 import { tokens, type AppThemeType } from '../../../shared/theme/Theme';
 import { DUREE_FONDU_MS } from '../../../shared/ui/ApparitionEnFondu';
 import { Icon } from '../../../shared/ui/Icon';
-import { useSourceRendue } from '../../../shared/ui/useSourceRendue';
+import { useSourceDistante } from '../../../shared/ui/useSourceDistante';
 
 /** Le gabarit d'un logotype : large, et assez haut pour qu'un logo compact respire aussi. */
 const LARGEUR_LOGO = 208;
@@ -108,7 +107,7 @@ export function LogoEtablissement({ logo, theme, teinte, filigrane = false, haut
     // d'autant — sans quoi grossir le gabarit ne grossirait jamais un logotype etire.
     const largeurMax = (LARGEUR_MAX_FILIGRANE * hauteur) / HAUTEUR_FILIGRANE;
     // `source` vaut null sans logo publie comme apres l'echec des deux temps : le repli couvre les deux.
-    const { source, onError, onLoad } = useSourceRendue(logo, { largeur: filigrane ? largeurMax : LARGEUR_LOGO, qualite: 80 });
+    const { source, onError, onLoad } = useSourceDistante(logo);
     const mesurer = (evenement: ImageLoadEventData) => {
         onLoad(evenement);
         const { width, height } = evenement.source;

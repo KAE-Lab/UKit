@@ -15,10 +15,9 @@
  * une adresse morte y montrait un rectangle gris.
  *
  * Depuis 7-C, l'image est celle d'`expo-image` : un **cache disque**, que le `Image` de React Native
- * n'a pas — chaque ouverture de l'onglet Campus redemandait chaque visuel —, une transition de la
- * duree du fondu partage, et une adresse de **rendu** aux dimensions de la carte plutot que le
- * fichier d'origine (useSourceRendue). Le repli local passe par le meme composant, sans transition :
- * un seul `contentFit` pour les deux, et rien ne transparait.
+ * n'a pas — chaque ouverture de l'onglet Campus redemandait chaque visuel —, et une transition de la
+ * duree du fondu partage. Le repli local passe par le meme composant, sans transition : un seul
+ * `contentFit` pour les deux, et rien ne transparait.
  */
 
 import React from 'react';
@@ -26,7 +25,7 @@ import { Image, type ImageContentFit, type ImageStyle } from 'expo-image';
 import type { StyleProp } from 'react-native';
 
 import { DUREE_FONDU_MS } from './ApparitionEnFondu';
-import { useSourceRendue } from './useSourceRendue';
+import { useSourceDistante } from './useSourceDistante';
 
 export interface VisuelAvecRepliProps {
     /** L'adresse de l'image ; absente, le repli seul. */
@@ -37,14 +36,10 @@ export interface VisuelAvecRepliProps {
     style: StyleProp<ImageStyle>;
     /** Par defaut `cover` — l'ancien `resizeMode` du style, qu'`expo-image` ne lit plus. */
     contentFit?: ImageContentFit;
-    /** La largeur affichee, en points : la largeur demandee au rendu en decoule (visuels/rendu.ts). */
-    largeur: number;
-    /** La qualite demandee au rendu ; 70 pour une carte. */
-    qualite?: number;
 }
 
-export function VisuelAvecRepli({ uri, repli, style, contentFit = 'cover', largeur, qualite = 70 }: VisuelAvecRepliProps) {
-    const { source, onError, onLoad } = useSourceRendue(uri, { largeur, qualite });
+export function VisuelAvecRepli({ uri, repli, style, contentFit = 'cover' }: VisuelAvecRepliProps) {
+    const { source, onError, onLoad } = useSourceDistante(uri);
 
     if (source === null) return <Image source={repli} style={style} contentFit={contentFit} />;
     return (

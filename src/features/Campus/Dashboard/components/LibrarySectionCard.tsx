@@ -37,7 +37,7 @@ export function LibrarySectionCard({ item, affluenceData, navigation, isFavorite
             rang={rang}
             style={{ width: LARGEUR_CARTE_LIEU, marginRight: tokens.space.md }}
         >
-            <VisuelAvecRepli uri={item.imageUrl} repli={defaultBuImage} style={{ width: '100%', height: HAUTEUR_VISUEL_CARTE, backgroundColor: theme.greyBackground }} contentFit="cover" largeur={LARGEUR_CARTE_LIEU} />
+            <VisuelAvecRepli uri={item.imageUrl} repli={defaultBuImage} style={{ width: '100%', height: HAUTEUR_VISUEL_CARTE, backgroundColor: theme.greyBackground }} contentFit="cover" />
 
             <View style={{ padding: tokens.space.md }}>
                 <CardTitleRow

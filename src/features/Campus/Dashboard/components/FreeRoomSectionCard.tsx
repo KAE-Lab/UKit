@@ -48,7 +48,7 @@ export function FreeRoomSectionCard({ item, navigation, isFavorite, onToggleFavo
             rang={rang}
             style={{ width: LARGEUR_CARTE_LIEU, marginRight: tokens.space.md }}
         >
-            <VisuelAvecRepli uri={item.imageUrl} repli={defaultImage} style={{ width: '100%', height: HAUTEUR_VISUEL_CARTE, backgroundColor: theme.greyBackground }} contentFit="cover" largeur={LARGEUR_CARTE_LIEU} />
+            <VisuelAvecRepli uri={item.imageUrl} repli={defaultImage} style={{ width: '100%', height: HAUTEUR_VISUEL_CARTE, backgroundColor: theme.greyBackground }} contentFit="cover" />
 
             <View style={{ padding: tokens.space.md }}>
                 <CardTitleRow

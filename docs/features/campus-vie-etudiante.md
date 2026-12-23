@@ -245,13 +245,9 @@ des bandes aux couleurs de l'affiche sinon — jamais un recadrage, jamais un ap
 depuis 7-C la **même source rendue** — une requête, un cache disque — et, quand ni le rendu ni
 l'origine ne répondent, l'accroche redevient l'affiche, comme sans image.
 
-**Ce qu'une carte demande, c'est un rendu, pas le fichier.** La base ne stocke que des adresses
-d'**origine** (`image_url`, `images`, la table `visuels`), et l'application les transforme au moment
-d'afficher ([`rendu.ts`](../../src/shared/visuels/rendu.ts)) : la largeur de la carte — le carrousel et
-la grille n'ont pas la même — arrondie à un palier, qualité 70 pour une carte, 80 pour la fiche, 85 à
-1600 px pour la visionneuse. Publier une adresse de rendu figerait une largeur dans la donnée, et les
-versions antérieures à la 6.2.2 ne sauraient qu'en faire
-([7-C](../phase-7/7-c-economie-et-socle.md#2-les-images)).
+**Une carte affiche le fichier publié.** La console le réduit et le compresse avant de le téléverser ; la
+transformation à la volée, qui demandait le plan Pro, est retirée depuis la 7.0
+([backend.md](../backend.md#les-visuels)).
 
 **L'émetteur est un kicker** (2026-08-31) : petites capitales grises au-dessus du titre, sur la
 carte comme sur la fiche — la grammaire des cartes d'article. La pastille colorée a été essayée aux

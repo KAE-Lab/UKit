@@ -12,11 +12,9 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { estPasse, type EvenementDAnnonce } from '../../../../../src/shared/annonces/evenement';
-import { urlDeRendu } from '../../../../../src/shared/visuels/rendu';
 import { DescriptionApercu } from './Description';
-import { heuresDeLEvenement, jourDeLEvenement, LARGEUR_VISUEL, ratioDeCadre, type AnnonceApercu, type ZoneDeFiche } from './modele';
+import { heuresDeLEvenement, jourDeLEvenement, ratioDeCadre, type AnnonceApercu, type ZoneDeFiche } from './modele';
 
-const DENSITE = 2;
 /** L'air laisse au-dessus de l'endroit ou la fiche se cale. */
 const MARGE_DE_CALAGE = 24;
 
@@ -26,7 +24,7 @@ function CadreVisuel({ url }: { readonly url: string }) {
     return (
         <div className="ap-visuel" style={{ aspectRatio: ratio }}>
             <img
-                src={urlDeRendu(url, { largeur: LARGEUR_VISUEL * DENSITE, qualite: 80 })}
+                src={url}
                 alt=""
                 onLoad={(evenement) => setRatio(ratioDeCadre(evenement.currentTarget.naturalWidth, evenement.currentTarget.naturalHeight))}
             />

@@ -33,7 +33,7 @@ import { tokens, type AppThemeType } from '../../../shared/theme/Theme';
 import Translator, { type TranslationKey } from '../../../shared/i18n/Translator';
 import { Card } from '../../../shared/ui/Card';
 import { TexteMasque } from '../../../shared/ui/TexteMasque';
-import { useSourceRendue } from '../../../shared/ui/useSourceRendue';
+import { useSourceDistante } from '../../../shared/ui/useSourceDistante';
 import { positionPourExpoImage, RATIO_CARTE, typeDeBadge, type TypeDeBadge } from '../../../shared/annonces/carte';
 import { HAUTEUR_VISUEL_CARTE } from '../Dashboard/components/gabarits';
 import { teinteDAnnonce } from './PastilleEmetteur';
@@ -72,18 +72,16 @@ export function BdeAnnonceCard({ annonce, width, theme, style, onPress, cadre = 
     const teinte = teinteDAnnonce(annonce.couleur, theme);
     return (
         <Card theme={theme} onPress={onPress} rang={rang} accessibilityLabel={`${annonce.issuer_name}. ${annonce.title}`} style={[{ width }, style]}>
-            <VisuelDAnnonce annonce={annonce} cadre={cadre} largeur={width} teinte={teinte} theme={theme} />
+            <VisuelDAnnonce annonce={annonce} cadre={cadre} teinte={teinte} theme={theme} />
             <PiedDAnnonce theme={theme} kicker={annonce.issuer_name} titre={annonce.title} />
         </Card>
     );
 }
 
-function VisuelDAnnonce({ annonce, cadre, largeur, teinte, theme }: {
-    annonce: BdeAnnonce; cadre: CadreDAnnonce; largeur: number; teinte: string; theme: AppThemeType;
+function VisuelDAnnonce({ annonce, cadre, teinte, theme }: {
+    annonce: BdeAnnonce; cadre: CadreDAnnonce; teinte: string; theme: AppThemeType;
 }) {
-    // La largeur demandee au rendu est celle de la carte : le carrousel, la grille et une carte
-    // speciale n'ont pas la meme, et chacune tombe sur son palier (visuels/rendu.ts).
-    const { source, onError, onLoad } = useSourceRendue(annonce.image_url, { largeur, qualite: 70 });
+    const { source, onError, onLoad } = useSourceDistante(annonce.image_url);
     // Une carte speciale couvre toujours : « contenir » dans 160 points laisserait une vignette.
     const ajustement = cadre === 'lieu' ? 'couvrir' : annonce.ajustement;
     const provisoire = annonce.blurhash !== undefined ? { blurhash: annonce.blurhash } : undefined;
