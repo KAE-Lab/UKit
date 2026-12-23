@@ -108,6 +108,18 @@ export function lienDuMemeCompte(lien: string, identite: string): boolean {
 }
 
 /**
+ * Le lien range est-il celui d'un autre que la personne dont le dossier vient d'etre lu ?
+ *
+ * Un lien lu pendant une panne du dossier se range sans identite a lui opposer (ScolariteSession.ts). Le
+ * premier dossier qui reussit fait le controle a retardement, sans quoi l'emploi du temps du precedent
+ * resterait sur un telephone prete : un lien range ne se relit jamais de lui-meme.
+ */
+export function lienRangeDUnAutre(identite: string): boolean {
+    const source = sourceEdt();
+    return source.kind === 'abonnement' && !lienDuMemeCompte(source.lien, identite);
+}
+
+/**
  * Le lien de cet etablissement vient-il du compte ? Alors il **appartient au compte**, comme le
  * dossier et les widgets.
  *

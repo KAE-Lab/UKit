@@ -40,7 +40,7 @@ import {
 } from '../../../shared/services/PropositionsTrace';
 import { maintenant } from '../../../shared/services/Temps';
 import { compter } from '../../../shared/mesure';
-import { blueprintDuLienALire, lienDuMemeCompte, projeterLienLu } from './LienDuCompte';
+import { blueprintDuLienALire, lienDuMemeCompte, lienRangeDUnAutre, projeterLienLu } from './LienDuCompte';
 import { surLeNavigateur, TOURS_DE_SESSION, type PrioriteMoteur } from './MoteurNavigateur';
 import { projeterPropositions, type PropositionsDossier } from './PropositionsDossier';
 import { demandeUneRessaisie, estServiceIndisponible, projeterDossier, requalifierHorsLigne, requalifierLenteur, type ScolariteColdData } from './ScolariteMapping';
@@ -370,7 +370,8 @@ async function jouerVerification(options: OptionsSession): Promise<UkitFailure |
  *   - **apres une connexion ou un dossier** (`connecter: oui`, priorite d'un geste) : le compte vient
  *     d'etre prouve, son formulaire peut se remplir. Des identifiants **saisis** relisent meme un lien
  *     range, que le compte a pu changer ; si cette relecture echoue ou contredit l'identite du dossier
- *     (`lienDuMemeCompte`), l'ancien lien s'efface — il est peut-etre celui d'un autre ;
+ *     (`lienDuMemeCompte`), l'ancien lien s'efface — il est peut-etre celui d'un autre. Un lien range que
+ *     le dossier contredit se relit de meme (`lienRangeDUnAutre`) ;
  *   - **au lancement**, en mode chaud (`connecter: non`, arriere-plan) : personne n'a rien saisi. Le
  *     Blueprint ne soumet aucun mot de passe — un mot de passe change le ferait refuser a chaque
  *     lancement par un CAS qui verrouille les comptes — et la lecture attend son tour derriere les
@@ -386,7 +387,8 @@ async function lireLienEdt(
     identite: string,
 ): Promise<string | null | undefined> {
     const saisis = options.secrets !== undefined;
-    const nom = blueprintDuLienALire({ forcer: saisis });
+    const douteux = saisis || lienRangeDUnAutre(identite);
+    const nom = blueprintDuLienALire({ forcer: douteux });
     if (nom === null) return undefined;
 
     const automatique = mode === 'hot' && !saisis;
@@ -401,7 +403,25 @@ async function lireLienEdt(
     // L'adresse vaut un secret : la trace dit seulement ce qu'on en fait, jamais ce qu'elle est.
     console.log(`[lienEdt] lien lu sur le compte : ${juste ? 'oui' : lu === null ? 'non' : 'autre compte, refuse'}`);
     if (juste) return lu;
-    return saisis ? null : undefined;
+    return douteux ? null : undefined;
+}
+
+/**
+ * Le lien, quand le dossier vient d'echouer.
+ *
+ * Le dossier et l'emploi du temps vivent sur deux services : le premier en panne (constate le
+ * 2026-12-23, `mondossierweb` coupait toute connexion), un etudiant tout juste connecte se voyait demander
+ * de coller un lien que son compte savait donner. Un refus d'identifiants n'est pas une panne et s'arrete
+ * ici ; hors ligne, il n'y a rien a lire. Un lien qui ne se lit pas non plus n'efface rien : les deux
+ * pannes ne disent pas que le compte a change.
+ *
+ * Sans identifiants saisis, donc verifies a l'instant, la lecture prend le mode chaud : elle ne soumet
+ * aucun mot de passe. Celui du trousseau a pu changer, l'ecran ne dirait que la panne du dossier, et chaque
+ * ouverture ajouterait un refus sur un CAS qui verrouille les comptes.
+ */
+async function lireLienMalgreLaPanne(options: OptionsSession, panne: UkitFailure): Promise<string | null | undefined> {
+    if (!estServiceIndisponible(panne) || panne.code === 'HORS_LIGNE') return undefined;
+    return lireLienEdt(options, options.secrets === undefined ? 'hot' : 'cold', '');
 }
 
 /** Ce qu'une session complete a obtenu. Les champs sont independants. */
@@ -480,12 +500,7 @@ export async function deroulerSession(
     if (mode === 'cold' && dossierPublie) {
         const dossier = await jouerDossier(options);
         if (dossier.ok === false) {
-            // Le dossier et l'emploi du temps vivent sur deux services : le premier en panne (constate
-            // le 2026-12-23, `mondossierweb` coupait toute connexion), un etudiant tout juste connecte
-            // se voyait demander de coller un lien que son compte savait donner. Un refus
-            // d'identifiants, lui, n'est pas une panne et s'arrete ici. Un lien qui ne se lit pas non plus
-            // n'efface rien : les deux pannes ne disent pas que le compte a change.
-            const lien = estServiceIndisponible(dossier.failure) ? await lireLienEdt(options, mode, identite) : null;
+            const lien = await lireLienMalgreLaPanne(options, dossier.failure);
             return { failure: dossier.failure, ...(typeof lien === 'string' ? { lienEdt: lien } : {}) };
         }
         cold = dossier.cold;
