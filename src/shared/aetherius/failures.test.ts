@@ -71,6 +71,15 @@ test('un statut ou un assert inattendu range en rejected, non reessayable', () =
     expect(failure.retryable).toBe(false);
 });
 
+test('un site qui refuse ou tombe se dit injoignable, et se reessaie', () => {
+    for (const statut of [403, 429, 500, 503]) {
+        const failure = describeUkitFailure(new StatusAssertionError(`Expected HTTP 200, got ${statut} — https://ade.exemple.fr/`));
+        expect(failure.kind).toBe('rejected');
+        expect(failure.retryable).toBe(true);
+        expect(failure.messageKey).toBe('ERROR_PORTAL_SERVICE_UNAVAILABLE');
+    }
+});
+
 test('une extraction sans correspondance est un Blueprint a corriger', () => {
     const failure = describeUkitFailure(new ExtractionError('Cannot parse JSON response body'));
     expect(failure.kind).toBe('data');
