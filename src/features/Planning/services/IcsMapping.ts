@@ -19,6 +19,7 @@
 import ICAL from 'ical.js';
 import moment from 'moment';
 
+import { texteDeSource } from '../../../shared/utils/texteDeSource';
 import { champsNommes, ligneDeSalle, naturesDesLignes, typeNomme } from './IcsChampsNommes';
 import { estJourneeEntiere, etalerJourneesEntieres } from './IcsJourneesEntieres';
 import { assemblerAnnee, assemblerJour, assemblerSemaine } from './PlanningAssembly';
@@ -178,7 +179,7 @@ function sousGroupe(lignes: string[], groupe: CibleGroupe): string | null {
  * `VTIMEZONE` a interpreter, et un affichage en heure locale suffit.
  */
 export function projeterEvenement(evenement: ICAL.Component, groupe: CibleGroupe): PlanningEvent {
-    const lire = (nom: string): string => String(evenement.getFirstPropertyValue(nom) ?? '');
+    const lire = (nom: string): string => texteDeSource(String(evenement.getFirstPropertyValue(nom) ?? ''));
 
     const description = lire('description');
     const nommes = champsNommes(champs(description));

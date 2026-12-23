@@ -22,6 +22,7 @@
 
 import moment from 'moment';
 
+import { texteDeSource } from '../../../shared/utils/texteDeSource';
 import { normaliserHex } from './couleurDeCours';
 import type { PlanningEvent } from './PlanningAssembly';
 
@@ -129,7 +130,7 @@ export function projeterEvenementDuTelephone(
     // Le lieu a part, les notes en description : fondu dans la description, le lieu se rendait avec
     // l'icone d'un groupe et ne s'ouvrait nulle part (6.2.x).
     const lieu = (evenement.location ?? '').trim();
-    const lignes = (evenement.notes ?? '')
+    const lignes = texteDeSource(evenement.notes ?? '')
         .split('\n')
         .map((ligne) => ligne.trim())
         .filter((ligne) => ligne !== '');
