@@ -17,6 +17,10 @@
       "env": {
         "APP_VARIANT": "development"
       }
+    },
+    "essai": {
+      "extends": "development",
+      "developmentClient": false
     }
   },
   "submit": {
