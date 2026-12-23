@@ -20,6 +20,12 @@ describe('texteDeSource', () => {
         const groupes = '<INFO_BUT_S5><TD>INFO S5B, <INFO_BUT_S5><Groupes FI>INFO FI X';
         expect(texteDeSource(groupes)).toBe(groupes);
         expect(texteDeSource('si x < 3 et y > 2, <3')).toBe('si x < 3 et y > 2, <3');
+        expect(texteDeSource('<INFO_BUT_S5><TD 1>INFO S5B')).toBe('<INFO_BUT_S5><TD 1>INFO S5B');
+        expect(texteDeSource('a <b et c> d')).toBe('a <b et c> d');
+    });
+
+    it('garde l adresse d un lien dont le texte la tait, et lit un saut qui porte un attribut', () => {
+        expect(texteDeSource('<a href="https://visio.exemple.fr/j/1">Rejoindre</a><br clear="all">Salle 4')).toBe('Rejoindre https://visio.exemple.fr/j/1\nSalle 4');
     });
 
     it('lit les balises en capitales quand elles se referment ou portent un attribut', () => {

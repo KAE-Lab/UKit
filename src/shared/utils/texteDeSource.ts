@@ -8,7 +8,8 @@
  *
  * **Seules les balises HTML connues partent.** Le meme PRONOTE nomme ses groupes entre chevrons
  * (`<INFO_BUT_S5><TD>INFO S5B`) : une expression « tout ce qui est entre chevrons » les effacerait.
- * Un nom en capitales, sans attribut et jamais referme, est un groupe et non une balise.
+ * Un nom en capitales, sans attribut et jamais referme, est un groupe et non une balise ; et ce qui suit
+ * un nom n'est un attribut qu'avec un `=` (`<TD 1>` est un groupe).
  */
 
 import { decode } from 'html-entities';
@@ -18,8 +19,11 @@ const EN_BLOC = 'address|article|blockquote|body|center|div|dd|dl|dt|footer|h[1-
 
 /** Ce qui se jette avec son contenu : une feuille de style n'est pas une note. */
 const INVISIBLE = /<(style|script|title)\b[^>]*>[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->/gi;
-const SAUT = /<\/?(?:br|hr)\s*\/?>/gi;
-const BALISE = new RegExp(`<(/?)(${EN_LIGNE}|${EN_BLOC})(\\s[^<>]*)?/?>`, 'gi');
+const ATTRIBUTS = '\\s+[^<>]*=[^<>]*|\\s*';
+const SAUT = new RegExp(`</?(?:br|hr)(?:${ATTRIBUTS})/?>`, 'gi');
+/** Un lien dont le texte tait l'adresse : « Rejoindre » sans son `https://` ne mene plus nulle part. */
+const LIEN = /<a\s[^<>]*?href\s*=\s*(["'])(https?:[^"']+)\1[^<>]*>([\s\S]*?)<\/a\s*>/gi;
+const BALISE = new RegExp(`<(/?)(${EN_LIGNE}|${EN_BLOC})(${ATTRIBUTS})/?>`, 'gi');
 const BLOC = new RegExp(`^(?:${EN_BLOC})$`, 'i');
 
 export function texteDeSource(brut: string): string {
@@ -29,9 +33,10 @@ export function texteDeSource(brut: string): string {
     const sansBalises = brut
         .replace(INVISIBLE, '')
         .replace(SAUT, '\n')
-        .replace(BALISE, (balise, fermante: string, nom: string, attributs: string | undefined) => {
+        .replace(LIEN, (_lien, _guillemet: string, adresse: string, texte: string) => (decode(texte).includes(decode(adresse)) ? texte : `${texte} ${adresse}`))
+        .replace(BALISE, (balise, fermante: string, nom: string, attributs: string) => {
             const nommeUnGroupe = fermante === ''
-                && (attributs ?? '').trim() === ''
+                && attributs.trim() === ''
                 && nom === nom.toUpperCase()
                 && !minuscules.includes(`</${nom.toLowerCase()}>`);
             if (nommeUnGroupe) return balise;
