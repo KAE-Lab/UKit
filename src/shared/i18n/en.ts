@@ -61,6 +61,7 @@ const en = {
 	// Tout code de Blueprint en `_INDISPONIBLE` que la table ne nomme pas precisement : la regle
 	// de ScolariteMapping le presente comme un service injoignable, reessayable (6.1-A).
 	ERROR_PORTAL_SERVICE_UNAVAILABLE_TITLE: 'Service unreachable',
+	ERROR_SITE_FERME: 'The site is closed or having problems. Try again later.',
 	ERROR_PORTAL_SERVICE_UNAVAILABLE: 'This university service is not responding. Try again in a moment.',
 	// Un service que l'etablissement ne publie pas : rien n'est en panne, il n'y a rien a joindre.
 	// Le distinguer d'une panne est le point du jalon 6-G (shared/etablissements/catalogue.ts).

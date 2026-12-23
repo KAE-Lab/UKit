@@ -204,14 +204,15 @@ export type ControleLien =
  * n'existe que pour un `on_timeout: "fail:CODE"` d'un `wait_for` (`@aetherius/engine`, failure.d.ts),
  * donc jamais pour l'`assert` de forme de ce fichier — le tester n'aurait rien attrape. Les deux
  * familles que ce Blueprint peut produire hors panne disent la meme chose a l'etudiant : `rejected`
- * quand le serveur n'a pas rendu 200 (une page d'erreur, une redirection vers une connexion), `data`
+ * quand le serveur n'a pas rendu 200 (une page absente, une redirection vers une connexion), `data`
  * quand la reponse n'est pas un calendrier. Dans les deux cas le lien est en cause. Tout le reste —
  * `unavailable` en tete — garde le message de sa famille, avec son bouton Reessayer.
  */
 export async function verifierLienEdt(lien: string, options: OptionsRun = {}): Promise<ControleLien> {
     const run = await jouerAbonnement(lien, options);
     if (run.ok === false) {
-        const lienEnCause = run.failure.kind === 'rejected' || run.failure.kind === 'data';
+        // Un site ferme ou en panne (failures.ts) ne dit rien du lien, meme quand il a repondu.
+        const lienEnCause = run.failure.kind === 'data' || (run.failure.kind === 'rejected' && !run.failure.retryable);
         return { ok: false, messageKey: lienEnCause ? 'TIMETABLE_LINK_INVALID' : run.failure.messageKey };
     }
 

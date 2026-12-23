@@ -128,7 +128,8 @@ const SITE_FERME = /Expected HTTP \S+, got (?:403|429|5\d\d)\b/;
 const PRESENTATION_DU_SITE_FERME: FailurePresentation = {
     tone: 'danger',
     titleKey: 'ERROR_PORTAL_SERVICE_UNAVAILABLE_TITLE',
-    messageKey: 'ERROR_PORTAL_SERVICE_UNAVAILABLE',
+    // Neutre : le site est celui de l'universite, du CROUS ou d'Affluences.
+    messageKey: 'ERROR_SITE_FERME',
     retryable: true,
     silent: false,
 };
