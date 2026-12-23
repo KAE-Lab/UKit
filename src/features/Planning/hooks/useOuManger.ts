@@ -9,7 +9,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { lieuxDuCours } from '../../../shared/locations/salles';
 import { maintenant } from '../../../shared/services/Temps';
 import type { PlanningEvent } from '../services/PlanningAssembly';
-import { proposerOuManger, type Suggestion } from '../services/OuMangerService';
+import { midiApproche, proposerOuManger, type Suggestion } from '../services/OuMangerService';
 import type { Lieu, TrouDeMidi } from '../services/ouManger';
 
 export type EtatDeMidi =
@@ -38,6 +38,8 @@ export function useOuManger(trou: TrouDeMidi<PlanningEvent> | null, minute: numb
     // Pendant le trou, ce qui en reste : un service qui recouvrait le trou entier peut finir avant.
     const debut = trou === null ? undefined : Math.max(trou.fenetre.debut, minute === null ? 0 : Math.floor(minute / PAS_MINUTES) * PAS_MINUTES);
     const fin = trou?.fenetre.fin;
+    // Ouverte le matin et reprise avant midi, la carte relit : les signalements ne se lisent qu'a l'approche.
+    const approche = debut !== undefined && minute !== null && midiApproche(debut, minute);
     const lat = lieu?.lat;
     const lng = lieu?.lng;
 
@@ -52,7 +54,7 @@ export function useOuManger(trou: TrouDeMidi<PlanningEvent> | null, minute: numb
                 if (vivant) setEtat({ etat: 'indisponible' });
             });
         return () => { vivant = false; };
-    }, [actif, lat, lng, debut, fin]);
+    }, [actif, lat, lng, debut, fin, approche]);
 
     return lieu === null ? { etat: 'sans-lieu' } : etat;
 }
