@@ -63,6 +63,7 @@ const es: TranslationDict = {
 	// Tout code de Blueprint en `_INDISPONIBLE` que la table ne nomme pas precisement : la regle
 	// de ScolariteMapping le presente comme un service injoignable, reessayable (6.1-A).
 	ERROR_PORTAL_SERVICE_UNAVAILABLE_TITLE: 'Servicio inaccesible',
+	ERROR_SITE_FERME: 'El sitio está cerrado o tiene problemas. Inténtalo de nuevo más tarde.',
 	ERROR_PORTAL_SERVICE_UNAVAILABLE: 'Este servicio de tu universidad no responde. Inténtalo de nuevo en un momento.',
 	// Un service que l'etablissement ne publie pas : rien n'est en panne, il n'y a rien a joindre.
 	// Le distinguer d'une panne est le point du jalon 6-G (shared/etablissements/catalogue.ts).

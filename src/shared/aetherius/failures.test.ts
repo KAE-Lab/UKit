@@ -76,7 +76,7 @@ test('un site qui refuse ou tombe se dit injoignable, et se reessaie', () => {
         const failure = describeUkitFailure(new StatusAssertionError(`Expected HTTP 200, got ${statut} — https://ade.exemple.fr/`));
         expect(failure.kind).toBe('rejected');
         expect(failure.retryable).toBe(true);
-        expect(failure.messageKey).toBe('ERROR_PORTAL_SERVICE_UNAVAILABLE');
+        expect(failure.messageKey).toBe('ERROR_SITE_FERME');
     }
 });
 

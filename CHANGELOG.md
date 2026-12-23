@@ -83,7 +83,8 @@ spécification dans `docs/phase-8/`.
 - **À l'IUT et à Montaigne, l'emploi du temps se lit même quand le dossier universitaire est en panne** :
   un étudiant tout juste connecté se voyait demander de coller un lien que son compte savait donner.
 - **Un site de l'université fermé ou en panne se dit « injoignable »**, avec « Réessayer », au lieu de « Réponse
-  inattendue » : l'emploi du temps de Bordeaux INP, suspendu par l'école, passait pour un défaut de UKit.
+  inattendue » : l'emploi du temps de Bordeaux INP, suspendu par l'école, passait pour un défaut de UKit. Un
+  lien d'emploi du temps collé pendant la panne n'est plus dit invalide.
 - **La fiche d'un restaurant sans menu garde ses horaires et sa carte** : plus de la moitié des
   restaurants n'en publient pas, et la fiche s'arrêtait à « Pas de menu ».
 - **La vue semaine s'ouvre sur aujourd'hui** : un jeudi, elle montrait lundi et mardi, déjà passés. Un
