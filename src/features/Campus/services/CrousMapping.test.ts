@@ -142,6 +142,13 @@ describe('resumeDHoraires', () => {
         expect(resumeDHoraires(['du lundi au vendredi', '7h45-10h | 11h30-13h45'])).toBe('7h45-10h, 11h30-13h45');
     });
 
+    it('donne les horaires du jour quand la source les separe par jour', () => {
+        const iep = ['du lundi au jeudi', '7h30-17h30', 'le vendredi', '7h30 - 17h00'];
+        expect(resumeDHoraires(iep, 4)).toBe('7h30-17h30');
+        expect(resumeDHoraires(iep, 5)).toBe('7h30-17h00');
+        expect(resumeDHoraires(iep, 0)).toBe('7h30-17h30, 7h30-17h00');
+    });
+
     it('rend null quand rien ne se resume', () => {
         expect(resumeDHoraires([])).toBeNull();
         expect(resumeDHoraires(['Ferme pour travaux jusqu a nouvel ordre, merci de votre comprehension'])).toBeNull();

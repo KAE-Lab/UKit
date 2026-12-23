@@ -10,6 +10,7 @@ import { CrousRestaurant } from '../../services/CrousService';
 import { VisuelAvecRepli } from '../../../../shared/ui/VisuelAvecRepli';
 
 import { HAUTEUR_VISUEL_CARTE, LARGEUR_CARTE_LIEU } from './gabarits';
+import { maintenant } from '../../../../shared/services/Temps';
 import { resumeDHoraires } from '../../services/CrousMapping';
 
 const defaultRuImage = require('../../../../../assets/images/default_resto.png');
@@ -61,7 +62,7 @@ export function CrousSectionCard({ item, theme, isFavorite, onToggleFavorite, on
                 <MetaRow
                     theme={theme}
                     icon={{ name: 'calendar-clock' }}
-                    label={resumeDHoraires(item.openingLines) ?? (item.opening || Translator.get('UNKNOWN'))}
+                    label={resumeDHoraires(item.openingLines, maintenant().getDay()) ?? (item.opening || Translator.get('UNKNOWN'))}
                     numberOfLines={1}
                 />
             </View>
