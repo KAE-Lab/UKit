@@ -17,15 +17,13 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { getSupabase } from '../supabase';
+import { lireLaSection } from '../publication';
 import { appliquerSurcouche, projeterBatiment, type BuildingRef } from './referentiel';
 
 export { allBuildingRefs, getBuildingRef } from './referentiel';
 export type { BuildingRef, BuildingSchedule } from './referentiel';
 
-const TABLE = 'batiments';
 const CLE_CACHE = 'batiments@1';
-const COLONNES = 'code,nom,campus,latitude,longitude,acces_libre,horaires,image_url';
 
 /** Ce que rend un rafraichissement : un resultat, jamais une exception. */
 export interface BuildingsReport {
@@ -71,19 +69,12 @@ export async function loadBuildings(): Promise<void> {
  * surcouche lue du cache.
  */
 export async function refreshBuildings(): Promise<BuildingsReport> {
-    const supabase = getSupabase();
-    if (supabase === null) {
-        return rapporter({ ok: false, reason: 'base non configuree' });
-    }
-
     try {
-        const { data, error } = await supabase.from(TABLE).select(COLONNES);
-        if (error) {
-            return rapporter({ ok: false, reason: error.message });
-        }
+        const lecture = await lireLaSection('batiments');
+        if (lecture.ok === false) return rapporter({ ok: false, reason: lecture.failure.detail });
 
         const surcouche: Record<string, BuildingRef> = {};
-        for (const row of data ?? []) {
+        for (const row of lecture.lignes) {
             if (typeof row.code === 'string' && row.code !== '') surcouche[row.code] = projeterBatiment(row);
         }
 

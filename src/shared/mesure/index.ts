@@ -51,12 +51,15 @@ export type { LigneDeMesure } from './file';
 export type { Evenement } from './vocabulaire';
 
 const CLE_FILE = 'mesures@1';
+const CLE_DERNIER_ENVOI = 'mesures-envoi@1';
+/** Quatre envois par jour au plus : la console lit des jours, pas des minutes. */
+const ESPACEMENT_DES_ENVOIS_MS = 6 * 60 * 60_000;
 /** Une ecriture au plus par seconde : Android peut tuer l'application sans passer par `background`. */
 const DELAI_ECRITURE_MS = 1000;
 /** Diffuse a chaque comptage, envoi ou vidage, pour le menu de developpement. */
 export const EVENEMENT_MESURE = 'mesureChangee';
 
-export type EtatEnvoi = 'envoye' | 'rien' | 'inactif' | 'sans-base' | 'echec';
+export type EtatEnvoi = 'envoye' | 'rien' | 'inactif' | 'sans-base' | 'trop-tot' | 'echec';
 
 export interface DernierEnvoi {
     readonly at: number;
@@ -219,7 +222,19 @@ async function envoyer(): Promise<EtatEnvoi> {
         comptes += reponse.comptes;
         rejetes += reponse.rejetes;
     }
+    await AsyncStorage.setItem(CLE_DERNIER_ENVOI, String(Date.now())).catch(() => undefined);
     return noter('envoye', { comptes, rejetes });
+}
+
+/**
+ * Un envoi a deja abouti il y a peu. Chaque passage en arriere-plan envoyait la file : une requete par
+ * ouverture, autant que toute la lecture de la publication (docs/backend.md). La file se cumule tres
+ * bien, et la base accepte quatorze jours en arriere.
+ */
+async function envoyeRecemment(): Promise<boolean> {
+    const at = Number(await AsyncStorage.getItem(CLE_DERNIER_ENVOI).catch(() => null) ?? NaN);
+    const ecoule = Date.now() - at;
+    return Number.isFinite(ecoule) && ecoule >= 0 && ecoule < ESPACEMENT_DES_ENVOIS_MS;
 }
 
 /**
@@ -228,9 +243,9 @@ async function envoyer(): Promise<EtatEnvoi> {
  * Une reponse perdue apres un lot accepte compte deux fois — la base ne porte pas d'idempotence, par
  * choix de simplicite, et la file n'est soustraite qu'a la reponse. Limite ecrite (docs/mesure.md).
  */
-export function envoyerLesMesures(): Promise<EtatEnvoi> {
+export function envoyerLesMesures(force = false): Promise<EtatEnvoi> {
     if (envoiEnCours !== null) return envoiEnCours;
-    envoiEnCours = envoyer()
+    envoiEnCours = (async () => (!force && await envoyeRecemment() ? noter('trop-tot') : envoyer()))()
         .catch((erreur: unknown): EtatEnvoi => noter('echec', { raison: message(erreur) }))
         .finally(() => {
             envoiEnCours = null;

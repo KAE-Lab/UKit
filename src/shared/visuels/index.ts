@@ -18,15 +18,13 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { getSupabase } from '../supabase';
+import { lireLaSection } from '../publication';
 import { appliquerSurcouche, projeterVisuels, type TableVisuels } from './referentiel';
 
 export { appliquerVisuel, nombreDeVisuels, visuelDe } from './referentiel';
 export type { DomaineVisuel, TableVisuels } from './referentiel';
 
-const TABLE = 'visuels';
 const CLE_CACHE = 'visuels@1';
-const COLONNES = 'domaine,cle,image_url';
 
 /** Ce que rend un rafraichissement : un resultat, jamais une exception. */
 export interface VisuelsReport {
@@ -76,18 +74,11 @@ export async function loadVisuels(): Promise<void> {
  * correction sans avoir a publier une correction de la correction.
  */
 export async function refreshVisuels(): Promise<VisuelsReport> {
-    const supabase = getSupabase();
-    if (supabase === null) {
-        return rapporter({ ok: false, reason: 'base non configuree' });
-    }
-
     try {
-        const { data, error } = await supabase.from(TABLE).select(COLONNES);
-        if (error) {
-            return rapporter({ ok: false, reason: error.message });
-        }
+        const lecture = await lireLaSection('visuels');
+        if (lecture.ok === false) return rapporter({ ok: false, reason: lecture.failure.detail });
 
-        const surcouche = projeterVisuels(data ?? []);
+        const surcouche = projeterVisuels(lecture.lignes);
         appliquerSurcouche(surcouche);
         await AsyncStorage.setItem(CLE_CACHE, JSON.stringify(surcouche));
         return rapporter({ ok: true, visuels: Object.keys(surcouche).length });

@@ -67,6 +67,10 @@ spécification dans `docs/phase-8/`.
 
 ### Modifié
 
+- **Ce que l'équipe publie se lit en une requête**, et seulement quand quelque chose a changé : une ouverture
+  relisait sept tables, 12,8 Ko, elle en lit au plus une par quart d'heure, moins de 1 Ko quand rien n'a bougé
+  ([backend.md](docs/backend.md#ce-que-coûte-une-ouverture)). Les images ne passent plus par le service de
+  redimension payant de Supabase.
 - **La confidentialité** ([PRIVACY.md](PRIVACY.md)) dit ce que la communauté et le formulaire envoient,
   qui le lit et combien de temps c'est gardé, et ce que l'application garde des épreuves d'examen ; les
   fiches des stores suivent ([la marche à suivre](docs/phase-8/fiches-des-stores.md)).

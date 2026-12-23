@@ -20,9 +20,6 @@ export interface EtatOfficiel {
     readonly expireLe: number;
 }
 
-/** Les colonnes que l'application lit des etats officiels, nommees. */
-export const COLONNES_OFFICIELS = 'id, sujet, cible, valeur, fin, cree_le, expire_le';
-
 function instant(valeur: unknown): number | null {
     if (typeof valeur !== 'string') return null;
     const ms = Date.parse(valeur);

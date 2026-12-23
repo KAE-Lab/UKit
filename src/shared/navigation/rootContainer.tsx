@@ -6,7 +6,7 @@ import { AetheriusConfirm, AetheriusWebView } from '@aetherius/react-native';
 import StackNavigator from './StackNavigator';
 import { CredentialsProvider } from '../../features/Scolarite/services/CredentialsContext';
 import { PropositionsModal } from '../../features/Scolarite/components/PropositionsModal';
-import { refreshBlueprints } from '../aetherius';
+import { rafraichirLesBlueprints } from '../publication/blueprints';
 import { rafraichirSalutations } from '../../features/Scolarite/salutations';
 import { refreshBuildings } from '../locations';
 import { refreshVisuels } from '../visuels';
@@ -73,7 +73,8 @@ export default function RootContainer() {
 	 * Les six rafraichissements de donnee publiee, aux deux declencheurs : le demarrage, et le retour
 	 * au premier plan — le vrai, apres un passage en arriere-plan (shared/services/premierPlan). Ils
 	 * partaient sur **tout** passage a `active`, donc aussi apres un centre de controle tire ou une
-	 * invite systeme : six requetes pour rien (6.1-C).
+	 * invite systeme : six requetes pour rien (6.1-C). Depuis la 7.0 ils partagent une seule lecture,
+	 * relue au plus tous les quarts d'heure (shared/publication).
 	 *
 	 * Jamais dans le chemin d'un run ni d'un rendu — aucune des six ne leve, aucune n'est attendue,
 	 * donc un point de publication en panne ne retarde ni ne casse le demarrage. Le socle embarque a
@@ -81,7 +82,7 @@ export default function RootContainer() {
 	 * surcouche, les images restent celles que les sources publient.
 	 */
 	function rafraichirLaDonneePubliee() {
-		void refreshBlueprints();
+		void rafraichirLesBlueprints();
 		void refreshBuildings();
 		void refreshVisuels();
 		rafraichirCatalogue();

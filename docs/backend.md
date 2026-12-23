@@ -391,12 +391,13 @@ premier usage** et non à l'import. Aucun service ne construit le sien.
 | [`failures.ts`](../src/shared/supabase/failures.ts) | une erreur de lecture rangée dans une famille d'écran |
 | [`rpc.ts`](../src/shared/supabase/rpc.ts) | l'appel typé d'une fonction SQL : la porte des deux écritures directes de l'application |
 | [`index.ts`](../src/shared/supabase/index.ts) | la porte d'entrée : un service importe d'ici |
+| [`publication/`](../src/shared/publication/index.ts) | la lecture de tout ce que l'équipe publie, en une requête : un module y demande sa section, jamais sa table |
 
 **Ce que l'application écrit, et rien d'autre.** Deux choses, par deux portes `security definer` et
 jamais par une table : le jeton push ([6.1.x-E](phase-6/6-1-x-e-notifications-push.md)), et depuis
 [7-D](phase-7/7-d-la-mesure.md) les compteurs anonymes de la mesure — la **seconde écriture** de
 l'application vers la base : des nombres sans identifiant, par jour ou par heure, campus, version et
-plateforme, envoyés par lots au passage en arrière-plan et à l'entretien, jamais au démarrage
+plateforme, envoyés par lots au passage en arrière-plan et à l'entretien, au plus toutes les six heures et jamais au démarrage
 ([mesure.md](mesure.md)). Les deux se coupent d'un interrupteur, et `anon` ne peut rien lire de ce
 qu'il a écrit. Les deux suivantes, depuis la [phase 8](phase-8/README.md), ne passent pas par la base
 mais par une fonction qui atteste l'appareil : ce que l'étudiant publie, et ce qu'il nous écrit
@@ -524,20 +525,18 @@ la requête qui les liste.
 Le changement arrive sur les appareils au **prochain retour au premier plan**, comme les Blueprints
 et le référentiel des lieux. Aucune release, aucun redémarrage.
 
-### Les visuels et leur rendu
+### Les visuels
 
 La base ne stocke que des adresses d'**origine** — `/storage/v1/object/public/…` dans `annonces.image_url`,
-`annonces.images`, `visuels.image_url`, `batiments.image_url`, `etablissements.logo_url` — et c'est
-l'application qui les transforme au moment d'afficher, par les **transformations d'image** du plan Pro
-(`/storage/v1/render/image/public/…?width=&quality=`, [`rendu.ts`](../src/shared/visuels/rendu.ts)) :
-la largeur affichée arrondie à un palier (320, 480, 640, 960, 1280, 1600, 2000), une qualité par
-surface, `resize=contain` — sans lui le service recadre à la hauteur d'origine, un logo de 1280 × 448
-demandé en 480 revenait en 480 × 448, coupé des deux côtés —, la requête `?v=N` conservée. Publier une adresse de rendu dans la base figerait une largeur
-dans la donnée, et les versions antérieures à la 6.2.2 ne sauraient qu'en faire. Si le rendu échoue,
-l'application rejoue l'adresse d'origine, puis son repli. Mesuré le 2026-09-21 : la photo du Resto U
-de l'Amazone, 156 668 octets à l'origine, sort à **52 359 octets** en 640 px qualité 70 (640 × 361),
-en cache un an et `HIT` au second appel. Les transformations se facturent au-delà de cent images d'origine par mois ;
-les paliers servent le taux de HIT du CDN et la vitesse.
+`annonces.images`, `visuels.image_url`, `batiments.image_url`, `etablissements.logo_url` —, et l'application
+les affiche telles quelles. Le poids se décide **à la publication** : la console réduit et compresse chaque
+image avant de la téléverser ([`compression.ts`](../console/src/lib/compression.ts)), et chaque objet se sert
+avec un cache d'un an.
+
+Les versions 6.2.2 à 6.3.x demandent à la place une version réduite au service de transformation d'image
+(`/storage/v1/render/image/public/…`), que **le plan gratuit n'a pas**. Sans lui, leurs cartes rejouent
+l'adresse d'origine ; leur visionneuse plein écran, elle, n'a pas ce repli et reste vide (deux ouvertures par
+jour le 17 décembre 2026).
 
 ### Des Blueprints
 
@@ -588,6 +587,29 @@ rend un manifeste périmé visible en une commande. Détail, gardes et retours e
   vrais comme **documentation**, et le dépôt du jeton push passe par un adaptateur typé par `Args`.
   Typer le client entier ferait remonter les projections de `select` et se traite à part.
 
+### Ce que coûte une ouverture
+
+Jusqu'à la 6.3, chaque ouverture et chaque retour au premier plan relisaient sept tables publiées et envoyaient
+les compteurs : **12,8 Ko** par ouverture (mesuré le 2026-12-23), dont plus de la moitié en en-têtes HTTP, environ
+0,9 Ko par requête quoi qu'elle rende. C'est donc le **nombre de requêtes** qui se paie, pas le poids des lignes.
+
+| Version | Ce qui part | Coût |
+|---|---|---|
+| 7.0 | une lecture, [`publication`](../src/shared/publication/index.ts) : l'appareil envoie les empreintes de ce qu'il a, la base ne rend que les sections qui ont bougé | 886 octets quand rien n'a changé, 6,1 Ko pour tout |
+| 6.x | cinq tables gardées par le téléphone, sur un `Cache-Control` que la base pose ([`cache_des_lectures`](../supabase/fonctions.sql)) : 6 h pour `testeurs`, un jour pour `etablissements`, trois pour `batiments`, `visuels`, `salutations` | restent `service_messages`, le manifeste et les compteurs à chaque ouverture |
+
+- **La base décide du rythme**, sans release : `relire_dans`, dans `publication`, vaut 900 secondes. Un quart
+  d'heure garde son sens à l'interrupteur d'arrêt des Blueprints ; trois heures n'économiseraient qu'une
+  ouverture sur huit de plus. Un geste (tirer pour rafraîchir, une notification ouverte, le menu Testeur) relit tout de suite.
+- **Le manifeste des Blueprints** ne se télécharge que si son empreinte, rendue par `publication`, a changé, et
+  une fois par jour quoi qu'il arrive ([`blueprints.ts`](../src/shared/publication/blueprints.ts)).
+- **Les compteurs** partent au plus toutes les six heures.
+- **Une correction publiée atteint les 6.x plus tard qu'avant** : jusqu'à trois jours pour un bâtiment ou un
+  visuel, un jour pour un établissement. Pour l'urgence, un message de service reste immédiat. Revenir en arrière :
+  `alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';`
+- **Une colonne nouvelle se nomme dans la fonction `publication`** et dans `types.ts` ;
+  [`colonnes.test.ts`](../src/shared/publication/colonnes.test.ts) compare les deux.
+
 ### Les limites du plan
 
 > **Le projet est en Pro depuis le 2026-09-14.** Le passage a suivi l'avertissement *Fair Use* de
@@ -614,10 +636,8 @@ au 14 décembre) : 4,735 Go d'egress et 1,976 Go en cache, pour 5 Go gratuits de
 le 23 novembre. PostgREST en fait 99,5 %. La cause : à chaque ouverture, l'application relit en entier
 `etablissements`, `batiments`, `visuels`, `testeurs`, `salutations` et `service_messages`, environ
 10 Ko avec les en-têtes, 9 300 fois le 17 décembre, alors que ces tables ne changent presque jamais.
-Un seul appel qui compare une version et ne rend que ce qui a changé ramènerait l'ouverture vers 1 Ko
-(estimation, à mesurer). **Décidé le même jour : quitter le Pro au
-plus vite.** Il faut cette correction en ligne sur les deux stores (pas de mise à jour OTA), puis
-résilier avant la facture du 14 janvier si le cycle en cours reste nettement sous 5 Go.
+C'est corrigé, pour la 7.0 et sans release pour les 6.x ([ci-dessus](#ce-que-coûte-une-ouverture)).
+**Décidé le même jour : quitter le Pro au plus vite.**
 
 **La phrase de décision d'origine était fausse.** Elle disait : « La bande passante est celle qui se
 rapprochera la première, et le calcul est simple : un visuel d'annonce de 200 Ko servi à chaque

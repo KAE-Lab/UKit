@@ -37,9 +37,11 @@ export function useBdeAnnonces(revision = 0): BdeAnnoncesState {
     const [failure, setFailure] = useState<UkitFailure | undefined>(undefined);
     const [loading, setLoading] = useState<boolean>(true);
     const [enCours, setEnCours] = useState<boolean>(true);
-    // Un compteur plutot qu'un appel direct : la lecture reste dans l'effet, donc un nouvel essai
-    // profite du meme demontage propre que le chargement initial.
-    const [essai, setEssai] = useState<number>(0);
+    // Un numero plutot qu'un appel direct : la lecture reste dans l'effet, donc un nouvel essai
+    // profite du meme demontage propre que le chargement initial. Un geste relit la base ; un retour au
+    // premier plan se contente de la derniere publication si elle est recente.
+    const [essai, setEssai] = useState({ numero: 0, geste: false });
+    const revisionLue = useRef(revision);
     const monte = useRef(true);
     const aQuelqueChose = useRef(false);
 
@@ -50,7 +52,9 @@ export function useBdeAnnonces(revision = 0): BdeAnnoncesState {
         setLoading(!aQuelqueChose.current);
         setEnCours(true);
 
-        BdeService.fetchAnnonces()
+        const geste = essai.geste || revision !== revisionLue.current;
+        revisionLue.current = revision;
+        BdeService.fetchAnnonces(geste)
             .then((resultat) => {
                 if (!monte.current) return;
 
@@ -82,8 +86,8 @@ export function useBdeAnnonces(revision = 0): BdeAnnoncesState {
         };
     }, [essai, revision]);
 
-    const retry = useCallback(() => setEssai((n) => n + 1), []);
-    useRetourAuPremierPlan(retry);
+    const retry = useCallback(() => setEssai((e) => ({ numero: e.numero + 1, geste: true })), []);
+    useRetourAuPremierPlan(() => setEssai((e) => ({ numero: e.numero + 1, geste: false })));
 
     return { annonces, failure, loading, enCours, retry };
 }

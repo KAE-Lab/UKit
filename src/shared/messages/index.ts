@@ -15,7 +15,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { describeSupabaseFailure, getSupabase, reportSupabaseFailure } from '../supabase';
+import { lireLaSection } from '../publication';
 import { rafraichirStatutTesteur } from '../testeur';
 import { projeterMessages, type MessageDeService } from './projection';
 import { chargerVus, elaguerVus, marquerVu } from './vus';
@@ -25,10 +25,8 @@ export type { Presentation } from './presentation';
 export type { MessageDeService, NiveauDeMessage } from './projection';
 export { chargerVus, oublierVus, vusConnus } from './vus';
 
-const TABLE = 'service_messages';
 /** Versionnee comme les autres caches : elle garde des lignes brutes, et leur forme peut changer. */
 const CLE_CACHE = 'messages@1';
-const COLONNES = 'id,cle,niveau,titre,corps,actif,publie_le,expire_le,audience,etablissements,version_min,version_max,plateformes';
 
 /** Ce que rend un rafraichissement : un resultat, jamais une exception. */
 export interface RapportMessages {
@@ -71,7 +69,7 @@ let demande: string | null = null;
  * notification a devance la lecture —, on relit d'abord.
  */
 export async function demanderMessage(cle: string): Promise<void> {
-    if (!connus.some((message) => message.cle === cle)) await rafraichirMessages();
+    if (!connus.some((message) => message.cle === cle)) await rafraichirMessages(true);
     demande = cle;
     prevenir();
 }
@@ -134,23 +132,18 @@ function rapporter(rapport: RapportMessages): RapportMessages {
  * Dans cet ordre parce que le premier decide de ce que le second laisse voir. Une lecture qui
  * aboutit **remplace** ce qui etait connu — un message retire disparait — et elague la memoire des
  * vus, ce qu'un cache n'a pas le droit de faire.
+ *
+ * `force` relit la base meme si la derniere lecture est recente : une notification ouverte annonce un
+ * message que l'appareil n'a pas encore. Les deux sections viennent de la meme lecture.
  */
-export async function rafraichirMessages(): Promise<RapportMessages> {
-    await rafraichirStatutTesteur();
-
-    const supabase = getSupabase();
-    if (supabase === null) {
-        return rapporter({ ok: false, reason: 'base non configuree', quand: heure() });
-    }
+export async function rafraichirMessages(force = false): Promise<RapportMessages> {
+    await rafraichirStatutTesteur(force);
 
     try {
-        const { data, error } = await supabase.from(TABLE).select(COLONNES);
-        if (error) {
-            reportSupabaseFailure(TABLE, describeSupabaseFailure(error));
-            return rapporter({ ok: false, reason: error.message, quand: heure() });
-        }
+        const lecture = await lireLaSection('service_messages');
+        if (lecture.ok === false) return rapporter({ ok: false, reason: lecture.failure.detail, quand: heure() });
 
-        const lignes = data ?? [];
+        const lignes = lecture.lignes;
         connus = projeterMessages(lignes);
         await AsyncStorage.setItem(CLE_CACHE, JSON.stringify(lignes));
         await elaguerVus(new Set(connus.map((message) => message.cle)));

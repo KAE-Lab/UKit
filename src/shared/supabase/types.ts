@@ -311,6 +311,8 @@ export interface Database {
             };
             retirer_jeton: { Args: { p_jeton: string }; Returns: undefined };
             compter: { Args: { p_lots: readonly LigneDeMesure[] }; Returns: { comptes: number; rejetes: number } };
+            /** Tout ce que l'equipe publie, sauf les sections dont l'empreinte est deja connue (shared/publication). */
+            publication: { Args: { p_connues: Readonly<Record<string, string>> }; Returns: unknown };
             /** La lecture d'un retour par sa cle secrete (lot 3) : une ligne par cle, ou `null`. */
             lire_mes_retours: { Args: { p_cles: readonly string[] }; Returns: unknown[] };
             /** Les parts d'un sondage, voix attestees seules, les petites cases masquees (lot 4). */
