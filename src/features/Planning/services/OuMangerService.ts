@@ -81,6 +81,11 @@ export type ResultatDeMidi =
 
 const FERMETURES = new Set(['restaurant.ferme', 'restaurant.ferme_jusqu']);
 
+/** Le repas est-il assez proche pour lire ce que les etudiants signalent ? La carte relit quand il le devient. */
+export function midiApproche(debut: number, minute: number): boolean {
+    return debut - minute <= APPROCHE_MINUTES;
+}
+
 /** Les lignes « Sur place » d'un restaurant, celles de sa fiche. */
 function lignesDu(id: string, signalements: readonly Signalement[], officiels: readonly EtatOfficiel[], instant: number) {
     const cible = cibleDuLieu('restaurant', id);
@@ -98,7 +103,7 @@ function lignesDu(id: string, signalements: readonly Signalement[], officiels: r
 export async function proposerOuManger(demande: { readonly fenetre: Plage; readonly lieu: Lieu; readonly instant: Date }): Promise<ResultatDeMidi> {
     const instant = demande.instant.getTime();
     const minute = demande.instant.getHours() * 60 + demande.instant.getMinutes();
-    const approche = demande.fenetre.debut - minute <= APPROCHE_MINUTES;
+    const approche = midiApproche(demande.fenetre.debut, minute);
     const [resultat, jour, officiel] = await Promise.all([
         lireLaListe(),
         approche ? lireLesSignalementsDuJour(demande.instant) : { signalements: [] },
