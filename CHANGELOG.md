@@ -77,6 +77,12 @@ spécification dans `docs/phase-8/`.
 
 ### Corrigé
 
+- **La vue semaine s'ouvre sur aujourd'hui** : un jeudi, elle montrait lundi et mardi, déjà passés. Un
+  intitulé long y passe sur deux lignes au lieu d'être coupé par le type du cours.
+- **La carte suit le thème sombre**, bâtiments et noms de rues lisibles.
+- **Les horaires d'un restaurant sont ceux du jour** quand il ferme plus tôt le vendredi, et le midi du
+  Planning ne prend plus les heures d'ouverture d'une salle pour celles du service.
+- **Les semaines d'un cours sont nommées dans sa fiche** (« Semaine 1 », et non « 1 »).
 - **La fiche d'un cours ne montre plus de balise HTML**, et le cours garde sa matière en titre : à l'IUT
   et à Montaigne, ce que l'enseignant écrit de sa séance arrivait en HTML et faisait passer son nom
   dans l'intitulé. La fiche dit « Contenu : … ». Même nettoyage pour Celcat et les calendriers du

@@ -9,8 +9,8 @@
  * et il ne change rien au rendu.
  */
 
-import React from 'react';
-import { Animated, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Text, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollView } from 'react-native';
 import moment from 'moment';
 
 import { tokens, type AppThemeType } from '../../../shared/theme/Theme';
@@ -108,7 +108,13 @@ export function EnTeteDeLaJournee({ listHeader, carte, bandeaux, theme, navigati
     );
 }
 
-/** La semaine en agenda, qui defile sous l'en-tete et son fondu (7-J, deuxieme passe). */
+/**
+ * La semaine en agenda, qui defile sous l'en-tete et son fondu (7-J, deuxieme passe).
+ *
+ * Elle s'ouvre sur aujourd'hui : un jeudi, elle montrait les cours passes de lundi et de mardi, et le
+ * jour cherche etait hors de l'ecran. Les jours passes restent au-dessus. Le calage suit la mise en
+ * page tant que personne n'a touche la liste : le cache s'affiche d'abord, la source le remplace.
+ */
 export function VueDeLaSemaine({ listHeader, jours, lundi, theme, navigation, onScroll }: {
     listHeader: React.ReactNode;
     jours: PlanningWeekDay[];
@@ -117,8 +123,20 @@ export function VueDeLaSemaine({ listHeader, jours, lundi, theme, navigation, on
     navigation?: unknown;
     onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
 }) {
+    const defilement = useRef<ScrollView>(null);
+    const touche = useRef(false);
+    const semaine = lundi.format('YYYY-MM-DD');
+    useEffect(() => {
+        touche.current = false;
+    }, [semaine]);
+    const calerSurAujourdhui = (event: LayoutChangeEvent) => {
+        if (touche.current) return;
+        defilement.current?.scrollTo({ y: Math.max(0, event.nativeEvent.layout.y - HAUTEUR_DU_FONDU), animated: false });
+    };
     return (
         <Animated.ScrollView
+            ref={defilement}
+            onScrollBeginDrag={() => { touche.current = true; }}
             showsVerticalScrollIndicator={false}
             style={{ flex: 1, backgroundColor: theme.courseBackground }}
             contentContainerStyle={{ paddingTop: HAUTEUR_DU_FONDU, paddingBottom: tokens.space.xxl + 80 }}
@@ -130,6 +148,7 @@ export function VueDeLaSemaine({ listHeader, jours, lundi, theme, navigation, on
                 jours={jours}
                 repli={(rang) => lundi.clone().add(rang, 'days')}
                 theme={theme}
+                onAujourdhui={calerSurAujourdhui}
                 navigation={navigation as { navigate: (route: string, params?: object) => void } | undefined}
             />
         </Animated.ScrollView>
