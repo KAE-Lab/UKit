@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useContext, useRef } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CrousService, CrousDayMenu } from '../services/CrousService';
 import { structurerHoraires, type LigneHoraire } from '../services/CrousMapping';
@@ -13,7 +13,7 @@ import { compter } from '../../../shared/mesure';
 import { CampusFailureNotice } from '../components/CampusLayoutComponents';
 import { CampusMapSection } from '../components/CampusMapSection';
 import { EmptyState } from '../../../shared/ui/EmptyState';
-import { ScreenState } from '../../../shared/ui/ScreenState';
+import { HEADER_OFFSET, ScreenState } from '../../../shared/ui/ScreenState';
 import { ChargementPleinePage } from '../../../shared/ui/ChargementPleinePage';
 import { CrousMealCard } from './components/CrousMealCard';
 import { BandeauDeCases, caseDeDate } from '../../../shared/ui/BandeauDeCases';
@@ -44,6 +44,29 @@ function MenuPleinePage({ theme, children, tete }: { theme: import('../../../sha
                 {tete}
                 {children}
             </ScreenState>
+        </SafeAreaView>
+    );
+}
+
+/**
+ * La fiche d'un restaurant sans menu lu, mais dont on sait les horaires ou le lieu.
+ *
+ * Plus de la moitie des restaurants n'en publient pas, et leur fiche s'arretait a « Pas de menu » : une
+ * cafeteria perdait ses horaires et sa carte la ou c'est tout ce qu'on vient y lire (2026-12-23).
+ */
+function FicheSansMenu({ theme, tete, children, pied }: { theme: AppThemeType; tete: React.ReactNode; children: React.ReactNode; pied: React.ReactNode }) {
+    const insets = useSafeAreaInsets();
+    return (
+        <SafeAreaView edges={['left', 'right']} style={{ flex: 1, backgroundColor: theme.courseBackground, paddingTop: insets.top + HEADER_OFFSET }}>
+            <View style={{ flex: 1 }}>
+                <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: HAUTEUR_DU_FONDU }}>
+                    {tete}
+                    {children}
+                    {pied}
+                    <View style={{ height: tokens.space.xxl }} />
+                </ScrollView>
+                <FonduDeBord fond={theme.courseBackground} />
+            </View>
         </SafeAreaView>
     );
 }
@@ -193,15 +216,33 @@ function HorairesDuRestaurant({ theme, lignes }: { theme: AppThemeType; lignes?:
     );
 }
 
+/** En pied, avec ou sans menu : ni les horaires ni le lieu ne dependent du jour selectionne. */
+function PiedDeFiche({ theme, openingLines, location, restaurantName }: { theme: AppThemeType; openingLines?: string[]; location?: { lat: number; lng: number }; restaurantName: string }) {
+    return (
+        <>
+            <HorairesDuRestaurant theme={theme} lignes={openingLines} />
+            <CampusMapSection
+                location={location}
+                markerTitle={restaurantName}
+                theme={theme}
+                style={{ paddingHorizontal: tokens.space.md, marginBottom: tokens.space.xl }}
+            />
+        </>
+    );
+}
+
+/** L'aveu d'un menu absent, a la place qu'il occuperait. */
+function SansPlats({ texte, theme }: { texte: string; theme: AppThemeType }) {
+    return (
+        <Text style={{ textAlign: 'center', color: theme.fontSecondary, marginTop: tokens.space.lg, marginBottom: tokens.space.xl, paddingHorizontal: tokens.space.xl }}>
+            {texte}
+        </Text>
+    );
+}
+
 /** Les plats du jour selectionne — ou l'aveu qu'il n'y en a pas. */
 function PlatsDuJour({ menu, theme }: { menu: CrousDayMenu; theme: AppThemeType }) {
-    if (menu.midi?.length === 0 && menu.soir?.length === 0) {
-        return (
-            <Text style={{ textAlign: 'center', color: theme.fontSecondary, marginTop: tokens.space.lg, marginBottom: tokens.space.xl, paddingHorizontal: tokens.space.xl }}>
-                {Translator.get('NO_DISH_INFO')}
-            </Text>
-        );
-    }
+    if (menu.midi?.length === 0 && menu.soir?.length === 0) return <SansPlats texte={Translator.get('NO_DISH_INFO')} theme={theme} />;
 
     return (
         <>
@@ -280,6 +321,9 @@ export default function CrousMenuScreen({ route }: { route: { params: { restaura
 
     const sectionSurPlace = (retrait: number) => <SurPlaceDuRestaurant theme={theme} lieu={lieu} retrait={retrait} />;
 
+    const pied = <PiedDeFiche theme={theme} openingLines={openingLines} location={location} restaurantName={restaurantName} />;
+    const aUnPied = location !== undefined || structurerHoraires(openingLines ?? []).length > 0;
+
     if (loading) {
         return (
             <ChargementPleinePage
@@ -294,15 +338,24 @@ export default function CrousMenuScreen({ route }: { route: { params: { restaura
     // second est frequent — plus de la moitie des restaurants de la region sont dans ce cas — et
     // n'est pas une erreur : le Blueprint accepte explicitement ce statut.
     if (failure !== undefined && failure.silent !== true) {
-        return (
+        const panne = <CampusFailureNotice failure={failure} theme={theme} onRetry={loadMenu} variant="plain" />;
+        return aUnPied ? (
+            <FicheSansMenu theme={theme} tete={sectionSurPlace(tokens.space.md)} pied={pied}>
+                <View style={{ marginBottom: tokens.space.xl }}>{panne}</View>
+            </FicheSansMenu>
+        ) : (
             <MenuPleinePage theme={theme} tete={sectionSurPlace(0)}>
-                <CampusFailureNotice failure={failure} theme={theme} onRetry={loadMenu} variant="plain" />
+                {panne}
             </MenuPleinePage>
         );
     }
 
     if (menus.length === 0) {
-        return (
+        return aUnPied ? (
+            <FicheSansMenu theme={theme} tete={sectionSurPlace(tokens.space.md)} pied={pied}>
+                <SansPlats texte={Translator.get('NO_MENU_PUBLISHED')} theme={theme} />
+            </FicheSansMenu>
+        ) : (
             <MenuPleinePage theme={theme} tete={sectionSurPlace(0)}>
                 <EmptyState
                     variant="plain"
@@ -332,15 +385,7 @@ export default function CrousMenuScreen({ route }: { route: { params: { restaura
                 <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: HAUTEUR_DU_FONDU }}>
                     {sectionSurPlace(tokens.space.md)}
                     <PlatsDuJour menu={currentMenu} theme={theme} />
-                    <HorairesDuRestaurant theme={theme} lignes={openingLines} />
-
-                    {/* En pied, comme les horaires : le lieu ne depend pas du jour selectionne. */}
-                    <CampusMapSection
-                        location={location}
-                        markerTitle={restaurantName}
-                        theme={theme}
-                        style={{ paddingHorizontal: tokens.space.md, marginBottom: tokens.space.xl }}
-                    />
+                    {pied}
 
                     <View style={{ height: tokens.space.xxl }} />
                 </ScrollView>

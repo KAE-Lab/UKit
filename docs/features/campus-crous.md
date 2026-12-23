@@ -25,7 +25,8 @@ Socle commun : [campus.md](campus.md). Source de données : Croustillant, sectio
    détaillé par catégorie.
 4. La fiche se termine par les horaires puis la carte du restaurant — la section « S'y rendre »
    ([`CampusMapSection`](../../src/features/Campus/components/CampusMapSection.tsx)), dans la page et
-   non derrière un bouton d'en-tête, comme sur une fiche de cours.
+   non derrière un bouton d'en-tête, comme sur une fiche de cours. Un restaurant sans menu, ou dont le
+   menu ne répond pas, les garde.
 
 ![La liste des restaurants : photo, favori, ville, distance, et les horaires tels que le fournisseur les écrit — « du lundi au vendredi : 09h00 - 17h45 »](../screenshots/crous-liste.png)
 

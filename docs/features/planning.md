@@ -916,6 +916,11 @@ montre ses épreuves comme ses cours. La carte du jour nomme celles du jour qui 
 se montre pour elles seules, le repère de la frise dit « épreuve dans … », et midi cherche près du
 bâtiment de l'épreuve qui suit (`sites`).
 
+**L'emploi du temps annonce aussi des épreuves**, à l'IUT par leur type (`DS_2h`), à Montaigne en tête de
+mémo (« ÉVALUATION ») : [`estUneEpreuve`](../../src/features/Planning/services/IcsChampsNommes.ts) leur
+donne le même marqueur, sans `source`. Elles ont l'aspect d'une épreuve et restent des cours : rappels,
+filtres, carte de la salle.
+
 ## La journée en une carte, et ce qui a changé
 
 Le [lot 6 de la phase 8](../phase-8/6-intelligence.md) pose en tête de la frise, aujourd'hui et dans la
