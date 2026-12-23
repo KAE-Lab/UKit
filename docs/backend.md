@@ -615,8 +615,9 @@ le 23 novembre. PostgREST en fait 99,5 %. La cause : à chaque ouverture, l'appl
 `etablissements`, `batiments`, `visuels`, `testeurs`, `salutations` et `service_messages`, environ
 10 Ko avec les en-têtes, 9 300 fois le 17 décembre, alors que ces tables ne changent presque jamais.
 Un seul appel qui compare une version et ne rend que ce qui a changé ramènerait l'ouverture vers 1 Ko
-(estimation, à mesurer). **Le Pro reste** tant que cette correction n'est pas chez la majorité des
-appareils et qu'un cycle plein ne passe pas sous 2,5 Go.
+(estimation, à mesurer). **Décidé le même jour : quitter le Pro au
+plus vite.** Il faut cette correction en ligne sur les deux stores (pas de mise à jour OTA), puis
+résilier avant la facture du 14 janvier si le cycle en cours reste nettement sous 5 Go.
 
 **La phrase de décision d'origine était fausse.** Elle disait : « La bande passante est celle qui se
 rapprochera la première, et le calcul est simple : un visuel d'annonce de 200 Ko servi à chaque
