@@ -50,3 +50,9 @@ tools/epure/fig02-question.svg
 tools/epure/ukit-logo-verre.svg
 tools/epure/polices/Geist-600-titre.ttf
 .venv/
+
+# La documentation : 49 Mo de captures d'ecran que la construction ne lit pas.
+docs/
+
+# Les reglages propres au poste.
+*.local.json
