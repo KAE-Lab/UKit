@@ -598,6 +598,8 @@ les compteurs : **12,8 Ko** par ouverture (mesuré le 2026-12-23), dont plus de 
 | 7.0 | une lecture, [`publication`](../src/shared/publication/index.ts) : l'appareil envoie les empreintes de ce qu'il a, la base ne rend que les sections qui ont bougé | 886 octets quand rien n'a changé, 6,1 Ko pour tout |
 | 6.x | cinq tables gardées par le téléphone, sur un `Cache-Control` que la base pose ([`cache_des_lectures`](../supabase/fonctions.sql)) : 6 h pour `testeurs`, un jour pour `etablissements`, trois pour `batiments`, `visuels`, `salutations` | restent `service_messages`, le manifeste et les compteurs à chaque ouverture |
 
+- **Le cache des 6.x tient sur les deux systèmes** : dans l'heure et demie qui a suivi sa pose, le 2026-12-23, chaque appareil
+  n'avait relu ces tables qu'une fois — 7 lectures pour 17 ouvertures sur iPhone, 12 pour 44 sur Android.
 - **La base décide du rythme**, sans release : `relire_dans`, dans `publication`, vaut 900 secondes. Un quart
   d'heure garde son sens à l'interrupteur d'arrêt des Blueprints ; trois heures n'économiseraient qu'une
   ouverture sur huit de plus. Un geste (tirer pour rafraîchir, une notification ouverte, le menu Testeur) relit tout de suite.
