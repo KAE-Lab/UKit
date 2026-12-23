@@ -239,15 +239,27 @@ saisies ; **source-map-js** jusqu'à 1.2.1, un déni de service par des décalag
 construction. Remède attendu : `npm --prefix console update vite zod source-map-js`, puis les portes
 et le build, dans un lot à lui ; les mêmes versions sont dans le `package-lock.json` de la racine.
 
-### Dependabot signale 95 alertes ouvertes sur `main` — relevé le 2026-11-25
+### Dependabot signale 120 alertes ouvertes sur `main` — relevé le 2026-11-25, trié le 2026-12-23
 
-6 critiques, 41 élevées, 38 moyennes, 10 faibles. Près de la moitié portent sur **Pillow**, épinglé dans
-[`tools/epure/requirements.txt`](../tools/epure/requirements.txt), un outil du poste qui ne part ni dans
-l'application ni dans la console ; puis **node-forge** (21, transitive de la chaîne Expo, à la racine),
-vite, zod et source-map-js en double (racine et console), **shell-quote** (critique), brace-expansion,
-fast-uri, sharp, @vitest/mocker et quelques autres. Remède attendu : une passe par manifeste, l'outil
-`epure` d'abord (une ligne), puis la racine par `npm audit fix` et les portes complètes, l'export Expo
-compris si une dépendance native bouge.
+9 critiques, 49 élevées, 51 moyennes, 11 faibles. **Aucune critique n'est dans l'application livrée** : le
+tri compare les paquets alertés à ceux que contiennent les bundles iOS et Android. Trois s'y trouvent,
+`domutils`, `css-what` et `semver`, pour des gels sur un document malformé ; montés dans la 7.0
+(`domutils` 4.1.2, `css-what` 8.1.0, `semver` 7.8.6). Reste `react-native-svg`, qui garde `domutils` 3.2.2
+et `css-what` 6.2.2 sans version corrigée ; il ne lit que nos propres dessins.
+
+Le reste ne part chez personne, et attend une passe par manifeste après la sortie :
+
+- **Pillow**, 44 alertes dont 5 critiques, dans [`tools/epure/requirements.txt`](../tools/epure/requirements.txt),
+  un outil du poste : passer à la 13.0.0 et rejouer l'outil ;
+- **la chaîne de build Expo**, à la racine (`node-forge`, `cross-spawn`, `shell-quote`, `brace-expansion`,
+  `ws`, `fast-uri`…) : `npm audit fix` et les portes complètes, l'export Expo compris ;
+- **la console** : `vite` (développement seulement) et `zod`, derrière une connexion.
+
+### Le harnais de parité ne lit plus le CROUS — relevé le 2026-12-23
+
+L'API Croustillant répond 403 au client `node`, et 200 à ceux de l'application (`okhttp`, `UKit`). Les cas
+`crous-menu` et `crous-restaurants` échouent donc sans que rien ne soit cassé sur un téléphone. Remède
+attendu : que le harnais se présente comme l'application.
 
 ### `jetons_push` n'a aucune colonne unique que la console puisse lire — relevé le 2026-11-25
 
