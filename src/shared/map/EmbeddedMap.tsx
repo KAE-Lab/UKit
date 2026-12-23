@@ -14,14 +14,18 @@
  * rendu qu'on voulait, sur un service qui promet de rester libre. C'est du vectoriel, d'ou MapLibre
  * GL a la place de Leaflet ; l'attribution reste visible, la politique d'OSM l'exige.
  *
+ * En sombre, la page prend le style « dark » du meme service, repeint avec les teintes du theme
+ * (`teintesDuFondSombre`) : la carte Positron faisait un panneau blanc au milieu d'une fiche noire.
+ *
  * Le composant remplit son parent : c'est l'appelant qui decide la hauteur — pleine page sous la
  * fiche de cours, banniere dans une fiche de campus — et qui porte la surface (rayon, filet, ombre).
  */
 
-import React from 'react';
+import React, { useContext } from 'react';
 import { Linking, TouchableOpacity, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
+import { AppContext } from '../services/AppCore';
 import { tokens, type AppThemeType } from '../theme/Theme';
 import { lienVersLePlan } from './lienVersLePlan';
 import { Icon } from '../ui/Icon';
@@ -61,7 +65,35 @@ function markerJs(marker: MapMarker, theme: AppThemeType): string {
     `;
 }
 
-export function generateMapHtml(markers: MapMarker[], theme: AppThemeType, zoom: number): string {
+/**
+ * Le style « dark » d'OpenFreeMap est dessine pour s'effacer : batiments plus noirs que le fond, noms
+ * de rues gris fonce sur noir. Une fiche se lit pour trouver un batiment : les siens ressortent, et les
+ * noms prennent l'encre du texte secondaire. Une couche absente du style est ignoree.
+ */
+function teintesDuFondSombre(theme: AppThemeType): string {
+    const teintes: [couche: string, propriete: string, couleur: string][] = [
+        ['background', 'background-color', theme.cardBackground],
+        ['landuse_residential', 'fill-color', theme.cardBackground],
+        ['building', 'fill-color', theme.fieldBorder],
+        ['building', 'fill-outline-color', theme.fieldBorder],
+        ['highway_path', 'line-color', theme.fieldBorder],
+        ['highway_minor', 'line-color', theme.greyBackground],
+        ['highway_major_inner', 'line-color', theme.fieldBorder],
+        ['highway_name_other', 'text-color', theme.fontSecondary],
+        ['highway_name_other', 'text-halo-color', theme.cardBackground],
+        ['highway_name_motorway', 'text-color', theme.fontSecondary],
+        ['water_name', 'text-color', theme.fontSecondary],
+        ['water_name', 'text-halo-color', theme.cardBackground],
+    ];
+    return `
+                map.on('style.load', function () {
+                    ${JSON.stringify(teintes)}.forEach(function (teinte) {
+                        if (map.getLayer(teinte[0])) map.setPaintProperty(teinte[0], teinte[1], teinte[2]);
+                    });
+                });`;
+}
+
+export function generateMapHtml(markers: MapMarker[], theme: AppThemeType, zoom: number, sombre: boolean): string {
     const center = markers[0];
 
     return `
@@ -85,7 +117,7 @@ export function generateMapHtml(markers: MapMarker[], theme: AppThemeType, zoom:
             <script>
                 var map = new maplibregl.Map({
                     container: 'map',
-                    style: 'https://tiles.openfreemap.org/styles/positron',
+                    style: 'https://tiles.openfreemap.org/styles/${sombre ? 'dark' : 'positron'}',
                     // MapLibre compte ses niveaux de zoom avec un cran d'ecart sur Leaflet : le -1
                     // conserve le cadrage que les fiches avaient — les appelants ne changent pas.
                     center: [${center.lng}, ${center.lat}],
@@ -95,7 +127,7 @@ export function generateMapHtml(markers: MapMarker[], theme: AppThemeType, zoom:
                     dragRotate: false,
                     pitchWithRotate: false
                 });
-                map.touchZoomRotate.disableRotation();
+                map.touchZoomRotate.disableRotation();${sombre ? teintesDuFondSombre(theme) : ''}
                 // Les libelles du style, agrandis d'un cinquieme : Positron est calibre pour un
                 // grand ecran, et ses noms de rues devenaient illisibles dans une banniere de fiche.
                 // Couche par couche et sous garde : une taille en format historique ne se compose
@@ -125,6 +157,8 @@ export function generateMapHtml(markers: MapMarker[], theme: AppThemeType, zoom:
 }
 
 export function EmbeddedMap({ markers, theme, zoom = 16 }: EmbeddedMapProps) {
+    const { themeName } = useContext(AppContext);
+    const sombre = themeName === 'dark';
     if (markers.length === 0) return null;
 
     const onPressExternalMap = () => {
@@ -135,7 +169,7 @@ export function EmbeddedMap({ markers, theme, zoom = 16 }: EmbeddedMapProps) {
         <View style={{ flex: 1 }}>
             <WebView
                 originWhitelist={['*']}
-                source={{ html: generateMapHtml(markers, theme, zoom) }}
+                source={{ html: generateMapHtml(markers, theme, zoom, sombre) }}
                 style={{ flex: 1, backgroundColor: theme.greyBackground }}
                 scrollEnabled={false}
                 showsVerticalScrollIndicator={false}
@@ -147,7 +181,8 @@ export function EmbeddedMap({ markers, theme, zoom = 16 }: EmbeddedMapProps) {
                 <TouchableOpacity
                     onPress={onPressExternalMap}
                     style={{
-                        backgroundColor: theme.cardBackground,
+                        // En sombre, le fond de la carte est celui des cartes : le bouton prend un ton au-dessus.
+                        backgroundColor: sombre ? theme.greyBackground : theme.cardBackground,
                         borderRadius: tokens.radius.md,
                         padding: tokens.space.sm,
                         ...tokens.shadow.md,

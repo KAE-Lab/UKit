@@ -48,8 +48,10 @@ réellement publiques, ont un style trop chargé pour une bannière de fiche. Le
   politique d'usage des données OSM demande une attribution atteignable, pas une bande dépliée sur
   une bannière de 180 points — le CSS qui la masquait entièrement, lui, est retiré.
 
-Le thème de l'application est injecté dans le HTML généré : la carte suit donc le mode clair ou
-sombre pour son fond et la couleur du marqueur.
+Le thème de l'application est injecté dans le HTML généré, et le fond le suit : Positron en clair, le
+style `dark` du même service en sombre, repeint avec les teintes du thème (`teintesDuFondSombre`), parce
+qu'il dessine des bâtiments plus noirs que le fond et des noms de rues illisibles. Jusqu'à la 6.3, la
+carte restait un panneau blanc au milieu d'une fiche noire.
 
 La WebView est rendue avec `scrollEnabled={false}` — le défilement appartient à la carte, pas au
 document. Le composant remplit son parent : c'est l'appelant qui décide la hauteur (pleine hauteur
