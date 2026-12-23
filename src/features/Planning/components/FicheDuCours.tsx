@@ -17,7 +17,7 @@ import moment from 'moment';
 import { tokens, type AppThemeType } from '../../../shared/theme/Theme';
 import Translator from '../../../shared/i18n/Translator';
 import { CourseData } from './CourseCard';
-import { lignesDuCreneau, semainesDuCours, type LigneDeCreneau } from './CourseAnnotations';
+import { lignesDuCreneau, pastilleDuCours, semainesDuCours, type LigneDeCreneau } from './CourseAnnotations';
 import { formaterDuree, minutesDe } from '../services/frise';
 import { phraseDuCompte } from '../services/seancesRestantes';
 import { useSeancesRestantes } from '../hooks/useSeancesRestantes';
@@ -95,14 +95,14 @@ export interface FicheDuCoursProps {
 export function FicheDuCours({ data, theme, couleur, encre, actions }: FicheDuCoursProps) {
     const lignes: LigneDeFiche[] = lignesDuCreneau(data.description, data.lieu, data.natures);
     if (data.UE) lignes.push({ texte: data.UE, icone: 'code' });
-    const badge = data.category !== '' && data.category !== data.subject;
+    const pastille = pastilleDuCours(data, Translator.get('EPREUVE'));
 
     return (
         <View style={[styles.carte, { backgroundColor: theme.cardBackground, borderColor: theme.contourDeCarte }]}>
             <View style={[styles.rail, { backgroundColor: couleur }]} />
-            {badge ? (
+            {pastille !== null ? (
                 <View style={[styles.badge, { backgroundColor: `${encre}1F` }]}>
-                    <Text style={[styles.texteBadge, { color: encre }]}>{data.category}</Text>
+                    <Text style={[styles.texteBadge, { color: encre }]}>{pastille}</Text>
                 </View>
             ) : null}
             <Text style={[tokens.texte.titreDeSection, { color: theme.font }]}>

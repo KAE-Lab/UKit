@@ -9,7 +9,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { iconeDAnnotation, lignesDuCreneau, semainesDuCours } from './CourseAnnotations';
+import { iconeDAnnotation, lignesDuCreneau, pastilleDuCours, semainesDuCours } from './CourseAnnotations';
 import { appliquerSurcouche } from '../../../shared/locations/referentiel';
 import {
     ETABLISSEMENT_DEFAUT,
@@ -170,5 +170,18 @@ describe('semainesDuCours', () => {
         ['Semaines : 3-7', '3-7', true],
     ])('lit « %s »', (ligne, texte, plusieurs) => {
         expect(semainesDuCours(ligne)).toEqual({ texte, plusieurs });
+    });
+});
+
+describe('pastilleDuCours', () => {
+    it('dit le type, et une epreuve sans type se dit epreuve', () => {
+        expect(pastilleDuCours({ category: 'DS', subject: 'Anglais', epreuve: 'uid' }, 'Épreuve')).toBe('DS');
+        expect(pastilleDuCours({ category: '', subject: 'Anglais', epreuve: 'uid' }, 'Épreuve')).toBe('Épreuve');
+    });
+
+    it('se tait sans type, sur un type qui redit le titre, et sur une epreuve d\'Apogee sans marque', () => {
+        expect(pastilleDuCours({ category: '', subject: 'Anglais' }, 'Épreuve')).toBeNull();
+        expect(pastilleDuCours({ category: 'Réunion', subject: 'Réunion' }, 'Épreuve')).toBeNull();
+        expect(pastilleDuCours({ category: '', subject: 'Anglais', epreuve: 'x', source: 'telephone' }, 'Épreuve')).toBeNull();
     });
 });

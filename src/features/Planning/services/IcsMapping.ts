@@ -20,7 +20,7 @@ import ICAL from 'ical.js';
 import moment from 'moment';
 
 import { texteDeSource } from '../../../shared/utils/texteDeSource';
-import { champsNommes, ligneDeSalle, naturesDesLignes, typeNomme } from './IcsChampsNommes';
+import { champsNommes, estUneEpreuve, ligneDeSalle, naturesDesLignes, typeNomme } from './IcsChampsNommes';
 import { estJourneeEntiere, etalerJourneesEntieres } from './IcsJourneesEntieres';
 import { assemblerAnnee, assemblerJour, assemblerSemaine } from './PlanningAssembly';
 import { creneauCompose, heureOuVide } from './PlanningApiMapping';
@@ -199,7 +199,9 @@ export function projeterEvenement(evenement: ICAL.Component, groupe: CibleGroupe
     const lignes = nommes === null
         ? lignesUtiles(description, salle, matiere, categorie)
         : [salle, ...nommes.enseignants, ...nommes.autres].filter((ligne) => ligne !== '');
-    const couleur = couleurDeMatiere(matiere);
+    // Une epreuve que l'emploi du temps annonce prend la couleur des epreuves d'Apogee (`theme.courses`).
+    const epreuve = !journeeEntiere && estUneEpreuve(nommes);
+    const couleur = epreuve ? 'epreuve' : couleurDeMatiere(matiere);
 
     return {
         id: lire('uid'),
@@ -218,6 +220,7 @@ export function projeterEvenement(evenement: ICAL.Component, groupe: CibleGroupe
         group: groupe as string,
         toFilter: sousGroupe(lignes, groupe),
         ...(journeeEntiere ? { journeeEntiere } : {}),
+        ...(epreuve ? { epreuve: lire('uid') } : {}),
         // Ce que les champs nommes disent de chaque ligne : l'icone ne se devine plus au contenu.
         ...(nommes === null ? {} : { natures: naturesDesLignes(salle, nommes) }),
     };

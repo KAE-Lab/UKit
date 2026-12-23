@@ -26,7 +26,7 @@ import { useEnfoncement } from '../../../shared/ui/useEnfoncement';
 import { coursDuJour, dateDuJour, etatDuJour, jourAffiche, nombreDeCours, type EtatDuJour, type JourDuCache } from '../services/agenda';
 import { couleurDeCours, encreDeCours } from '../services/couleurDeCours';
 import type { PlanningEvent } from '../services/PlanningAssembly';
-import { lignesDuCreneau } from './CourseAnnotations';
+import { lignesDuCreneau, pastilleDuCours } from './CourseAnnotations';
 import { BandeauJourneeEntiere } from './BandeauJourneeEntiere';
 
 /** Le texte de la colonne des heures a la taille par defaut ; elle grandit avec la police (CourseRow). */
@@ -43,7 +43,7 @@ function RangeeDeCours({ cours, theme, navigation, largeurDesHeures }: {
 }) {
     const enfoncement = useEnfoncement();
     const salle = lignesDuCreneau(cours.description, cours.lieu, cours.natures).find((ligne) => ligne.icone === 'room')?.texte;
-    const type = cours.category !== '' && cours.category !== cours.subject ? cours.category : null;
+    const type = pastilleDuCours(cours, Translator.get('EPREUVE'));
     const avant = cours.avant !== undefined ? Translator.get('COURS_AVANT', cours.avant) : null;
     const ouvrir = () => {
         if (navigation === undefined) return;

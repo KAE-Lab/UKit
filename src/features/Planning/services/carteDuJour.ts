@@ -20,10 +20,11 @@ export interface ElementDuJour {
     readonly endtime: string;
     readonly source?: 'telephone';
     readonly journeeEntiere?: boolean;
-    /** Une epreuve d'Apogee (lot 8) : la carte la nomme. */
+    /** Une epreuve, d'Apogee (lot 8) ou de l'emploi du temps : la carte la nomme. */
     readonly epreuve?: string;
     readonly subject?: string;
     readonly lieu?: string;
+    readonly natures?: Readonly<Record<string, string>>;
 }
 
 /** Une epreuve du jour qui n'est pas finie, telle que la carte la nomme. */
@@ -51,6 +52,11 @@ function plagesDe<T extends ElementDuJour>(elements: readonly T[]): { element: T
         plages.push({ element, plage: { debut, fin } });
     }
     return plages.sort((a, b) => a.plage.debut - b.plage.debut || a.plage.fin - b.plage.fin);
+}
+
+/** La salle d'une epreuve de l'emploi du temps, qui n'a pas de `lieu` : la ligne que sa source nomme ainsi. */
+function salleNommee({ natures }: ElementDuJour): string | null {
+    return Object.entries(natures ?? {}).find(([, nature]) => nature === 'salle')?.[0] ?? null;
 }
 
 /** Les plages fondues quand elles se recouvrent ; deux cours qui se touchent restent deux. */
@@ -137,13 +143,13 @@ export function composerLaCarte(
     };
     const epreuves = plages
         .filter(({ element, plage }) => element.epreuve !== undefined && plage.fin > minute)
-        .map(({ element, plage }) => ({ ...plage, intitule: element.subject ?? '', lieu: element.lieu ?? null }));
+        .map(({ element, plage }) => ({ ...plage, intitule: element.subject ?? '', lieu: element.lieu ?? salleNommee(element) }));
     // Une journee d'un bloc, sans rien de change ni d'epreuve, la frise la dit deja juste dessous (banc du 2026-11-25).
     if (changements.length === 0 && epreuves.length === 0 && (jauge === null || trous.length === 0)) return null;
 
     return {
         jauge,
-        nombreDeCours: plages.filter(({ element }) => element.source !== 'telephone').length,
+        nombreDeCours: plages.filter(({ element }) => element.source !== 'telephone' && element.epreuve === undefined).length,
         nombreDEpreuves: plages.filter(({ element }) => element.epreuve !== undefined).length,
         trous,
         dureeDesTrous: trous.reduce((total, trou) => total + trou.fin - trou.debut, 0),

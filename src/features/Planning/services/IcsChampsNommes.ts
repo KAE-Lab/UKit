@@ -132,6 +132,26 @@ export function typeNomme(type: string): string {
     return type.split('_')[0].trim();
 }
 
+/** Les types qui sont une epreuve : `DS_2h` a l'IUT. */
+const TYPE_DEPREUVE = /^(?:DST?|Examen|Partiel)$/i;
+
+/**
+ * Un memo qui s'ouvre par le mot : « ÉVALUATION », « DST Examen CC », « Examen- Rattrapage ». En tete
+ * seulement, un memo pouvant parler d'une epreuve sans en etre une (« Correction du DST ») ; et jamais
+ * « Évaluation des enseignements », un questionnaire.
+ */
+const MEMO_DEPREUVE = /^Mémo : (?:DST?|Examens?|Partiel|[ÉEée]valuation(?!\s+des?\s))(?![\p{L}\d])/iu;
+
+/**
+ * Ce creneau est-il une epreuve ? La source le dit ou non, rien ne se devine : son type a l'IUT, son
+ * memo a Bordeaux Montaigne, qui ne publie pas de type. Mesure du 2026-12-23 sur les deux exports :
+ * neuf et six creneaux, tous de vraies epreuves, sur 521.
+ */
+export function estUneEpreuve(nommes: ChampsNommes | null): boolean {
+    if (nommes === null) return false;
+    return TYPE_DEPREUVE.test(typeNomme(nommes.type)) || nommes.autres.some((ligne) => MEMO_DEPREUVE.test(ligne));
+}
+
 /**
  * La ligne de salle d'une description nommee : la valeur, precedee du mot de la source quand elle ne
  * nomme pas deja un lieu.

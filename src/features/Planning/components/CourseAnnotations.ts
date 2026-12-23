@@ -168,3 +168,18 @@ export function lignesDuCreneau(
         .sort((a, b) => PRIORITE[a.icone] - PRIORITE[b.icone] || a.rang - b.rang)
         .map(({ texte, icone }) => ({ texte, icone }));
 }
+
+/**
+ * La pastille d'un cours : son type, ou `null` quand il n'en a pas a dire. Une epreuve de l'emploi du
+ * temps dont la source ne donne pas de type (Bordeaux Montaigne) prend le libelle de celles d'Apogee, que
+ * l'appelant traduit : ce module ne lit pas `Translator`.
+ */
+export function pastilleDuCours({ category, subject, epreuve, source }: {
+    readonly category: string;
+    readonly subject: string;
+    readonly epreuve?: string;
+    readonly source?: 'telephone';
+}, libelleDEpreuve: string): string | null {
+    if (category !== '') return category === subject ? null : category;
+    return epreuve !== undefined && source !== 'telephone' ? libelleDEpreuve : null;
+}

@@ -95,6 +95,9 @@ export interface PlanningEvent {
      * L'epreuve d'Apogee d'ou vient l'evenement (phase 8, lot 8) : comme un evenement du campus, elle
      * s'affiche avec `source: 'telephone'` — ni rappel, ni filtre d'UE, ni appui long —, et ce champ la
      * marque comme epreuve la ou il le faut : son badge, sa carte, la carte du jour, sa fiche.
+     *
+     * Sans `source`, c'est un cours que l'emploi du temps lui-meme annonce comme une epreuve (IUT,
+     * Bordeaux Montaigne : IcsChampsNommes.ts). Il garde ses rappels, ses filtres et sa salle.
      */
     epreuve?: string;
     /** Le point que l'annonce publie, ou celui du batiment d'une epreuve : la fiche le montre sur sa carte, sans geocoder le lieu. */

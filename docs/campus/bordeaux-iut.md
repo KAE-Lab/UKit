@@ -148,7 +148,8 @@ ceux du Collège ST, ce qu'aucune mesure publique ne disait.
 1. ~~Publier, dans l'ordre : le Blueprint, puis la ligne ([prochaine-version.md](../prochaine-version.md#lot-3--les-deux-campus)).
    Juger d'abord sur l'iPhone la touche Entrée dans WKWebView.~~ Fait le 2026-11-18 : le Blueprint
    embarqué par la 6.3.1, la ligne publiée, la sonde verte.
-2. Rouvrir `notes` et `examens` quand Apogée sortira de maintenance, sur le compte prêté.
+2. Rouvrir `notes` et `examens` quand Apogée sortira de maintenance, sur le compte prêté. Encore fermé le
+   2026-12-23 ; les devoirs surveillés, eux, [se lisent dans l'emploi du temps](../phase-8/8-examens.md#les-autres-campus--la-source-campus-par-campus).
 3. Demander le logo au service communication, et au prêteur s'il veut être crédité.
 4. Confronter les alias à quelques étudiants de l'IUT.
 5. Demander au campus si ses bibliothèques peuvent rejoindre Affluences.
