@@ -43,7 +43,7 @@ import { compter } from '../../../shared/mesure';
 import { blueprintDuLienALire, lienDuMemeCompte, projeterLienLu } from './LienDuCompte';
 import { surLeNavigateur, TOURS_DE_SESSION, type PrioriteMoteur } from './MoteurNavigateur';
 import { projeterPropositions, type PropositionsDossier } from './PropositionsDossier';
-import { demandeUneRessaisie, projeterDossier, requalifierHorsLigne, requalifierLenteur, type ScolariteColdData } from './ScolariteMapping';
+import { demandeUneRessaisie, estServiceIndisponible, projeterDossier, requalifierHorsLigne, requalifierLenteur, type ScolariteColdData } from './ScolariteMapping';
 import { isConnected } from '../../../shared/services/AppCore';
 
 /**
@@ -479,7 +479,15 @@ export async function deroulerSession(
 
     if (mode === 'cold' && dossierPublie) {
         const dossier = await jouerDossier(options);
-        if (dossier.ok === false) return { failure: dossier.failure };
+        if (dossier.ok === false) {
+            // Le dossier et l'emploi du temps vivent sur deux services : le premier en panne (constate
+            // le 2026-12-23, `mondossierweb` coupait toute connexion), un etudiant tout juste connecte
+            // se voyait demander de coller un lien que son compte savait donner. Un refus
+            // d'identifiants, lui, n'est pas une panne et s'arrete ici. Un lien qui ne se lit pas non plus
+            // n'efface rien : les deux pannes ne disent pas que le compte a change.
+            const lien = estServiceIndisponible(dossier.failure) ? await lireLienEdt(options, mode, identite) : null;
+            return { failure: dossier.failure, ...(typeof lien === 'string' ? { lienEdt: lien } : {}) };
+        }
         cold = dossier.cold;
         propositions = dossier.propositions;
         identite = dossier.identite;
@@ -492,7 +500,7 @@ export async function deroulerSession(
      * doit se retenter seul au lancement suivant, qui est un parcours chaud ; `blueprintDuLienALire`
      * ne rend un nom que si le lien manque, donc un etudiant servi ne paie jamais ce run.
      *
-     * Jamais apres un echec : la fonction est deja sortie. Un `LOGIN_FAILED` du dossier suivi d'une
+     * Apres un dossier en panne aussi, plus haut ; jamais apres un refus. Un `LOGIN_FAILED` du dossier suivi d'une
      * lecture du lien ferait deux refus d'affilee sur un CAS qui verrouille les comptes.
      */
     const lienEdt = await lireLienEdt(options, mode, identite);
