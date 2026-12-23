@@ -23,7 +23,31 @@ const MARGE_MINUTES = 15;
 
 const CRENEAU = /(\d{1,2})\s*[hH:]\s*(\d{2})?\s*(?:-|–|à|a|au|jusqu'?à)\s*(\d{1,2})\s*[hH:]\s*(\d{2})?/g;
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
-const PORTEE = /du\s+(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+au\s+(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)/i;
+const NOM_DE_JOUR = 'lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche';
+const PORTEE = new RegExp(`\\bdu\\s+(${NOM_DE_JOUR})\\s+au\\s+(${NOM_DE_JOUR})|\\ble\\s+(${NOM_DE_JOUR})`, 'i');
+/** « Salle ouverte de 8h30 à 15h30 » : on peut s'y asseoir, on n'y est pas servi. */
+const SALLE_OUVERTE = /\bsalle\s+ouverte\b/i;
+
+/** La portee de jours qu'une ligne ecrit couvre-t-elle ce jour (0 dimanche) ? `null` sans portee. */
+function porteeCouvre(ligne: string, jour: number): boolean | null {
+    const m = PORTEE.exec(ligne);
+    if (m === null) return null;
+    const de = JOURS.indexOf((m[1] ?? m[3] ?? '').toLowerCase());
+    const a = JOURS.indexOf((m[2] ?? m[3] ?? '').toLowerCase());
+    return de <= a ? jour >= de && jour <= a : jour >= de || jour <= a;
+}
+
+/**
+ * Les lignes qui valent ce jour-la : une portee cadre sa ligne et celles qui la suivent, jusqu'a la
+ * suivante (« du lundi au jeudi », « 7h30-17h30 », « le vendredi », « 7h30-17h »).
+ */
+export function lignesDuJour(lignes: readonly string[], jour: number): readonly string[] {
+    let couvert = true;
+    return lignes.filter((ligne) => {
+        couvert = porteeCouvre(ligne, jour) ?? couvert;
+        return couvert;
+    });
+}
 
 /** Les creneaux lus dans les lignes d'horaires, en minutes depuis minuit. */
 export function creneauxDeService(lignes: readonly string[]): readonly CreneauDeService[] {
@@ -39,18 +63,18 @@ export function creneauxDeService(lignes: readonly string[]): readonly CreneauDe
 }
 
 /**
- * Le jour de la semaine (0 dimanche) est-il dans la portee « du lundi au vendredi » des lignes ? Sans
+ * Le restaurant sert-il ce jour de la semaine (0 dimanche), d'apres les portees de ses lignes ? Sans
  * portee, oui. Lu aussi par le trou de midi du Planning (ouManger.ts), qui juge un restaurant ouvert.
  */
 export function jourOuvre(lignes: readonly string[], jour: number): boolean {
-    for (const ligne of lignes) {
-        const m = PORTEE.exec(ligne);
-        if (m === null) continue;
-        const de = JOURS.indexOf((m[1] ?? '').toLowerCase());
-        const a = JOURS.indexOf((m[2] ?? '').toLowerCase());
-        return de <= a ? jour >= de && jour <= a : jour >= de || jour <= a;
-    }
-    return true;
+    const portees = lignes.map((ligne) => porteeCouvre(ligne, jour)).filter((couvre) => couvre !== null);
+    return portees.length === 0 || portees.includes(true);
+}
+
+/** Les lignes qui disent un service : la salle ouverte ne compte que si rien d'autre ne se lit. */
+export function lignesDeService(lignes: readonly string[]): readonly string[] {
+    const service = lignes.filter((ligne) => !SALLE_OUVERTE.test(ligne));
+    return creneauxDeService(service).length > 0 ? service : lignes;
 }
 
 /**
@@ -69,7 +93,8 @@ function lignesDuSelf(lignes: readonly string[]): readonly string[] {
 export function enService(lignes: readonly string[], maintenant: Date): boolean {
     if (!jourOuvre(lignes, maintenant.getDay())) return false;
     const minutes = maintenant.getHours() * 60 + maintenant.getMinutes();
-    return creneauxDeService(lignesDuSelf(lignes)).some((c) => minutes >= c.debut - MARGE_MINUTES && minutes <= c.fin + MARGE_MINUTES);
+    const duJour = lignesDeService(lignesDuJour(lignes, maintenant.getDay()));
+    return creneauxDeService(lignesDuSelf(duJour)).some((c) => minutes >= c.debut - MARGE_MINUTES && minutes <= c.fin + MARGE_MINUTES);
 }
 
 export interface Position { readonly lat: number; readonly lon: number }

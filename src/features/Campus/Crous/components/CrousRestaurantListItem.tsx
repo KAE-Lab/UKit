@@ -5,6 +5,7 @@ import { MetaRow } from '../../../../shared/ui/MetaRow';
 import { CrousRestaurant } from '../../services/CrousService';
 import { CampusCard } from '../../components/CampusCard';
 import { DistanceBadge } from '../../components/CampusCardParts';
+import { maintenant } from '../../../../shared/services/Temps';
 import { resumeDHoraires } from '../../services/CrousMapping';
 
 interface CrousRestaurantListItemProps {
@@ -44,7 +45,7 @@ export function CrousRestaurantListItem({ item, theme, isFavorite, onToggleFavor
             <MetaRow
                 theme={theme}
                 icon={{ name: 'calendar-clock' }}
-                label={resumeDHoraires(item.openingLines) ?? item.opening}
+                label={resumeDHoraires(item.openingLines, maintenant().getDay()) ?? item.opening}
                 gap={6}
                 numberOfLines={1}
             />

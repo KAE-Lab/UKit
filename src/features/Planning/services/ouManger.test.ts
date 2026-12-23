@@ -65,6 +65,18 @@ describe('serviceDuMidi', () => {
         expect(serviceDuMidi(['11h00 - 12h30'], 3, fenetre)).toEqual({ debut: h('11:00'), fin: h('12:30') });
     });
 
+    it('lit les horaires du jour quand la source les separe', () => {
+        const iep = ['du lundi au jeudi', '7h30-17h30', 'le vendredi', '7h30-13h'];
+        expect(serviceDuMidi(iep, 4, fenetre)).toEqual({ debut: h('07:30'), fin: h('17:30') });
+        expect(serviceDuMidi(iep, 5, fenetre)).toEqual({ debut: h('07:30'), fin: h('13:00') });
+        expect(serviceDuMidi(iep, 6, fenetre)).toBeNull();
+    });
+
+    it('prend le service, pas les heures ou la salle est ouverte', () => {
+        const carre = ['du lundi au vendredi', '11h30-13h45', 'Salle ouverte de 8h30 à 15h30'];
+        expect(serviceDuMidi(carre, 3, fenetre)).toEqual({ debut: h('11:30'), fin: h('13:45') });
+    });
+
     it('refuse des horaires illisibles', () => {
         expect(serviceDuMidi(['Horaires non spécifiés'], 3, fenetre)).toBeNull();
     });

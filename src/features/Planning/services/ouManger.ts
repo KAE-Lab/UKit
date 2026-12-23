@@ -8,7 +8,7 @@
  * loin, ferme a cette heure-la selon sa source, ou ferme aujourd'hui selon l'equipe ou la communaute.
  */
 
-import { creneauxDeService, jourOuvre, type CreneauDeService } from '../../Campus/communaute/service';
+import { creneauxDeService, jourOuvre, lignesDeService, lignesDuJour, type CreneauDeService } from '../../Campus/communaute/service';
 import { getDistanceInKm } from '../../Campus/services/distance';
 import type { CrousDayMenu } from '../../Campus/services/CrousMapping';
 import { trousDuJour, type ElementDuJour, type Plage } from './carteDuJour';
@@ -53,7 +53,7 @@ export function trouDeMidi<T extends ElementDuJour>(elements: readonly T[]): Tro
 export function serviceDuMidi(lignes: readonly string[], jourDeLaSemaine: number, fenetre: Plage): CreneauDeService | null {
     if (!jourOuvre(lignes, jourDeLaSemaine)) return null;
     let meilleur: { creneau: CreneauDeService; recouvrement: number } | null = null;
-    for (const creneau of creneauxDeService(lignes)) {
+    for (const creneau of creneauxDeService(lignesDeService(lignesDuJour(lignes, jourDeLaSemaine)))) {
         const recouvrement = Math.min(creneau.fin, fenetre.fin) - Math.max(creneau.debut, fenetre.debut);
         if (recouvrement >= REPAS_MINIMAL && (meilleur === null || recouvrement > meilleur.recouvrement)) meilleur = { creneau, recouvrement };
     }

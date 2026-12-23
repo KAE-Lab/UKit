@@ -12,6 +12,8 @@
  * Voir docs/features/campus-crous.md.
  */
 
+import { creneauxDeService, lignesDeService, lignesDuJour } from '../communaute/service';
+
 /** Ce qu'un ecran manipule. Les noms ne bougent pas : changer de source ne renomme pas un contrat. */
 export interface CrousRestaurant {
     id: string;
@@ -254,7 +256,7 @@ function projeterService(repas: RepasBrut | undefined, repliCategorie: string) {
  */
 /** Des creneaux separes par la source en « | » : separes par des virgules, comme on les dit. */
 function creneauxLisibles(texte: string): string {
-    return texte.split('|').map((creneau) => creneau.trim()).filter((creneau) => creneau !== '').join(', ');
+    return texte.split('|').map((creneau) => creneau.trim().replace(/(\d|h)\s*-\s*(?=\d)/gi, '$1-')).filter((creneau) => creneau !== '').join(', ');
 }
 
 /** Un nom de guichet tout en capitales (« SELF ») : en casse de phrase, comme le reste de la carte. */
@@ -267,9 +269,14 @@ function nomDeGuichet(nom: string): string {
  * (« Self : 11h30-13h45, 18h30-19h45 ») ou, a defaut, les creneaux nus. La carte affichait le texte
  * brut de la source, tronque (« du lundi au vendredi | SELF : 11h30-13h45 | 18… »). La portee de
  * jours tombe : la fiche la donne. `null` quand rien ne se resume, et la carte garde le texte brut.
+ *
+ * Avec le jour de la semaine (0 dimanche), les horaires de ce jour-la : la cafeteria qui ferme plus tot
+ * le vendredi affichait ses deux plages bout a bout (« 7h30-17h30, 7h30 - 17h00 »). Un jour ou rien ne
+ * se lit garde le resume de la semaine.
  */
-export function resumeDHoraires(lignes: readonly string[]): string | null {
-    const structurees = structurerHoraires(lignes);
+export function resumeDHoraires(lignes: readonly string[], jour?: number): string | null {
+    const duJour = jour === undefined ? lignes : lignesDuJour(lignes, jour);
+    const structurees = structurerHoraires(lignesDeService(creneauxDeService(duJour).length > 0 ? duJour : lignes));
     for (const ligne of structurees) {
         if (ligne.kind === 'service') return `${nomDeGuichet(ligne.nom)} : ${creneauxLisibles(ligne.horaire)}`;
     }
