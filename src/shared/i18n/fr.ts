@@ -381,6 +381,8 @@ const fr: TranslationDict = {
 	AGENDA_LIBRE: 'Libre',
 	AGENDA_UN_COURS: '1 cours',
 	AGENDA_N_COURS: '$- cours',
+	FICHE_SEMAINE: 'Semaine $-',
+	FICHE_SEMAINES: 'Semaines $-',
 	FRISE_PROCHAIN: "prochain cours dans $-",
 	FRISE_PREMIER: "premier cours dans $-",
 	FRISE_FIN: "Plus de cours aujourd'hui",

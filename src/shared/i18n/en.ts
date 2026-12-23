@@ -372,6 +372,8 @@ const en = {
 	AGENDA_LIBRE: 'Free',
 	AGENDA_UN_COURS: '1 class',
 	AGENDA_N_COURS: '$- classes',
+	FICHE_SEMAINE: 'Week $-',
+	FICHE_SEMAINES: 'Weeks $-',
 	FRISE_PROCHAIN: "next class in $-",
 	FRISE_PREMIER: "first class in $-",
 	FRISE_FIN: "No more classes today",

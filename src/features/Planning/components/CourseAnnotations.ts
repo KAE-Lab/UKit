@@ -60,6 +60,15 @@ const ENSEIGNANT_CIVILITE = /^(M\.|Mme|Mlle|Dr)\s+[A-ZÀ-Ý]/;
  */
 const CHAMP_NOMME = /^[^:]{2,24}\s:\s/;
 
+/**
+ * Les semaines d'un cours sans leur mot, pour que la fiche le dise dans la langue du telephone : Celcat
+ * sert « 1 » ou « 3,5-7 », et un « 1 » seul sur sa ligne ne se comprenait pas.
+ */
+export function semainesDuCours(ligne: string): { texte: string; plusieurs: boolean } {
+    const texte = ligne.replace(/^semaines?\s*:?\s*/i, '').trim().replace(/\s*,\s*/g, ', ');
+    return { texte, plusieurs: /[,-]/.test(texte) };
+}
+
 /** Les mots qui trahissent une salle quand le referentiel ne la connait pas. */
 function nommeUnLieu(ligne: string): boolean {
     const bas = ligne.toLowerCase();
