@@ -610,6 +610,22 @@ les compteurs : **12,8 Ko** par ouverture (mesuré le 2026-12-23), dont plus de 
 - **Une colonne nouvelle se nomme dans la fonction `publication`** et dans `types.ts` ;
   [`colonnes.test.ts`](../src/shared/publication/colonnes.test.ts) compare les deux.
 
+### Sauvegarder et restaurer
+
+Le plan gratuit n'a aucune sauvegarde. [`tools/base/sauvegarder.sh`](../tools/base/sauvegarder.sh) la remplace
+depuis le 2026-12-23 : chaque jour, une tâche du poste écrit les données de toutes les tables de `public` et
+`private`, et les visuels publiés, dans `~/Sauvegardes/ukit/`, hors du dépôt, sept jours gardés. Un poste éteint
+rattrape la sauvegarde à son réveil. `sauvegarder.sh verifier` relit la dernière dans des tables temporaires et
+compare les nombres de lignes : 27 tables sur 27 le 2026-12-23. Coût : 5,5 Mo d'egress par jour, 3 % du quota.
+
+Restaurer une table, sur une base où les migrations sont passées :
+
+```sql
+\copy public.annonces from program 'gzip -dc ~/Sauvegardes/ukit/AAAA-MM-JJ/public.annonces.csv.gz' with (format csv, header)
+```
+
+Ce qui n'y est pas : les comptes de la console (`auth`), qu'on réinvite, et les captures jointes aux retours.
+
 ### Les limites du plan
 
 > **Le projet est en Pro depuis le 2026-09-14.** Le passage a suivi l'avertissement *Fair Use* de
