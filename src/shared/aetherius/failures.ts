@@ -119,6 +119,21 @@ export interface UkitFailure extends FailurePresentation {
 }
 
 /**
+ * Le site a repondu qu'il ne servait pas : un acces suspendu (403), trop de demandes (429), une panne de
+ * son cote (5xx). La famille du moteur reste `rejected`, mais l'ecran n'a pas a dire « reponse
+ * inattendue » ni a retenir le bouton Reessayer : l'ADE de Bordeaux INP, ferme par l'ecole le
+ * 2026-12-22, passait pour un defaut de UKit.
+ */
+const SITE_FERME = /Expected HTTP \S+, got (?:403|429|5\d\d)\b/;
+const PRESENTATION_DU_SITE_FERME: FailurePresentation = {
+    tone: 'danger',
+    titleKey: 'ERROR_PORTAL_SERVICE_UNAVAILABLE_TITLE',
+    messageKey: 'ERROR_PORTAL_SERVICE_UNAVAILABLE',
+    retryable: true,
+    silent: false,
+};
+
+/**
  * Traduit un echec de run en decision d'ecran.
  *
  * Accepte les deux canaux de sortie du moteur — un `Result` en echec ou une exception levee —
@@ -138,7 +153,7 @@ export function describeUkitFailure(subject: unknown): UkitFailure {
         kind: failure.kind,
         ...(failure.code !== undefined ? { code: failure.code } : {}),
         detail: failure.message,
-        ...FAILURE_PRESENTATION[failure.kind],
+        ...(failure.kind === 'rejected' && SITE_FERME.test(failure.message) ? PRESENTATION_DU_SITE_FERME : FAILURE_PRESENTATION[failure.kind]),
     };
 }
 

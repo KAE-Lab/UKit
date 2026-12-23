@@ -122,6 +122,7 @@ Un Blueprint échoue, et `describeFailure` range l'échec dans une famille d'éc
 |---|---|---|
 | Réseau injoignable, délai dépassé | `unavailable` | « Service indisponible », avec Réessayer |
 | Statut inattendu (`expect`) | `rejected` | « Réponse inattendue » — la source a changé |
+| Site fermé, saturé ou en panne (403, 429, 5xx) | `rejected` | « Service injoignable », avec Réessayer |
 | Sélecteur ou extraction sans correspondance | `data` | « Contenu introuvable » — Blueprint à corriger |
 | Échec **nommé** par le Blueprint (`fail:CODE`) | `blocked` | le message du cas, tel quel |
 | Secret ou entrée absente | `config` | « Saisis tes identifiants » |
