@@ -74,7 +74,7 @@ function BrancheDuCampus({ theme, f, ouvrirEngagement }: { theme: AppThemeType; 
                 </View>
             </GroupeDeReglages>
             <GroupeDeReglages theme={theme} pied={f.adresseValide ? undefined : Translator.get('ADRESSE_INVALIDE')}>
-                <RangeeDeReglage theme={theme} icone="hand-heart-outline" libelle={Translator.get('VOLONTAIRE')} interrupteur={{ valeur: f.volontaire, onChange: f.setVolontaire }} />
+                <RangeeDeReglage theme={theme} icone="wrench-outline" libelle={Translator.get('VOLONTAIRE')} interrupteur={{ valeur: f.volontaire, onChange: f.setVolontaire }} />
                 {f.volontaire ? <Paragraphe theme={theme}>{Translator.get('VOLONTAIRE_TEXTE')}</Paragraphe> : null}
                 {f.volontaire ? <RangeeDeReglage theme={theme} icone="web" libelle={Translator.get('VOLONTAIRE_LIEN')} onPress={ouvrirEngagement} /> : null}
                 {f.volontaire ? (
