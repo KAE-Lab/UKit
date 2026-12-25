@@ -1,7 +1,8 @@
 # La sortie de la 6.4
 
 > **Préparée le 2026-12-25, publiée sur accord du propriétaire donné le même jour.** Les gestes se font dans
-> cet ordre.
+> cet ordre. Faits ce jour-là : `main`, les Blueprints, la ligne `bordeaux`, les deux fiches, et la version
+> iPhone 6.4.0 (20) **envoyée en examen**, sortie automatique après acceptation. Android suit son build.
 
 ## Avant
 
@@ -30,13 +31,18 @@
 5. Les builds et l'envoi, avec les notes ci-dessous :
    `gh workflow run release.yml --ref main -f target_tag=v6.4.0 -f build_production=true -f release_notes="…"`.
    iOS part vers App Store Connect ; Android arrive en brouillon dans la production de la Play Console.
-6. Les deux [fiches de confidentialité](fiches-des-stores.md), puis l'envoi en examen des deux côtés.
+6. Les deux [fiches de confidentialité](fiches-des-stores.md), puis l'envoi en examen des deux côtés. App Store
+   Connect demande pour chaque build le chiffrement employé : « None of the algorithms mentioned above »,
+   comme aux builds 13 à 18. L'application n'a que le HTTPS du système, des empreintes et du hasard.
 
 ## Après
 
 - **Le manifeste** : la version 4 des examens entre au socle de la 6.4. Tant que les versions 6.0 à 6.3 sont
   nombreuses, publier les Blueprints avec `--socle v6.3.2`, sinon elles perdent la rangée.
 - **La 6.4 en ligne sur les deux stores** : la [bascule du formulaire](3-formulaire.md#la-bascule-du-formulaire).
+- **Avant février 2027** : la Play Console demande au compte KAE Lab de déclarer son statut de commerçant
+  (*Declare your trader status*, sur l'accueil). Sans réponse, Google retire l'application. C'est une
+  déclaration du propriétaire.
 - **Deux jours après** : la page Usage de Supabase, ligne « Logs Ingest ».
 - **Le retour au plan gratuit**, une fois la 6.4 installée ([les chiffres](../backend.md)).
 

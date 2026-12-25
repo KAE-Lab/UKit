@@ -230,8 +230,9 @@ Bordeaux INP avec un emploi du temps, le dossier de Bordeaux.
 **Ce qui reste avant la sortie de la 6.4**, les sept lots livrés, la revue du propriétaire finie sur iPhone et
 la version passée à 6.4.0 le 2026-12-25 ([la marche complète](sortie-6-4.md)) :
 
-- **Le chemin attesté** : App Attest réparé le 2026-12-25 (chaque iPhone recevait un 503), à revoir sur l'iPhone ;
-  Play Integrity à finir de configurer, puis à jouer sur un build de la piste de test interne
+- **Le chemin attesté** : App Attest réparé le 2026-12-25 (chaque iPhone recevait un 503) et vu le même jour sur
+  l'iPhone du propriétaire, un signalement compté au poids 1 ; Play Integrity configuré, à jouer sur un build
+  installé depuis Google Play
   ([lot 1](1-base-communautaire.md#le-protocole-sur-téléphone)), son quota comparé à la croissance visée.
 - **Les appareils réels Android** : la barre de navigation sur un Android à trois boutons (le Galaxy
   A8), la fiche de notation sur la piste de test interne.
