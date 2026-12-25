@@ -229,43 +229,40 @@ Vite changera dans une version majeure à venir. Sans effet aujourd'hui. Remède
 `vitest.config.ts` en `vitest.config.mts`, ou le dire à la montée de Vite, et vérifier que l'alias
 d'Aetherius tient toujours.
 
-### Deux outils de construction de la console restent signalés — relevé le 2026-11-25, repris le 2026-12-25
+### Dependabot signale 119 alertes sur `main` — relevé le 2026-11-25, traité le 2026-12-25 dans la 7.0
 
-`npm --prefix console audit` nomme encore **vite** 8.3.0, critique : un serveur de développement ouvert au
-réseau par `--host` peut exécuter du code, et `npm run console:dev` ne l'ouvre pas ; et **source-map-js**
-1.2.1, un déni de service à la construction. Aucun des deux n'est dans la page publiée. **zod**, le seul
-paquet signalé qui l'était, est monté en 4.6.7 : sa faille passe par `z.array`, qu'aucun schéma de la
-console n'emploie. Remède attendu : `npm --prefix console update vite source-map-js`, puis les portes et
-le build ; la racine porte les mêmes versions de ces deux paquets.
+Le tri compare les paquets alertés à ceux que contiennent les bundles iOS, Android et la console, lus dans
+leurs cartes de sources. Étaient livrés : `domutils`, `css-what` et `semver` dans l'application, `zod` dans la
+console. Les quatre copies livrées sont montées. Les outils le sont aussi, sans majeur ni Expo : `vite`, `cross-spawn`,
+`shell-quote`, `node-forge`, `ws`, `brace-expansion`, `source-map-js`, `es-toolkit`, `sharp`, et Pillow 13.0.0
+pour l'Épure, qui rend ses deux témoins au pixel près. Le compteur de GitHub suit `main` : il tombe à la sortie.
 
-### Dependabot signale 120 alertes ouvertes sur `main` — relevé le 2026-11-25, trié le 2026-12-23
+Il ne reste aucune critique. Quatre élevées demeurent à la racine, et rien n'en part chez un utilisateur :
 
-9 critiques, 49 élevées, 51 moyennes, 11 faibles. **Aucune critique n'est dans l'application livrée** : le
-tri compare les paquets alertés à ceux que contiennent les bundles iOS et Android. Trois s'y trouvent,
-`domutils`, `css-what` et `semver`, pour des gels sur un document malformé ; montés dans la 7.0
-(`domutils` 4.1.2, `css-what` 8.1.0, `semver` 7.8.6). `react-native-svg` tire encore `domutils` 3.2.2 et
-`css-what` 6.2.2, sans version corrigée, mais Metro ne les embarque pas : seul son module `css`, que rien
-n'importe, les lit. Vérifié le 2026-12-25 sur les cartes de sources des deux exports.
+- **`zod` 3.25.76, par `@expo/cli`** : l'outil de développement d'Expo, corrigé par la montée du SDK (entrée
+  des treize paquets, plus haut) ;
+- **`domutils` 3.2.2 et `css-select` 5.2.2, par `react-native-svg`** (et `css-what` 6.2.2, modérée) : aucune
+  version corrigée. Seul son module `css`, que rien n'importe, les lit, et Metro ne les embarque pas.
 
-Le reste ne part chez personne, et attend une passe par manifeste après la sortie :
+Des modérées restent aussi, toutes dans des outils : `glob`, `minimatch` et `uuid`, par Expo et ESLint, et
+Pillow 13.0.0, sans correctif publié. Le compteur ne tombera donc pas à zéro.
 
-- **Pillow**, 44 alertes dont 5 critiques, dans [`tools/epure/requirements.txt`](../tools/epure/requirements.txt),
-  un outil du poste : passer à la 13.0.0 et rejouer l'outil ;
-- **la chaîne de build Expo**, à la racine (`node-forge`, `cross-spawn`, `shell-quote`, `brace-expansion`,
-  `ws`, `fast-uri`…) : `npm audit fix` et les portes complètes, l'export Expo compris ;
-- **la console** : `vite` et `source-map-js`, à la construction seulement.
+### ~~Les cartes chargent une version de MapLibre signalée critique~~ — relevé et corrigé le 2026-12-25
 
-### Les cartes chargent une version de MapLibre signalée critique — relevé le 2026-12-25
+MapLibre 4.7.1, chargé depuis `unpkg.com`, insérait l'attribution d'OpenFreeMap dans la page sans la nettoyer
+([GHSA-jrc7-96c5-q579](https://github.com/advisories/GHSA-jrc7-96c5-q579)). Il n'est dans aucun lockfile : ni
+`npm audit` ni Dependabot ne le voyaient. Monté en 5.24.2 sous empreinte, et le nom du lieu posé sur le
+marqueur est échappé : une apostrophe inversée cassait la carte
+([`pageDeCarte.test.ts`](../src/shared/map/pageDeCarte.test.ts)). Rendu comparé à l'identique avec l'ancienne
+version, clair et sombre, dans WebKit et Chromium 156 sur le Mac ; à revoir dans l'application sur `ukit` et sur
+l'iPhone. La surveillance de la version est écrite dans [cartographie.md](cartographie.md#limites-connues).
 
-[`EmbeddedMap`](../src/shared/map/EmbeddedMap.tsx) charge MapLibre GL 4.7.1 depuis `unpkg.com`. Ni
-`npm audit` ni Dependabot ne la voient : elle n'est dans aucun lockfile. L'avis
-[GHSA-jrc7-96c5-q579](https://github.com/advisories/GHSA-jrc7-96c5-q579) porte sur l'attribution, insérée
-dans la page sans nettoyage suffisant. Elle vient ici d'OpenFreeMap, en HTTPS : il faudrait que ce service
-soit compromis, et le code s'exécuterait dans la WebView de la carte, qui n'a ni pont vers l'application ni
-session. Le correctif demande un majeur, 5.24.1 au moins, écrit en ES2020 : une WebView de 2018, celle de
-`ukit-a8`, ne le lirait pas et la carte resterait vide. Remède à trancher : monter en 5.24.2 après un essai
-sur les deux émulateurs, ou garder la 4.7.1 en remplaçant l'attribution reçue par la nôtre. Au même passage,
-échapper le nom du lieu posé sur le marqueur : une apostrophe inversée dans un nom casse la carte.
+### Une partie des libellés de la carte n'est pas agrandie — relevé le 2026-12-25
+
+La page agrandit d'un cinquième les libellés du fond en multipliant leur `text-size`. MapLibre refuse le
+calcul quand cette taille dépend du zoom, et la couche garde la sienne : en clair, une douzaine de couches,
+dont les noms de rues. Même refus en 4.7.1. Remède attendu : multiplier les paliers de l'interpolation, et
+juger le rendu sur une bannière de fiche.
 
 ### Le harnais de parité ne lit plus le CROUS — relevé le 2026-12-23
 

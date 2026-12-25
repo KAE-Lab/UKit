@@ -42,7 +42,9 @@ réellement publiques, ont un style trop chargé pour une bannière de fiche. Le
   penche pas ;
 - agrandit les libellés du style d'un cinquième au chargement, couche par couche et sous garde :
   Positron est calibré pour un grand écran, et ses noms de rues devenaient illisibles dans une
-  bannière de fiche — qui est aussi passée un cran plus près (`zoom={17}` dans `CampusMapSection`) ;
+  bannière de fiche — qui est aussi passée un cran plus près (`zoom={17}` dans `CampusMapSection`). Une
+  partie des couches, dont les noms de rues en clair, refuse ce calcul
+  ([registre](defauts-fonctionnels.md#une-partie-des-libellés-de-la-carte-nest-pas-agrandie--relevé-le-2026-12-25)) ;
 - pose un `maplibregl.Marker` à élément HTML par entrée : la même étiquette qu'avant la bascule —
   titre sur fond `theme.primary`, flèche SVG — ancrée par sa pointe (`anchor: 'bottom'`), le nom du lieu
   échappé, parce qu'il vient d'une source tierce ; un cours
