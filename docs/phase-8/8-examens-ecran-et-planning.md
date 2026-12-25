@@ -246,8 +246,8 @@ testés.
   lu, laisse passer la liste.
 - **À la sortie de la 6.4**, le Blueprint version 3 entre au socle du tag : le manifeste, qui n'annonce que
   ce qui bat le socle sorti, cessera d'annoncer `ukit.portail.bordeaux.examens` au publish suivant, et les
-  versions d'avant la 6.4 perdraient la rangée. À trancher avec la release : une version 4 publiée après le tag, ou
-  une exception dans la règle du manifeste.
+  versions d'avant la 6.4 perdraient la rangée. Tranché le 2026-12-25 : les
+  publications suivantes passent par `--socle v6.3.2`, tant que ces versions sont nombreuses.
 - **Un trousseau refusé en tâche de fond** garde les épreuves posées, mais le passage ne sait plus
   retirer les rangées « Examens » de Celcat qu'elles remplacent : elles reviennent dans l'agenda le temps
   d'un passage. Et la garde suppose qu'iOS, téléphone verrouillé, fait échouer la lecture du trousseau

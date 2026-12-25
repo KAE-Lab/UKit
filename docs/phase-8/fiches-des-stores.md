@@ -162,8 +162,8 @@ Avant la sortie de la 6.4, à faire relire avec [PRIVACY.md](../../PRIVACY.md) e
 - **Les droits sur des données pseudonymes** : KAE Lab ne sait pas relier une clé d'appareil à une
   personne, donc ne peut pas retrouver « ses » signalements. PRIVACY.md le dit ; à confirmer que cela
   suffit (RGPD, art. 11).
-- **Les transferts hors de l'Union** : Supabase (la région du projet), Expo, Apple et Google. La région
-  de la base et les clauses des sous-traitants sont à vérifier et à nommer.
+- **Les transferts hors de l'Union** : Supabase, dont la base est à Londres (`eu-west-2`, relevé le 2026-12-25), donc
+  au Royaume-Uni ; Expo, Apple et Google. Les clauses des sous-traitants sont à vérifier et à nommer.
 - **Les règles de la communauté** face au règlement sur les services numériques (art. 14, 16 et 17) et
   à l'App Review d'Apple (1.2) : le rappel « d'un toucher » à la première contribution suffit-il, ou
   faut-il une acceptation explicite.
