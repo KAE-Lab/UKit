@@ -880,7 +880,7 @@ peut casser derrière un CAS qui répond. Elles voient une panne, pas une lenteu
 [`EmbeddedMap`](../src/shared/map/EmbeddedMap.tsx) charge dans une WebView une page HTML qui
 référence :
 
-- `https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css` et `maplibre-gl.js` ;
+- `https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css` et `maplibre-gl.js`, sous empreinte ;
 - le style vectoriel `https://tiles.openfreemap.org/styles/positron` (OpenFreeMap : données
   OpenStreetMap, sans clé, autorisé en production ; attribution affichée — la politique d'usage des
   données l'exige).

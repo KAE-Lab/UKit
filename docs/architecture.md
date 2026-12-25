@@ -336,6 +336,7 @@ racine et de [`src/shared/`](../src/shared/).
 | [`shared/i18n/fr.ts`](../src/shared/i18n/fr.ts) · [`en.ts`](../src/shared/i18n/en.ts) · [`es.ts`](../src/shared/i18n/es.ts) | dictionnaires, 424 clés chacun |
 | [`types/moment-locales.d.ts`](../src/types/moment-locales.d.ts) | déclare les locales de `moment` importées pour leur effet de bord — TypeScript 6 exige qu'un tel import résolve ([qualite.md](qualite.md#typage)) |
 | [`shared/map/EmbeddedMap.tsx`](../src/shared/map/EmbeddedMap.tsx) | carte MapLibre embarquée dans les fiches ([cartographie.md](cartographie.md)) |
+| [`shared/map/pageDeCarte.ts`](../src/shared/map/pageDeCarte.ts) | la page HTML de cette carte, isolée pour être testable sous Node : version et empreintes de MapLibre, noms échappés ([cartographie.md](cartographie.md#fonctionnement)) |
 | [`shared/ui/AppUI.tsx`](../src/shared/ui/AppUI.tsx) | `StatusBar` (thème) et `UpdateAlert` (contrôle de version, non rendu) |
 | [`shared/ui/Button.tsx`](../src/shared/ui/Button.tsx) | boutons partagés : retour, accueil, tiroir, ligne de réglage |
 | [`shared/ui/Alerts.ts`](../src/shared/ui/Alerts.ts) | `ErrorAlert` (messages éphémères) |
