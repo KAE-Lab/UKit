@@ -6,10 +6,10 @@
 > production est identique à la vue lisible, empreinte comparée. La fonction `communaute` est
 > **déployée** et sondée par l'API publique ([plan de test](#plan-de-test)). Le build de
 > développement Android (`183d6bbb-edfc-42fb-934c-7039b2deba23`) porte `@expo/app-integrity` ; le banc
-> a joué le chemin dégradé. **Reste** : le chemin attesté sur un iPhone et sur la piste de test
-> interne ([le protocole](#le-protocole-sur-téléphone)), et Play Integrity, que Kylian configure
-> ([ce qu'il faut créer](#ce-que-kylian-doit-créer-pour-play-integrity)) — d'ici là, aucune
-> contribution Android ne compte.
+> a joué le chemin dégradé. Le chemin attesté est **vu sur un iPhone** le
+> 2026-12-25 (un signalement compté au poids 1), et Play Integrity est
+> [configuré](#ce-que-kylian-doit-créer-pour-play-integrity) le même jour. **Reste** : le chemin attesté
+> d'un Android installé depuis Google Play ([le protocole](#le-protocole-sur-téléphone)).
 
 > **Ouvert le 2026-11-25.** Le socle de tout ce que les lots 2 à 4 font écrire aux étudiants :
 > l'identité d'un appareil attesté, une seule porte d'écriture, les plafonds, la réputation, le modèle
@@ -325,7 +325,9 @@ certifié veut dire un verdict refusé : la raison est dans le journal de la fon
 
 ## Ce que Kylian doit créer pour Play Integrity
 
-Tant que ce n'est pas fait, **aucune contribution Android ne compte** : elles passent en retrait.
+**Les étapes 1 à 5 sont faites le 2026-12-25.** Un faux jeton rend désormais « 400, Integrity token cannot be
+decoded » au lieu de « 403, PERMISSION_DENIED » : le compte de service lit bien les jetons de l'application.
+Sans cette configuration, **aucune contribution Android ne compte** : elles passent en retrait.
 
 1. **Google Cloud** : un projet — celui de Firebase, déjà lié à l'application, convient —, où
    l'**API Play Integrity** s'active (*APIs and services* → *Enable APIs and services*).

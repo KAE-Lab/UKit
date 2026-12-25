@@ -5,8 +5,9 @@
 > ([7-D](../phase-7/7-d-la-mesure.md), [7-K](../phase-7/7-k-sortie-6-3.md)). Les définitions viennent des
 > pages des deux stores, lues ce jour-là : « App privacy details on the App Store » (Apple) et « Provide
 > information for Google Play's Data safety section » (Google). La politique à laquelle les deux fiches
-> renvoient est [PRIVACY.md](../../PRIVACY.md), sur `main` à la sortie. **Google est
-> saisie le 2026-12-25** ; Apple attend la connexion du propriétaire.
+> renvoient est [PRIVACY.md](../../PRIVACY.md), sur `main` à la sortie. **Les deux
+> sont saisies le 2026-12-25**, puis relues à l'écran : celle d'Apple est publiée, celle de Google part
+> en examen avec la version.
 
 ## Quand saisir
 
