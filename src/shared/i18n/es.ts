@@ -742,7 +742,6 @@ const es: TranslationDict = {
 	EPREUVE_BATIMENT: 'Edificio $-',
 	EPREUVE_SOURCE: 'Apogée',
 	EPREUVE_DANS_L_AGENDA: 'Examen: $-',
-	CARTE_EPREUVE: 'Examen a las $-, $-',
 	EPREUVES_DANS_LE_PLANNING: 'Exámenes',
 	EXAMENS_A_VENIR: 'próximos',
 	EXAMENS_ANONYMAT: 'n.º de anonimato',

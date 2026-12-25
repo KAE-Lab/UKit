@@ -742,7 +742,6 @@ const en = {
 	EPREUVE_BATIMENT: 'Building $-',
 	EPREUVE_SOURCE: 'Apogée',
 	EPREUVE_DANS_L_AGENDA: 'Exam: $-',
-	CARTE_EPREUVE: 'Exam at $-, $-',
 	EPREUVES_DANS_LE_PLANNING: 'Exams',
 	EXAMENS_A_VENIR: 'coming up',
 	EXAMENS_ANONYMAT: 'candidate no.',

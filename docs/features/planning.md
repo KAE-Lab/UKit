@@ -912,8 +912,8 @@ contour à sa couleur sur la carte (`CourseRow`), le type à sa couleur dans la 
 le point du bâtiment, sans géocoder, et ne porte ni « Ouvrir dans le calendrier » ni « Retirer ». **Une
 épreuve remplace les rangées de Celcat de la même UE aux mêmes heures** (`sansLesCoursDesEpreuves`,
 dans `fusionnerJour`), Celcat publiant certaines épreuves comme des cours « Examens ». Un jour passé
-montre ses épreuves comme ses cours. La carte du jour nomme celles du jour qui ne sont pas finies et
-se montre pour elles seules, le repère de la frise dit « épreuve dans … », et midi cherche près du
+montre ses épreuves comme ses cours. La carte du jour les compte à part des cours sans les nommer, la
+frise les montrant juste dessous ; le repère de la frise dit « épreuve dans … », et midi cherche près du
 bâtiment de l'épreuve qui suit (`sites`).
 
 **L'emploi du temps annonce aussi des épreuves**, à l'IUT par leur type (`DS_2h`), à Montaigne en tête de

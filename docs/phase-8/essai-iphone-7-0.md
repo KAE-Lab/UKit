@@ -127,7 +127,7 @@ une fois la ligne `bordeaux` republiée avec le widget : elle ne le nomme plus d
 - **La fiche** — toucher une épreuve. **ok** : « Épreuve », le jour, les heures, la salle, la place,
   « Apogée », la carte du bâtiment. **ko** : « Ouvrir dans le calendrier » ou une carte vide.
 - **Le Planning**, le jour d'une épreuve (ou l'horloge simulée du menu) : **ok** : la carte rouge à
-  contour, « épreuve dans … », la carte du jour qui la nomme. **ko** : l'épreuve comptée parmi les cours.
+  contour, « épreuve dans … », la carte du jour qui la compte à part. **ko** : l'épreuve comptée parmi les cours.
 - **L'agenda** (si la synchronisation est active) : **ok** : « Épreuve : … » dans le calendrier « UKit »,
   avec la salle en lieu ; l'interrupteur Réglages → Agenda → « Examens » coupé, elles en sortent au
   passage suivant. **ko** : elles y restent, ou le numéro d'anonymat apparaît dans les notes.

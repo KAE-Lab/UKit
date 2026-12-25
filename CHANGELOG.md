@@ -42,11 +42,11 @@ spécification dans `docs/phase-8/`.
   jour par carte, l'heure de début et de fin, la salle, la place, le numéro d'anonymat une fois, la carte
   du bâtiment au toucher ; daté hors ligne, et jamais « aucun examen » sur une page vide.
 - **Les épreuves dans le Planning**, versées d'office et marquées comme épreuves : jour et semaine, la
-  carte du jour qui les nomme, « épreuve dans 9 min », la synchronisation vers l'agenda, et un
+  carte du jour qui les compte à part, « épreuve dans 9 min », la synchronisation vers l'agenda, et un
   interrupteur « Examens » dans les Réglages, page Agenda. Une épreuve remplace les rangées « Examens »
   de Celcat de la même UE.
 - **À l'IUT et à Montaigne, les épreuves de l'emploi du temps se voient comme des épreuves** : un devoir
-  surveillé ou une « évaluation » prend le contour, la pastille et la place des examens dans la carte du
+  surveillé ou une « évaluation » prend le contour, la pastille et le compte des examens dans la carte du
   jour, au lieu de passer pour un cours.
 - **Les événements dans le Planning** : une annonce d'événement dit son jour, ses heures et son lieu,
   « Ajouter à mon planning » la pose dans la journée comme un calendrier du téléphone, et
