@@ -18,7 +18,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Reanimated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
 import { tokens } from '../theme/Theme';
-import { fonduDuBord } from './fondDOnglet';
+import { fonduDuBord } from './geometrieDuFond';
 
 /** La hauteur du fondu : assez pour qu'une ligne de texte s'y efface, pas assez pour manger une carte. */
 export const HAUTEUR_DU_FONDU = tokens.space.lg;

@@ -6,7 +6,7 @@
 
 import { expect, test } from 'vitest';
 
-import { compteurs, lundiDe } from './compteurs';
+import { compteurs, lundiDe } from './calculDesCompteurs';
 
 const MAINTENANT = new Date('2026-09-22T12:00:00+02:00');
 const OUVERTS = ['nouveau', 'en_attente'];

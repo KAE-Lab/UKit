@@ -1,7 +1,7 @@
 /**
  * Ce que la console lit d'un retour de l'application (phase 8, lot 3 ; docs/phase-8/3-formulaire.md) : le
  * contexte joint, en rangees lisibles, et les reponses d'un admin. Pur : joue par `npm test` a la racine
- * (natif.test.ts).
+ * (contexteDuRetour.test.ts).
  */
 
 export interface Rangee {

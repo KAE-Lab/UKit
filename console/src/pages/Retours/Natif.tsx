@@ -20,7 +20,7 @@ import { messageDErreur, traduire } from '../../lib/erreurs';
 import { cles } from '../../requetes/client';
 import { lienVers } from '../../routeur';
 import { supabase } from '../../supabase';
-import { lireReponses, rangeesDuContexte, reponseValide } from './natif';
+import { lireReponses, rangeesDuContexte, reponseValide } from './contexteDuRetour';
 
 const ESPACE = 'retours';
 const DUREE_DE_LIEN_S = 600;

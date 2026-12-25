@@ -20,7 +20,7 @@ import { classement, tauxAffiche } from '../../stats/annonces';
 import { formaterCompte } from '../../stats/formats';
 import { libelleDePeriode } from '../../stats/periode';
 import { csvDuRapport, DEFINITIONS, libelleDuCampus, rapport, type Rapport as DonneesDuRapport } from '../../stats/rapport';
-import { useAnnoncesNommees } from './annonces';
+import { useAnnoncesNommees } from './annoncesNommees';
 import { poserParams, useLignes, type Choix, type Lignes } from './choix';
 import { useNomDuCampus } from './libelles';
 import { TableDEntonnoir } from './TableDEntonnoir';
