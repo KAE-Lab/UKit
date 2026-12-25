@@ -382,6 +382,7 @@ const en = {
 	CARTE_N_TROUS: '$- gaps, $-',
 	CARTE_MIDI: 'Lunch',
 	CARTE_MIDI_AUCUN: 'No restaurant open within $- km',
+	CARTE_MIDI_INDISPONIBLE: 'Restaurants unavailable for now',
 	CARTE_CHANGE: '$-, was $-',
 	CARTE_RETIRE: 'Removed',
 	CARTE_JOURNEE: 'From $- to $-',

@@ -37,7 +37,9 @@ signalements du jour, le référentiel des bâtiments).
   seule teinte, celle du Planning, les cours superposés fondus et le passé estompé : les couleurs des
   cours y faisaient un rouge et un vert qui se lisaient comme un état (banc du 2026-11-25). Elle se
   montre à partir de deux éléments.
-- **Midi**, quand un trou de midi existe et n'est pas passé (section 2).
+- **Midi**, quand un trou de midi existe et n'est pas passé (section 2) : une rangée repliée par défaut,
+  la fenêtre et sa durée, qu'un toucher déplie sur les restaurants. Le choix est retenu d'un jour à
+  l'autre ([`repliDeMidi.ts`](../../src/features/Planning/services/repliDeMidi.ts), `planning-midi-deplie@1`).
 - **Les changements** du jour (section 3) : une rangée par cours, son intitulé et son heure, puis ce qui
   a changé. Un changement garde la carte, même la journée finie : c'est le seul endroit du jour où un
   cours retiré se lit, les bandeaux le taisent sous elle.
@@ -57,7 +59,8 @@ entières : elle défile avec la journée.
   et 14 h dure 45 minutes ou plus. La fenêtre proposée est cette part.
 - **Le lieu de référence** est le bâtiment du cours qui suit le trou, résolu comme la fiche de cours le
   résout ([`lieuxDuCours`](../../src/shared/locations/salles.ts), sorti de `CourseScreen` pour ce
-  second usage) et placé par le référentiel. Sans bâtiment placé, la rangée dit la fenêtre seule.
+  second usage) et placé par le référentiel. Sans bâtiment placé, la rangée dit la fenêtre seule et ne
+  se déplie pas.
 - **Un restaurant est proposé** s'il est à moins d'un kilomètre de ce bâtiment (Haversine, aucun
   service d'itinéraire), si ses horaires lus dans la source ([`creneauxDeService`](../../src/features/Campus/communaute/service.ts),
   la lecture du lot 2) ont un créneau qui recouvre la fenêtre d'au moins trente minutes un jour qu'il
@@ -74,8 +77,8 @@ entières : elle défile avec la journée.
 - **Le coût** : une lecture de la liste des restaurants, les signalements du jour et les états
   officiels (relus par curseur, comme la fiche), puis le menu des deux proposés ; gardés en mémoire
   une demi-heure (la liste avec sa région CROUS), partis seulement le jour même, quand un trou de midi
-  est à venir ou en cours, et en automatique : aucun geste ne les demande, et le disjoncteur les retient
-  quand l'hôte est en panne (7-C).
+  est à venir ou en cours et que la rangée est dépliée : repliée, la carte ne lit rien. La lecture reste
+  automatique pour qui la garde ouverte, et le disjoncteur la retient quand l'hôte est en panne (7-C).
 
 ### 3. Les changements détectés
 
@@ -113,6 +116,8 @@ entières : elle défile avec la journée.
 - **La carte ne répète pas la frise.** Le premier cours y est une heure, pas une carte ; le compte à
   rebours reste au repère de la frise. Ce qu'elle ajoute est ce que la frise ne montre pas d'un regard :
   la forme entière de la journée, midi, ce qui a changé.
+- **Midi est replié par défaut** (Kylian, 2026-12-25) : qui ne mange pas au CROUS n'a pas à voir deux
+  restaurants chaque matin, et qui les veut les ouvre une fois pour toutes.
 - **La distance part du bâtiment, pas de l'étudiant** : c'est là qu'il sera à midi, et la position n'est
   ni demandée ni lue par le Planning.
 - **Le premier plat principal** est celui de la catégorie dont le nom dit « plat » (« Plats », « Plat
@@ -208,7 +213,7 @@ ne paraît que sur une journée qui a quelque chose à montrer.
 - **Midi suppose un cours après le trou** : une journée qui finit à midi n'a pas de trou de midi.
 - **Un cours retiré ne se dit pas dans la vue semaine** : il n'y a plus de rangée où le marquer ; la vue
   jour le dit.
-- **Midi grandit à l'arrivée des restaurants** : la carte paraît avec la fenêtre, et les deux rangées
-  s'ajoutent quand la liste et les menus ont répondu ; la frise descend d'autant.
+- **Midi déplié grandit à l'arrivée des restaurants** : un indicateur tient la place pendant la lecture,
+  puis les deux rangées s'ajoutent ; la frise descend d'autant.
 - **Le compte des cours est celui de la source** : deux séries parallèles au même instant (un TD en
   deux salles) comptent pour deux, comme dans la vue semaine.

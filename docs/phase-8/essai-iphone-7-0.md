@@ -65,8 +65,8 @@ Le [protocole du lot 1](1-base-communautaire.md#le-protocole-sur-téléphone), e
 ## 3. Planning (lots 5 et 6)
 
 - **La carte du jour** en tête du Planning. **ok** : l'heure du premier et du dernier cours, la jauge
-  avec le trait de l'heure, « Midi » et deux restaurants avec leur distance au bâtiment, dans les deux
-  thèmes. **ko** : carte rognée, ombre absente, texte sous la barre d'état.
+  avec le trait de l'heure, « Midi » repliée ; un toucher montre deux restaurants avec leur distance au
+  bâtiment, et l'application rouverte la garde dépliée, dans les deux thèmes. **ko** : carte rognée, ombre absente, texte sous la barre d'état.
 - **L'événement** — Campus → l'annonce datée → **Ajouter à mon planning**. **ok** : l'`Alert` iOS
   « Suivre les événements du campus ? », deux boutons, puis l'événement dans le Planning jour et
   semaine, sa fiche avec **Retirer de mon planning**. **ko** : pas de dialogue, ou un dialogue qui ne se
