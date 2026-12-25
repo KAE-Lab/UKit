@@ -331,8 +331,8 @@ Tant que ce n'est pas fait, **aucune contribution Android ne compte** : elles pa
    l'**API Play Integrity** s'active (*APIs and services* → *Enable APIs and services*).
 2. **Play Console** → UKit → *Protected with Play* → Play Integrity API → *Get started* → **Link
    Cloud project**, ce projet. Le lien ouvre le relèvement du quota et les verdicts facultatifs.
-3. **Le numéro du projet** (pas son identifiant) dans `.env` et dans les variables EAS des trois
-   environnements, sous `PLAY_INTEGRITY_PROJET`, en visibilité *plaintext* : un numéro, pas un
+3. *Fait le 2026-12-25.* **Le numéro du projet** (pas son identifiant), celui de Firebase, dans `.env` et dans
+   les variables EAS des trois environnements, sous `PLAY_INTEGRITY_PROJET`, en visibilité *plaintext* : un numéro, pas un
    secret. L'application le lit à la construction : un build de la piste de test interne le porte.
 4. **Un compte de service** dans ce même projet, et sa clé JSON. La documentation de Google ne lui
    demande rien d'autre que d'appartenir au projet lié.

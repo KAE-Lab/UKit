@@ -227,22 +227,14 @@ de UKit. Ajouté : les épreuves de l'emploi du temps à l'IUT et à Montaigne
 (1 872 tests, console, `expo export` des deux plateformes). Pas vus, faute de source ouverte ce soir-là :
 Bordeaux INP avec un emploi du temps, le dossier de Bordeaux.
 
-**Ce qui reste avant la sortie de la 6.4**, les sept lots livrés :
+**Ce qui reste avant la sortie de la 6.4**, les sept lots livrés, la revue du propriétaire finie sur iPhone et
+la version passée à 6.4.0 le 2026-12-25 ([la marche complète](sortie-6-4.md)) :
 
-- **L'essai sur iPhone**, d'une demi-heure : [la liste](essai-iphone-6-4.md), examens compris.
-- **Le manifeste après le tag** : le Blueprint des examens entre au socle de la 6.4, et le manifeste
-  cesserait de l'annoncer aux versions 6.0 à 6.3 au publish suivant ([lot 8](8-examens-ecran-et-planning.md#limites-écrites)).
-- **Le chemin attesté**, jamais joué : App Attest sur un iPhone, Play
-  Integrity configuré par Kylian puis joué sur un build de la piste de test interne
-  ([lot 1](1-base-communautaire.md#le-protocole-sur-téléphone)), et son quota comparé à la croissance
-  visée. D'ici là, aucune contribution Android ne compte.
-- **Le passage sur iPhone** de toute la 6.4, points de 7-J compris : les lots 2 à 6 n'y ont jamais
-  été vus.
+- **Le chemin attesté** : App Attest réparé le 2026-12-25 (chaque iPhone recevait un 503), à revoir sur l'iPhone ;
+  Play Integrity à finir de configurer, puis à jouer sur un build de la piste de test interne
+  ([lot 1](1-base-communautaire.md#le-protocole-sur-téléphone)), son quota comparé à la croissance visée.
 - **Les appareils réels Android** : la barre de navigation sur un Android à trois boutons (le Galaxy
   A8), la fiche de notation sur la piste de test interne.
 - **La relecture juridique** de `PRIVACY.md`, des règles et des fiches
   ([ce qu'un juriste doit relire](fiches-des-stores.md#ce-quun-juriste-doit-relire)).
-- **Le numéro de version** (`version` d'[`app.config.ts`](../../app.config.ts) dit encore 6.3.2) et la
-  section « Non publié » du CHANGELOG datée, au moment de la release.
-- **À l'envoi** : `PRIVACY.md` porté sur `main` avant l'examen, les deux fiches saisies, puis, la 6.4
-  en ligne sur les deux stores, la [bascule du formulaire](3-formulaire.md).
+- **L'accord de publier**, puis les fiches des stores.
