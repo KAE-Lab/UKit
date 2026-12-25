@@ -5,8 +5,8 @@
 > ([7-D](../phase-7/7-d-la-mesure.md), [7-K](../phase-7/7-k-sortie-6-3.md)). Les définitions viennent des
 > pages des deux stores, lues ce jour-là : « App privacy details on the App Store » (Apple) et « Provide
 > information for Google Play's Data safety section » (Google). La politique à laquelle les deux fiches
-> renvoient est [PRIVACY.md](../../PRIVACY.md), sur `main` à la sortie. **Aucune n'est saisie** : c'est
-> au propriétaire de le faire, au moment dit plus bas.
+> renvoient est [PRIVACY.md](../../PRIVACY.md), sur `main` à la sortie. **Google est
+> saisie le 2026-12-25** ; Apple attend la connexion du propriétaire.
 
 ## Quand saisir
 
@@ -131,12 +131,12 @@ s'ouvre sur les réponses de la 6.3.1.
 | Type | Collected / Shared | Processed ephemerally? | Required or optional | Purposes |
 |---|---|---|---|---|
 | App interactions | **Collected** (inchangé) | No | **Optional** | **Analytics** |
-| Email address | **Collected** | No | **Optional** | **App functionality** |
+| Email address | **Collected** | No | **Optional** | **App functionality**, **Developer communications** (déjà déclaré) |
 | Photos | **Collected** | No | **Optional** | **App functionality** |
 | Other user-generated content | **Collected** | No | **Optional** | **App functionality** |
 | Other actions | **Collected** | No | **Optional** | **App functionality** |
 | Diagnostics | **Collected** | No | **Optional** | **Analytics** |
-| Device or other IDs | **Collected** | No | **Optional** | **App functionality**, **Fraud prevention, security, and compliance** |
+| Device or other IDs | **Collected** | No | **Optional** | **App functionality**, **Developer communications** (déjà déclaré, les notifications), **Fraud prevention, security, and compliance** |
 
    *Shared* reste décoché partout. *Diagnostics* va en *Analytics* parce que Google y range le
    diagnostic des bugs ; c'est l'usage du contexte d'un retour.

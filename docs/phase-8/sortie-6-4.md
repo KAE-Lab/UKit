@@ -17,8 +17,12 @@
 ## Publier
 
 1. Dater la section « Non publié » du [CHANGELOG](../../CHANGELOG.md) en `[6.4.0]`.
-2. Avancer `main` sur `prochaine-version` : l'avance est directe, `main` est déjà dans la branche.
-   `PRIVACY.md` et la console partent avec elle, donc avant l'examen des stores.
+2. Avancer `main` sur `prochaine-version`. GitHub n'accepte sur `main` qu'un historique sans fusion, dont
+   les trois contrôles (Application, Console, Sondes) sont déjà verts, et `prochaine-version` porte des
+   fusions. Donc une branche de sortie : `git worktree add -b sortie-6.4 <dossier> prochaine-version`, puis
+   `git rebase -X theirs origin/main` dedans, vérifier que `git diff prochaine-version` est vide, pousser la
+   branche, attendre sa CI, et pousser `sortie-6.4:main`. `PRIVACY.md` et la console partent avec elle, donc
+   avant l'examen des stores.
 3. Depuis `main`, `npm run blueprints:publish -- --dry-run` (attendu : `ukit.portail.bordeaux.examens` 4,
    seul), puis sans `--dry-run`.
 4. La ligne `bordeaux` seule, répétée en transaction annulée
