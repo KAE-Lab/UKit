@@ -4,11 +4,10 @@
  * en minutes depuis minuit ; le composant dessine (CarteDuJour.tsx).
  *
  * La carte ne repete pas la frise : elle dit la forme entiere de la journee — du premier debut a la
- * derniere fin, les cours sur une jauge, les trous —, le trou de midi, l'epreuve du jour et ce qui a
- * change. Elle se tait un jour sans element, une journee finie, et une journee sans trou, quand rien n'a
- * change et qu'aucune epreuve ne vient : la frise dit deja tout de celle-la. Un changement la garde,
- * journee finie comprise ; une epreuve a venir aussi (lot 8 : le jour d'une epreuve, c'est elle qu'on
- * cherche).
+ * derniere fin, les cours sur une jauge, les trous —, le trou de midi et ce qui a change. Une epreuve s'y
+ * compte sans s'y nommer : sa carte a contour rouge est juste dessous (Kylian, 2026-12-25). Elle se tait
+ * un jour sans element, une journee finie, et une journee sans trou, quand rien n'a change : la frise dit
+ * deja tout de celle-la. Un changement la garde, journee finie comprise.
  */
 
 import type { Changement } from './changements';
@@ -20,17 +19,8 @@ export interface ElementDuJour {
     readonly endtime: string;
     readonly source?: 'telephone';
     readonly journeeEntiere?: boolean;
-    /** Une epreuve, d'Apogee (lot 8) ou de l'emploi du temps : la carte la nomme. */
+    /** Une epreuve, d'Apogee (lot 8) ou de l'emploi du temps : la carte la compte a part. */
     readonly epreuve?: string;
-    readonly subject?: string;
-    readonly lieu?: string;
-    readonly natures?: Readonly<Record<string, string>>;
-}
-
-/** Une epreuve du jour qui n'est pas finie, telle que la carte la nomme. */
-export interface EpreuveDuJour extends Plage {
-    readonly intitule: string;
-    readonly lieu: string | null;
 }
 
 /** Un ecart entre deux elements qui merite son nom : en dessous, c'est une pause, que la frise cote. */
@@ -52,11 +42,6 @@ function plagesDe<T extends ElementDuJour>(elements: readonly T[]): { element: T
         plages.push({ element, plage: { debut, fin } });
     }
     return plages.sort((a, b) => a.plage.debut - b.plage.debut || a.plage.fin - b.plage.fin);
-}
-
-/** La salle d'une epreuve de l'emploi du temps, qui n'a pas de `lieu` : la ligne que sa source nomme ainsi. */
-function salleNommee({ natures }: ElementDuJour): string | null {
-    return Object.entries(natures ?? {}).find(([, nature]) => nature === 'salle')?.[0] ?? null;
 }
 
 /** Les plages fondues quand elles se recouvrent ; deux cours qui se touchent restent deux. */
@@ -112,8 +97,6 @@ export interface ModeleDeLaCarte {
     readonly nombreDEpreuves: number;
     readonly trous: readonly Plage[];
     readonly dureeDesTrous: number;
-    /** Les epreuves du jour qui ne sont pas finies, dans l'ordre. */
-    readonly epreuves: readonly EpreuveDuJour[];
     readonly changements: readonly Changement[];
 }
 
@@ -141,11 +124,8 @@ export function composerLaCarte(
         segments: occupees(plages.map(({ plage }) => plage)),
         maintenant: minute >= debut && minute < fin ? minute : null,
     };
-    const epreuves = plages
-        .filter(({ element, plage }) => element.epreuve !== undefined && plage.fin > minute)
-        .map(({ element, plage }) => ({ ...plage, intitule: element.subject ?? '', lieu: element.lieu ?? salleNommee(element) }));
-    // Une journee d'un bloc, sans rien de change ni d'epreuve, la frise la dit deja juste dessous (banc du 2026-11-25).
-    if (changements.length === 0 && epreuves.length === 0 && (jauge === null || trous.length === 0)) return null;
+    // Une journee d'un bloc, sans rien de change, la frise la dit deja juste dessous (banc du 2026-11-25).
+    if (changements.length === 0 && (jauge === null || trous.length === 0)) return null;
 
     return {
         jauge,
@@ -153,7 +133,6 @@ export function composerLaCarte(
         nombreDEpreuves: plages.filter(({ element }) => element.epreuve !== undefined).length,
         trous,
         dureeDesTrous: trous.reduce((total, trou) => total + trou.fin - trou.debut, 0),
-        epreuves,
         changements,
     };
 }

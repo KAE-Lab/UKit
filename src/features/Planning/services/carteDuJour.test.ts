@@ -7,8 +7,8 @@ import type { Changement } from './changements';
 import { minutesDe } from './frise';
 
 const h = (heure: string) => minutesDe(heure) as number;
-const el = (starttime: string, endtime: string, morceaux: { source?: 'telephone'; journeeEntiere?: boolean; epreuve?: string; subject?: string; lieu?: string } = {}) => ({ starttime, endtime, ...morceaux });
-const epreuve = (starttime: string, endtime: string) => el(starttime, endtime, { source: 'telephone', epreuve: `4TIN305EX@${starttime}`, subject: 'Programmation fonctionnelle', lieu: 'Amphi A28 IMPAIR' });
+const el = (starttime: string, endtime: string, morceaux: { source?: 'telephone'; journeeEntiere?: boolean; epreuve?: string } = {}) => ({ starttime, endtime, ...morceaux });
+const epreuve = (starttime: string, endtime: string) => el(starttime, endtime, { source: 'telephone', epreuve: `4TIN305EX@${starttime}` });
 const journee = [el('08:00', '10:00'), el('10:15', '12:00'), el('13:30', '15:30'), el('16:30', '17:30')];
 const retire: Changement = { genre: 'retire', cours: { id: 'x', sujet: 'Anglais', type: 'TD', debut: '10:15', fin: '12:00', salle: '' } };
 
@@ -23,11 +23,10 @@ describe('trousDuJour', () => {
 });
 
 describe('composerLaCarte', () => {
-    it('nomme une epreuve de l\'emploi du temps avec sa salle, sans la compter comme un cours', () => {
-        const ds = { ...el('14:00', '16:00', { epreuve: 'uid-1', subject: 'Devoir surveillé' }), natures: { 'Mme MARTIN': 'enseignant', 'Salle 105': 'salle' } };
-        const carte = composerLaCarte([el('08:00', '10:00'), ds], h('07:00'), []);
-        expect(carte).toMatchObject({ nombreDeCours: 1, nombreDEpreuves: 1 });
-        expect(carte?.epreuves).toEqual([{ debut: h('14:00'), fin: h('16:00'), intitule: 'Devoir surveillé', lieu: 'Salle 105' }]);
+    it('compte une epreuve a part des cours, d Apogee comme de l emploi du temps', () => {
+        const ds = el('14:00', '16:00', { epreuve: 'uid-1' });
+        expect(composerLaCarte([el('08:00', '10:00'), ds], h('07:00'), [])).toMatchObject({ nombreDeCours: 1, nombreDEpreuves: 1 });
+        expect(composerLaCarte([epreuve('09:00', '10:30'), epreuve('14:00', '16:00')], h('07:00'), [])).toMatchObject({ nombreDeCours: 0, nombreDEpreuves: 2 });
     });
 
     it('dit la journee : ses bornes, ses segments, ses cours et ses trous', () => {
@@ -61,24 +60,13 @@ describe('composerLaCarte', () => {
         expect(composerLaCarte([el('08:00', '10:00'), el('10:15', '12:00')], h('07:00'), [])).toBeNull();
     });
 
-    it('nomme l epreuve du jour, seule dans la journee comme au milieu des cours, tant qu elle n est pas finie', () => {
-        expect(composerLaCarte([epreuve('14:00', '15:00')], h('09:00'), [])).toMatchObject({
-            jauge: null,
-            nombreDeCours: 0,
-            nombreDEpreuves: 1,
-            epreuves: [{ debut: h('14:00'), fin: h('15:00'), intitule: 'Programmation fonctionnelle', lieu: 'Amphi A28 IMPAIR' }],
-        });
-        // Une journee sans trou se tait d'habitude ; une epreuve la garde, sans compter parmi les cours.
-        const avecCours = composerLaCarte([el('08:00', '10:00'), el('10:15', '12:00'), epreuve('12:15', '13:45')], h('07:00'), []);
-        expect(avecCours?.nombreDeCours).toBe(2);
-        expect(avecCours?.epreuves).toHaveLength(1);
-        // En cours, elle se nomme encore ; finie, elle ne se nomme plus.
-        expect(composerLaCarte([epreuve('14:00', '15:00')], h('14:30'), [])?.epreuves).toHaveLength(1);
-        expect(composerLaCarte([el('08:00', '10:00'), el('10:15', '12:00'), epreuve('08:30', '09:30')], h('10:00'), [])).toBeNull();
+    it('ne parle pas pour une epreuve seule, ni dans une journee sans trou : la frise la montre juste dessous', () => {
+        expect(composerLaCarte([epreuve('14:00', '15:00')], h('09:00'), [])).toBeNull();
+        expect(composerLaCarte([el('08:00', '10:00'), el('10:15', '12:00'), epreuve('12:15', '13:45')], h('07:00'), [])).toBeNull();
     });
 
     it('dit un cours retire meme la journee finie, ou sans plage horaire', () => {
-        expect(composerLaCarte(journee, h('18:00'), [retire])).toMatchObject({ jauge: null, trous: [], epreuves: [], changements: [retire] });
+        expect(composerLaCarte(journee, h('18:00'), [retire])).toMatchObject({ jauge: null, trous: [], changements: [retire] });
         expect(composerLaCarte([el('', '', { journeeEntiere: true })], h('09:00'), [retire])?.changements).toEqual([retire]);
     });
 

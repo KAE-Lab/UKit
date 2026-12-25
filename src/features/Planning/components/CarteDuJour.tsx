@@ -5,9 +5,9 @@
  * journee en jauge — les plages occupees dans la teinte du Planning, le passe estompe, les trous en
  * creux, l'heure d'un trait —, puis le compte des cours et des trous. Dessous, midi, replie jusqu'au
  * toucher : la fenetre du trou, puis deux restaurants au plus (MidiDuJour.tsx). Puis ce qui a
- * change depuis la derniere lecture. Le jour d'une epreuve d'Apogee (lot 8), elle passe avant midi :
- * son heure, son intitule, sa salle — la carte se montre pour elle seule s'il le faut. Aucune phrase qui explique, aucun point lumineux : le seul rond est
- * le point de ton de l'attente, celui de la fiche du restaurant.
+ * change depuis la derniere lecture. Une epreuve se compte, sans rangee a elle : la frise la montre deja
+ * juste dessous. Aucune phrase qui explique, aucun point lumineux : le seul rond est le point de ton de
+ * l'attente, celui de la fiche du restaurant.
  *
  * Elle se tait quand elle n'a rien a dire (carteDuJour.ts) ; la surface est celle des cartes de cours.
  */
@@ -21,10 +21,8 @@ import { tokens, toneColor, type AppThemeType } from '../../../shared/theme/Them
 import { Icon } from '../../../shared/ui/Icon';
 import { useOuManger } from '../hooks/useOuManger';
 import { avantEcrit, intituleDe, type Changement } from '../services/changements';
-import { composerLaCarte, type EpreuveDuJour, type ModeleDeLaCarte } from '../services/carteDuJour';
-import { couleurDeCours, encreDeCours } from '../services/couleurDeCours';
-import { COULEUR_DES_EPREUVES } from '../../../shared/examens';
-import { formaterDuree, formaterHeure, formaterPlage } from '../services/frise';
+import { composerLaCarte, type ModeleDeLaCarte } from '../services/carteDuJour';
+import { formaterDuree, formaterHeure } from '../services/frise';
 import { trouDeMidi } from '../services/ouManger';
 import type { PlanningEvent } from '../services/PlanningAssembly';
 import { useMidiDeplie } from '../services/repliDeMidi';
@@ -79,39 +77,6 @@ function LaJournee({ modele, minute, theme }: { modele: ModeleDeLaCarte; minute:
                 <Text style={[styles.petit, tokens.texte.chiffres, { color: theme.fontSecondary }]}>{cours}</Text>
                 {trous !== null ? <Text style={[styles.petit, tokens.texte.chiffres, { color: theme.fontSecondary }]}>{trous}</Text> : null}
             </View>
-        </View>
-    );
-}
-
-/**
- * Les epreuves du jour qui ne sont pas finies : « Epreuve 14:00–15:00 », sa duree, puis l'intitule et la
- * salle, au gabarit de midi. L'icone prend l'encre de la couleur des epreuves, celle de leur carte.
- */
-function Epreuves({ epreuves, premiere, theme }: { epreuves: readonly EpreuveDuJour[]; premiere: boolean; theme: AppThemeType }) {
-    const encre = encreDeCours(couleurDeCours(theme.courses, COULEUR_DES_EPREUVES), theme.eventBackground);
-    return (
-        <View style={[styles.section, premiere ? styles.premiereSection : { borderTopColor: theme.border }]}>
-            {epreuves.map((epreuve) => (
-                <View
-                    key={`${epreuve.debut}-${epreuve.intitule}`}
-                    style={styles.epreuve}
-                    accessible
-                    accessibilityLabel={[Translator.get('CARTE_EPREUVE', formaterHeure(epreuve.debut), epreuve.intitule), epreuve.lieu].filter(Boolean).join(', ')}
-                >
-                    <View style={styles.rangee}>
-                        <View style={styles.titreDeSection}>
-                            <Icon icon={{ name: 'calendar-check-outline' }} size={ICONE} color={encre} />
-                            <Text style={[styles.libelle, { color: theme.font }]}>{Translator.get('EPREUVE')}</Text>
-                            <Text style={[styles.libelle, tokens.texte.chiffres, { color: theme.font }]}>{formaterPlage(epreuve.debut, epreuve.fin)}</Text>
-                        </View>
-                        <Text style={[styles.petit, tokens.texte.chiffres, { color: theme.fontSecondary }]}>{formaterDuree(epreuve.fin - epreuve.debut)}</Text>
-                    </View>
-                    <View style={styles.sousLaRangee}>
-                        <Text style={[styles.sujet, { color: theme.font }]}>{epreuve.intitule}</Text>
-                        {epreuve.lieu !== null ? <Text style={[styles.petit, { color: theme.fontSecondary }]}>{epreuve.lieu}</Text> : null}
-                    </View>
-                </View>
-            ))}
         </View>
     );
 }
@@ -178,7 +143,6 @@ export function CarteDuJour({ horaires, changements, jour, theme, navigation }: 
     return (
         <View style={[styles.carte, { backgroundColor: theme.eventBackground, borderColor: theme.contourDeCarte }]}>
             <LaJournee modele={modele} minute={minute} theme={theme} />
-            {modele.epreuves.length > 0 ? <Epreuves epreuves={modele.epreuves} premiere={modele.jauge === null} theme={theme} /> : null}
             {midiAVenir && midi !== null ? <Midi fenetre={midi.fenetre} etat={ouManger} deplie={deplie} theme={theme} navigation={navigation} /> : null}
             {modele.changements.length > 0 ? <Changements changements={modele.changements} theme={theme} /> : null}
         </View>

@@ -124,14 +124,15 @@ la joint au téléphone et au campus, jour par jour, sans réseau.
   pas un autre rendez-vous. La racine du code les relie, `4TMA301U` et `4TMA301EX`
   ([`sansLesCoursDesEpreuves`](../../src/shared/examens/projection.ts)) ; dans le Planning comme dans
   l'agenda.
-- **Un jour passé montre ses épreuves**, comme ses cours ; « à venir » se décide à l'écran, dans la carte
-  du jour et dans l'agenda.
+- **Un jour passé montre ses épreuves**, comme ses cours ; « à venir » se décide à l'écran et dans
+  l'agenda.
 
 ### 5. La carte du jour et la frise
 
-La carte nomme les épreuves du jour qui ne sont pas finies, avant midi : « Épreuve 14:00–15:00 », sa
-durée, l'intitulé, la salle. Une épreuve la garde même sur une journée sans trou ; le compte dit
-« 2 épreuves » à côté des cours. Le repère de l'heure dit « épreuve dans 9 min ». Midi cherche où manger
+La carte compte les épreuves à part des cours (« 1 cours, 2 épreuves ») et ne les nomme pas : leur heure,
+leur intitulé et leur salle sont sur la carte à contour rouge, juste dessous. Elle les nommait, et se
+montrait pour une épreuve seule, jusqu'à la revue de Kylian du 2026-12-25 : « ça fait un peu doublon ».
+Le repère de l'heure dit « épreuve dans 9 min ». Midi cherche où manger
 près du bâtiment de l'épreuve qui suit, que la page déclare (`sites`).
 
 ### 6. Le réglage et l'agenda

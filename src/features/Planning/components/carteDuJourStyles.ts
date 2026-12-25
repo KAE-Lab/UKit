@@ -69,18 +69,6 @@ export const styles = StyleSheet.create({
         paddingTop: tokens.space.sm,
         gap: tokens.space.sm,
     },
-    // Seule en tete de la carte (une journee sans jauge), la section n'a rien a separer au-dessus d'elle.
-    premiereSection: {
-        borderTopWidth: 0,
-        paddingTop: 0,
-    },
-    epreuve: {
-        gap: tokens.space.xxs,
-    },
-    sousLaRangee: {
-        paddingLeft: ICONE + tokens.space.sm,
-        gap: tokens.space.xxs,
-    },
     rangee: {
         flexDirection: 'row',
         alignItems: 'center',
