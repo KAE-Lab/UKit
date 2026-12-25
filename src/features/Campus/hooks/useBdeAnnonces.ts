@@ -25,6 +25,8 @@ export interface BdeAnnoncesState {
     readonly annonces: BdeAnnonce[];
     /** Absent quand tout va bien. Sa presence est ce qui distingue une panne d'une liste vide. */
     readonly failure: UkitFailure | undefined;
+    /** Rien a montrer d'apres la derniere lecture, celle d'une ouverture precedente comprise. */
+    readonly aucuneConnue: boolean;
     /** L'attente visible : rien a montrer encore. */
     readonly loading: boolean;
     /** Une lecture est en vol, visible ou non — ce que le tirer-pour-rafraichir attend. */
@@ -35,6 +37,8 @@ export interface BdeAnnoncesState {
 export function useBdeAnnonces(revision = 0): BdeAnnoncesState {
     const [annonces, setAnnonces] = useState<BdeAnnonce[]>([]);
     const [failure, setFailure] = useState<UkitFailure | undefined>(undefined);
+    // Un echec n'y touche pas : la derniere liste connue, vide ou non, reste ce qu'on sait.
+    const [aucuneConnue, setAucuneConnue] = useState<boolean>(() => BdeService.aucuneConnue());
     const [loading, setLoading] = useState<boolean>(true);
     const [enCours, setEnCours] = useState<boolean>(true);
     // Un numero plutot qu'un appel direct : la lecture reste dans l'effet, donc un nouvel essai
@@ -67,6 +71,7 @@ export function useBdeAnnonces(revision = 0): BdeAnnoncesState {
                 } else {
                     setAnnonces(resultat.annonces);
                     aQuelqueChose.current = resultat.annonces.length > 0;
+                    setAucuneConnue(resultat.annonces.length === 0);
                     setFailure(undefined);
                 }
                 setLoading(false);
@@ -89,5 +94,5 @@ export function useBdeAnnonces(revision = 0): BdeAnnoncesState {
     const retry = useCallback(() => setEssai((e) => ({ numero: e.numero + 1, geste: true })), []);
     useRetourAuPremierPlan(() => setEssai((e) => ({ numero: e.numero + 1, geste: false })));
 
-    return { annonces, failure, loading, enCours, retry };
+    return { annonces, failure, aucuneConnue, loading, enCours, retry };
 }

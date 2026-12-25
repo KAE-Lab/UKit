@@ -65,6 +65,21 @@ describe('la publication', () => {
         expect(lues.map((l) => l.ok === true && l.lignes)).toEqual(SECTIONS.map((nom) => base[nom]));
     });
 
+    test('la derniere lecture se connait sans attendre, et une panne n’y touche pas', async () => {
+        const premier = await relancer();
+        expect(premier.dernieresLignes('annonces')).toBeNull();
+        base.annonces = [];
+        await premier.lireLaSection('annonces');
+        expect(premier.dernieresLignes('annonces')).toEqual([]);
+
+        // Relancee hors ligne : le disque suffit a savoir qu'il n'y avait rien.
+        vi.advanceTimersByTime(60 * 60_000);
+        enPanne = true;
+        const relance = await relancer();
+        expect((await relance.lireLaSection('annonces')).ok).toBe(false);
+        expect(relance.dernieresLignes('annonces')).toEqual([]);
+    });
+
     test('une reouverture dans le quart d’heure ne lit rien, une suivante n’envoie que des empreintes', async () => {
         await (await relancer()).lireLaSection('batiments');
         vi.advanceTimersByTime(14 * 60_000);

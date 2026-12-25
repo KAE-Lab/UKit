@@ -18,7 +18,8 @@
 import type { UkitFailure } from '../../../shared/aetherius';
 import { ordonner } from '../../../shared/annonces/ordre';
 import { contexteDeCiblage, estCible } from '../../../shared/ciblage';
-import { lireLaSection } from '../../../shared/publication';
+import { dernieresLignes, lireLaSection } from '../../../shared/publication';
+import type { AnnonceRow } from '../../../shared/supabase';
 import { maintenant } from '../../../shared/services/Temps';
 import { appliquerVisuel } from '../../../shared/visuels';
 import { avecImage, estValide, projeterAnnonce, type BdeAnnonce } from './BdeMapping';
@@ -38,6 +39,15 @@ export type { BdeAnnonce } from './BdeMapping';
 export type BdeAnnoncesResult =
     | { readonly ok: true; readonly annonces: BdeAnnonce[] }
     | { readonly ok: false; readonly failure: UkitFailure };
+
+/** Celles que cet appareil voit a cet instant : ni expirees, ni ciblees ailleurs. */
+function visibles(lignes: readonly AnnonceRow[], instant: Date): BdeAnnonce[] {
+    const contexte = contexteDeCiblage();
+    return lignes
+        .map(projeterAnnonce)
+        .map((annonce) => avecImage(annonce, appliquerVisuel('annonce', annonce.id, annonce.image_url)))
+        .filter((annonce) => estValide(annonce, instant) && estCible(annonce.ciblage, contexte));
+}
 
 const BdeService = {
     /**
@@ -67,16 +77,20 @@ const BdeService = {
         // `maintenant()` suit la simulation de date : c'est ce qui rend une annonce expiree
         // verifiable sans attendre son echeance (docs/qualite.md).
         const now = maintenant();
-        const contexte = contexteDeCiblage();
-        const visibles = lecture.lignes
-            .map(projeterAnnonce)
-            .map((annonce) => avecImage(annonce, appliquerVisuel('annonce', annonce.id, annonce.image_url)))
-            .filter((annonce) => estValide(annonce, now) && estCible(annonce.ciblage, contexte));
         // Ordonner apres les filtres, et au meme instant : la rotation tourne chaque groupe de
         // « l'heure modulo sa taille », et le panneau de la console (console/src/pages/Annonces/
         // visibles.ts) ordonne lui aussi ce qui reste une fois la visibilite et le ciblage appliques.
         // Ordonner avant changerait la taille des groupes, donc l'ordre.
-        return { ok: true, annonces: ordonner(visibles, now, (annonce) => annonce.ordre) };
+        return { ok: true, annonces: ordonner(visibles(lecture.lignes, now), now, (annonce) => annonce.ordre) };
+    },
+
+    /**
+     * La derniere lecture ne portait-elle aucune annonce pour cet appareil ? Connu sans attendre : le
+     * tableau de bord n'ouvre pas une section pour la retirer aussitot. Faux tant que rien n'a ete lu.
+     */
+    aucuneConnue: (): boolean => {
+        const lignes = dernieresLignes('annonces');
+        return lignes !== null && visibles(lignes, maintenant()).length === 0;
     },
 
     /**

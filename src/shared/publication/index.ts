@@ -80,6 +80,14 @@ export async function lireLaSection<N extends NomDeSection>(nom: N, force = fals
     return { ok: true, lignes: (lecture.etat.sections[nom]?.lignes ?? []) as readonly LignesDeSection[N][] };
 }
 
+/**
+ * Les lignes de la derniere lecture, sans attendre ni rien demander ; `null` tant qu'aucune n'est connue.
+ * De quoi savoir, avant le reseau, si une section aura quelque chose a montrer.
+ */
+export function dernieresLignes<N extends NomDeSection>(nom: N): readonly LignesDeSection[N][] | null {
+    return (connu?.sections[nom]?.lignes ?? null) as readonly LignesDeSection[N][] | null;
+}
+
 /** L'empreinte du manifeste des Blueprints, ou `null` quand on ne la connait pas : il faut alors le lire. */
 export async function empreinteDuManifeste(): Promise<string | null> {
     const lecture = await lire(false);
