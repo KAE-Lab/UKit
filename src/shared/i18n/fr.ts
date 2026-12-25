@@ -392,6 +392,7 @@ const fr: TranslationDict = {
 	CARTE_N_TROUS: '$- trous, $-',
 	CARTE_MIDI: 'Midi',
 	CARTE_MIDI_AUCUN: 'Aucun restaurant ouvert à moins de $- km',
+	CARTE_MIDI_INDISPONIBLE: 'Restaurants indisponibles pour l’instant',
 	CARTE_CHANGE: '$-, avant $-',
 	CARTE_RETIRE: 'Retiré',
 	CARTE_JOURNEE: 'De $- à $-',

@@ -925,8 +925,8 @@ filtres, carte de la salle.
 
 Le [lot 6 de la phase 8](../phase-8/6-intelligence.md) pose en tête de la frise, aujourd'hui et dans la
 vue des favoris, la [carte du jour](../../src/features/Planning/components/CarteDuJour.tsx) : la journée
-en jauge et ses trous, le trou de midi et les restaurants ouverts près du bâtiment du cours suivant, ce
-qui a changé depuis la dernière lecture. Elle se tait sur une journée sans trou où rien n'a changé.
+en jauge et ses trous, le trou de midi et, si on le déplie, les restaurants ouverts près du bâtiment du
+cours suivant, ce qui a changé depuis la dernière lecture. Elle se tait sur une journée sans trou où rien n'a changé.
 
 **Les changements se détectent à la lecture**, toutes sources : chaque lecture fraîche des favoris, jour
 ou semaine, se compare à la base gardée dans `planning-lectures@1`

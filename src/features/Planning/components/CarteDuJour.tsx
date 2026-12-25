@@ -3,9 +3,8 @@
  *
  * **Un instrument, pas un resume ecrit.** L'heure du premier cours en grand et celle de la fin, la
  * journee en jauge — les plages occupees dans la teinte du Planning, le passe estompe, les trous en
- * creux, l'heure d'un trait —, puis le compte des cours et des trous. Dessous, midi :
- * la fenetre du trou et deux restaurants au plus, chacun avec ce qui le fait proposer (la distance au
- * batiment du cours suivant, le creneau de son service ou l'attente signalee, le plat). Puis ce qui a
+ * creux, l'heure d'un trait —, puis le compte des cours et des trous. Dessous, midi, replie jusqu'au
+ * toucher : la fenetre du trou, puis deux restaurants au plus (MidiDuJour.tsx). Puis ce qui a
  * change depuis la derniere lecture. Le jour d'une epreuve d'Apogee (lot 8), elle passe avant midi :
  * son heure, son intitule, sa salle — la carte se montre pour elle seule s'il le faut. Aucune phrase qui explique, aucun point lumineux : le seul rond est
  * le point de ton de l'attente, celui de la fiche du restaurant.
@@ -14,38 +13,24 @@
  */
 
 import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Reanimated from 'react-native-reanimated';
+import { Text, View } from 'react-native';
 import moment from 'moment';
 
-import Translator, { type TranslationKey } from '../../../shared/i18n/Translator';
+import Translator from '../../../shared/i18n/Translator';
 import { tokens, toneColor, type AppThemeType } from '../../../shared/theme/Theme';
 import { Icon } from '../../../shared/ui/Icon';
-import { PointDeCouleur } from '../../../shared/ui/PointDeCouleur';
-import { useEnfoncement } from '../../../shared/ui/useEnfoncement';
-import { formaterDistance } from '../../Campus/services/distance';
-import { libelleLisible } from '../../Campus/services/CrousMapping';
 import { useOuManger } from '../hooks/useOuManger';
 import { avantEcrit, intituleDe, type Changement } from '../services/changements';
 import { composerLaCarte, type EpreuveDuJour, type ModeleDeLaCarte } from '../services/carteDuJour';
 import { couleurDeCours, encreDeCours } from '../services/couleurDeCours';
 import { COULEUR_DES_EPREUVES } from '../../../shared/examens';
-import { formaterDuree, formaterHeure } from '../services/frise';
-import { RAYON_DE_MIDI_KM, trouDeMidi } from '../services/ouManger';
-import type { Suggestion } from '../services/OuMangerService';
+import { formaterDuree, formaterHeure, formaterPlage } from '../services/frise';
+import { trouDeMidi } from '../services/ouManger';
 import type { PlanningEvent } from '../services/PlanningAssembly';
+import { useMidiDeplie } from '../services/repliDeMidi';
+import { ICONE, styles } from './carteDuJourStyles';
 import { useMinuteDuJour } from './Frise';
-
-const HAUTEUR_DE_JAUGE = 8;
-/** Le trait de l'heure deborde la jauge d'un cran de chaque cote : il se lit sans cacher les segments. */
-const HAUTEUR_DU_TRAIT = HAUTEUR_DE_JAUGE + tokens.space.sm;
-const ICONE = 16;
-
-type Navigation = { navigate: (route: string, params?: object) => void } | undefined;
-
-function plage(debut: number, fin: number): string {
-    return `${formaterHeure(debut)}–${formaterHeure(fin)}`;
-}
+import { Midi, type Navigation } from './MidiDuJour';
 
 function Jauge({ jauge, minute, theme }: { jauge: NonNullable<ModeleDeLaCarte['jauge']>; minute: number; theme: AppThemeType }) {
     const duree = jauge.fin - jauge.debut;
@@ -98,76 +83,6 @@ function LaJournee({ modele, minute, theme }: { modele: ModeleDeLaCarte; minute:
     );
 }
 
-function Proposition({ suggestion, theme, navigation }: { suggestion: Suggestion; theme: AppThemeType; navigation: Navigation }) {
-    const { restaurant, attente, plat } = suggestion;
-    const distance = formaterDistance(suggestion.distanceKm, Translator.getLanguage());
-    const service = plage(suggestion.service.debut, suggestion.service.fin);
-    const motDAttente = attente === null ? null : Translator.get(`SIGNAL_RESTAURANT_ATTENTE_${attente.valeur.toUpperCase()}` as TranslationKey);
-    const nomDuPlat = plat === null ? null : plat.recommande ? Translator.get('SIGNAL_PLAT_RECOMMANDE', libelleLisible(plat.nom)) : libelleLisible(plat.nom);
-    const enfoncement = useEnfoncement();
-    return (
-        <Pressable
-            onPressIn={enfoncement.onPressIn}
-            onPressOut={enfoncement.onPressOut}
-            onPress={() => navigation?.navigate('CrousMenu', {
-                restaurantId: restaurant.id,
-                restaurantName: restaurant.title,
-                location: { lat: restaurant.lat, lng: restaurant.lon },
-                openingLines: restaurant.openingLines,
-            })}
-            accessibilityRole="button"
-            accessibilityLabel={[restaurant.title, distance, motDAttente ?? service, nomDuPlat].filter(Boolean).join(', ')}
-        >
-            <Reanimated.View style={[styles.proposition, enfoncement.style]}>
-                <View style={styles.corps}>
-                    <View style={styles.rangee}>
-                        <Text numberOfLines={1} style={[styles.nom, { color: theme.font }]}>{restaurant.title}</Text>
-                        <Text style={[styles.petit, tokens.texte.chiffres, { color: theme.font }]}>{distance}</Text>
-                    </View>
-                    <View style={styles.rangee}>
-                        <Text numberOfLines={1} style={[styles.plat, { color: theme.fontSecondary }]}>{nomDuPlat ?? ''}</Text>
-                        {attente !== null && motDAttente !== null ? (
-                            <View style={styles.attente}>
-                                <PointDeCouleur couleur={toneColor(theme, attente.ton)} />
-                                <Text style={[styles.petit, { color: attente.enRetrait ? theme.fontSecondary : theme.font }]}>{motDAttente}</Text>
-                            </View>
-                        ) : (
-                            <Text style={[styles.petit, tokens.texte.chiffres, { color: theme.fontSecondary }]}>{service}</Text>
-                        )}
-                    </View>
-                </View>
-                <Icon icon={{ name: 'chevron-right' }} size={ICONE} color={theme.fontTertiary} />
-            </Reanimated.View>
-        </Pressable>
-    );
-}
-
-function Midi({ fenetre, etat, theme, navigation }: {
-    fenetre: { debut: number; fin: number };
-    etat: ReturnType<typeof useOuManger>;
-    theme: AppThemeType;
-    navigation: Navigation;
-}) {
-    return (
-        <View style={[styles.section, { borderTopColor: theme.border }]}>
-            <View style={styles.rangee} accessible accessibilityLabel={`${Translator.get('CARTE_MIDI')}, ${plage(fenetre.debut, fenetre.fin)}`}>
-                <View style={styles.titreDeSection}>
-                    <Icon icon={{ name: 'silverware-fork-knife' }} size={ICONE} color={theme.fontSecondary} />
-                    <Text style={[styles.libelle, { color: theme.font }]}>{Translator.get('CARTE_MIDI')}</Text>
-                    <Text style={[styles.libelle, tokens.texte.chiffres, { color: theme.font }]}>{plage(fenetre.debut, fenetre.fin)}</Text>
-                </View>
-                <Text style={[styles.petit, tokens.texte.chiffres, { color: theme.fontSecondary }]}>{formaterDuree(fenetre.fin - fenetre.debut)}</Text>
-            </View>
-            {etat.etat === 'pret' && etat.suggestions.map((suggestion) => (
-                <Proposition key={suggestion.restaurant.id} suggestion={suggestion} theme={theme} navigation={navigation} />
-            ))}
-            {etat.etat === 'pret' && etat.suggestions.length === 0 ? (
-                <Text style={[styles.petit, styles.aucun, { color: theme.fontTertiary }]}>{Translator.get('CARTE_MIDI_AUCUN', RAYON_DE_MIDI_KM)}</Text>
-            ) : null}
-        </View>
-    );
-}
-
 /**
  * Les epreuves du jour qui ne sont pas finies : « Epreuve 14:00–15:00 », sa duree, puis l'intitule et la
  * salle, au gabarit de midi. L'icone prend l'encre de la couleur des epreuves, celle de leur carte.
@@ -187,7 +102,7 @@ function Epreuves({ epreuves, premiere, theme }: { epreuves: readonly EpreuveDuJ
                         <View style={styles.titreDeSection}>
                             <Icon icon={{ name: 'calendar-check-outline' }} size={ICONE} color={encre} />
                             <Text style={[styles.libelle, { color: theme.font }]}>{Translator.get('EPREUVE')}</Text>
-                            <Text style={[styles.libelle, tokens.texte.chiffres, { color: theme.font }]}>{plage(epreuve.debut, epreuve.fin)}</Text>
+                            <Text style={[styles.libelle, tokens.texte.chiffres, { color: theme.font }]}>{formaterPlage(epreuve.debut, epreuve.fin)}</Text>
                         </View>
                         <Text style={[styles.petit, tokens.texte.chiffres, { color: theme.fontSecondary }]}>{formaterDuree(epreuve.fin - epreuve.debut)}</Text>
                     </View>
@@ -255,144 +170,17 @@ export function CarteDuJour({ horaires, changements, jour, theme, navigation }: 
     const modele = useMemo(() => (minute === null ? null : composerLaCarte(horaires, minute, changements)), [horaires, minute, changements]);
     // Midi ne se dit plus une fois le trou passe : la carte ne parle que de ce qui vient.
     const midiAVenir = midi !== null && minute !== null && minute < midi.fenetre.fin;
-    const ouManger = useOuManger(midi, minute, midiAVenir && modele !== null);
+    // Replie, midi ne lit rien : la recherche part au toucher.
+    const deplie = useMidiDeplie();
+    const ouManger = useOuManger(midi, minute, deplie && midiAVenir && modele !== null);
 
     if (modele === null || minute === null) return null;
     return (
         <View style={[styles.carte, { backgroundColor: theme.eventBackground, borderColor: theme.contourDeCarte }]}>
             <LaJournee modele={modele} minute={minute} theme={theme} />
             {modele.epreuves.length > 0 ? <Epreuves epreuves={modele.epreuves} premiere={modele.jauge === null} theme={theme} /> : null}
-            {midiAVenir && midi !== null ? <Midi fenetre={midi.fenetre} etat={ouManger} theme={theme} navigation={navigation} /> : null}
+            {midiAVenir && midi !== null ? <Midi fenetre={midi.fenetre} etat={ouManger} deplie={deplie} theme={theme} navigation={navigation} /> : null}
             {modele.changements.length > 0 ? <Changements changements={modele.changements} theme={theme} /> : null}
         </View>
     );
 }
-
-const styles = StyleSheet.create({
-    // La surface des cartes de cours (CourseRow) : la carte du jour est un element de la meme frise.
-    carte: {
-        marginHorizontal: tokens.space.md,
-        marginTop: tokens.space.xs,
-        marginBottom: tokens.space.sm,
-        padding: tokens.space.md,
-        gap: tokens.space.sm,
-        borderRadius: tokens.radius.lg,
-        borderWidth: StyleSheet.hairlineWidth,
-        ...tokens.shadow.sm,
-    },
-    bornes: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'baseline',
-    },
-    fin: {
-        fontSize: tokens.fontSize.md,
-        fontWeight: tokens.fontWeight.medium,
-    },
-    zoneDeJauge: {
-        height: HAUTEUR_DU_TRAIT,
-        justifyContent: 'center',
-        marginVertical: tokens.space.xxs,
-    },
-    jauge: {
-        height: HAUTEUR_DE_JAUGE,
-        borderRadius: tokens.radius.pill,
-        overflow: 'hidden',
-    },
-    segment: {
-        position: 'absolute',
-        top: 0,
-        bottom: 0,
-        // Deux cours qui se suivent restent deux : un filet de la couleur de la carte les separe.
-        borderRightWidth: tokens.space.xxs,
-    },
-    // Un cours passe s'estompe, comme sa carte dans la frise (CourseRow).
-    passe: {
-        opacity: 0.5,
-    },
-    trait: {
-        position: 'absolute',
-        top: 0,
-        bottom: 0,
-        width: tokens.space.xxs,
-        marginLeft: -tokens.space.xxs / 2,
-        borderRadius: tokens.radius.pill,
-    },
-    petit: {
-        fontSize: tokens.fontSize.sm,
-    },
-    section: {
-        borderTopWidth: StyleSheet.hairlineWidth,
-        paddingTop: tokens.space.sm,
-        gap: tokens.space.sm,
-    },
-    // Seule en tete de la carte (une journee sans jauge), la section n'a rien a separer au-dessus d'elle.
-    premiereSection: {
-        borderTopWidth: 0,
-        paddingTop: 0,
-    },
-    epreuve: {
-        gap: tokens.space.xxs,
-    },
-    sousLaRangee: {
-        paddingLeft: ICONE + tokens.space.sm,
-        gap: tokens.space.xxs,
-    },
-    rangee: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: tokens.space.sm,
-    },
-    titreDeSection: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: tokens.space.sm,
-        flexShrink: 1,
-    },
-    libelle: {
-        fontSize: tokens.fontSize.md,
-        fontWeight: tokens.fontWeight.semibold,
-    },
-    sujet: {
-        flexShrink: 1,
-        fontSize: tokens.fontSize.md,
-    },
-    proposition: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: tokens.space.sm,
-        minHeight: 44,
-        paddingLeft: ICONE + tokens.space.sm,
-    },
-    corps: {
-        flex: 1,
-        gap: tokens.space.xxs,
-    },
-    nom: {
-        flexShrink: 1,
-        fontSize: tokens.fontSize.md,
-        fontWeight: tokens.fontWeight.medium,
-    },
-    plat: {
-        flexShrink: 1,
-        fontSize: tokens.fontSize.sm,
-    },
-    attente: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: tokens.space.xs,
-    },
-    changement: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: tokens.space.sm,
-    },
-    // L'icone s'aligne sur la premiere ligne, celle de l'intitule.
-    iconeDeChangement: {
-        marginTop: tokens.space.xxs,
-    },
-    aucun: {
-        paddingLeft: ICONE + tokens.space.sm,
-    },
-});

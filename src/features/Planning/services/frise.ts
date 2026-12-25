@@ -156,3 +156,8 @@ export function formaterHeure(minutes: number): string {
     const m = minutes % 60;
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
+
+/** Une plage en minutes depuis minuit, ecrite `HH:mm–HH:mm`. */
+export function formaterPlage(debut: number, fin: number): string {
+    return `${formaterHeure(debut)}–${formaterHeure(fin)}`;
+}
