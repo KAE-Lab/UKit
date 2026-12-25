@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import moment from 'moment';
 
-import { heureDuCreneau, jourDuFournisseur } from './bandeauDeCases';
+import { heureDuCreneau, jourDuFournisseur } from './datesDesCases';
 
 describe('jourDuFournisseur', () => {
     it('lit la date en heure locale, sans glisser au jour precedent', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { echecLisible, lireReponses, rangeesDuContexte, reponseValide } from './natif';
+import { echecLisible, lireReponses, rangeesDuContexte, reponseValide } from './contexteDuRetour';
 
 describe('le contexte joint d\'un retour de l\'application', () => {
     test('chaque bloc garde se lit, dans l\'ordre de l\'ecran ; un bloc retire manque', () => {

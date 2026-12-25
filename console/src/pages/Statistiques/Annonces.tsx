@@ -14,7 +14,7 @@ import { ErreurDeLecture } from '../../composants/ui/ErreurDeLecture';
 import { parJour, serieAffichee, variation } from '../../stats/agregats';
 import { classement, entonnoir, entonnoirParCampus, IMPRESSION, protegerLesLignes, tauxDAction, tauxDOuverture } from '../../stats/annonces';
 import { joursDe } from '../../stats/periode';
-import { useAnnoncesNommees } from './annonces';
+import { useAnnoncesNommees } from './annoncesNommees';
 import { baseDeComparaison, lienDeStatistiques, paramsCommuns, poserParams, useLignes, type Choix } from './choix';
 import { useNomDuCampus } from './libelles';
 import { TableDEntonnoir } from './TableDEntonnoir';
@@ -37,7 +37,7 @@ function useVueDesAnnonces(choix: Choix, choisie: string | null) {
                 actions: variation(courant.actions, precedent.actions, avant),
             },
             parJour: serieAffichee(jours, parJour(lignes.courantes, IMPRESSION, jours, (m) => garder(m.cle))),
-            // Les petites cases seulement : choisir une annonce redonne ses chiffres exacts (annonces.ts).
+            // Les petites cases seulement : choisir une annonce redonne ses chiffres exacts (annoncesNommees.ts).
             classement: protegerLesLignes(classement(lignes.courantes), { secondaire: false }),
             parCampus: protegerLesLignes([...entonnoirParCampus(lignes.courantes, garder)].map(([cle, e]) => ({ cle, ...e })), { secondaire: false }),
         };

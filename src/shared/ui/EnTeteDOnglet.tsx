@@ -22,7 +22,7 @@ import { Extrapolation, interpolate, useDerivedValue, type SharedValue } from 'r
 import { tokens, type AppThemeType } from '../theme/Theme';
 import { FondDOnglet } from './FondDOnglet';
 import { FonduDeBord, HAUTEUR_DU_FONDU } from './FonduDeBord';
-import type { OngletAFond } from './fondDOnglet';
+import type { OngletAFond } from './geometrieDuFond';
 
 /** La hauteur de la rangee du titre. */
 export const HAUTEUR_DE_LA_BARRE = 56;

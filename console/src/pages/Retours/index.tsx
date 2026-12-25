@@ -14,7 +14,7 @@ import { SANS_FILTRE, useTout } from '../../requetes/useListe';
 import { ETATS_OUVERTS, RETOURS } from '../../schema/tables/retours';
 import { naviguer, useRoute } from '../../routeur';
 import { BlocDeCompteurs } from './Compteurs';
-import { compteurs, type RetourLeger } from './compteurs';
+import { compteurs, type RetourLeger } from './calculDesCompteurs';
 import { FicheDeRetour } from './Fiche';
 
 const COLONNES_LEGERES = 'id,recu_le,nature,etat,campus';

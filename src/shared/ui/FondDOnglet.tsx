@@ -17,7 +17,7 @@ import { StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { type AppThemeType } from '../theme/Theme';
-import { fondDeHauteur, GEOMETRIE_DU_FOND, voileDuFond, type OngletAFond } from './fondDOnglet';
+import { fondDeHauteur, GEOMETRIE_DU_FOND, voileDuFond, type OngletAFond } from './geometrieDuFond';
 
 export interface FondDOngletProps {
     theme: AppThemeType;

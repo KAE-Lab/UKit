@@ -9,7 +9,7 @@
  * la page ; l'ecran pose le fondu sous lui (`FonduDeBord`).
  *
  * Il tient lui-meme sa liste : la case choisie se recentre, et un recentrage qui echoue avant la mesure
- * se rejoue une fois. Ce que les cases lisent (dates, heures) vit dans `bandeauDeCases.ts`, teste.
+ * se rejoue une fois. Ce que les cases lisent (dates, heures) vit dans `datesDesCases.ts`, teste.
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -19,7 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tokens, type AppThemeType } from '../theme/Theme';
 import Translator from '../i18n/Translator';
 import { CaseDuRuban, TAILLE_DE_CASE } from './CaseDuRuban';
-import { heureDuCreneau, jourDuFournisseur } from './bandeauDeCases';
+import { heureDuCreneau, jourDuFournisseur } from './datesDesCases';
 import { HAUTEUR_DE_BARRE_POUSSEE } from '../navigation/NavHelpers';
 
 const ECART = tokens.space.xs;

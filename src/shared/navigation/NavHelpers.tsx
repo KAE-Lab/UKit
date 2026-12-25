@@ -10,7 +10,7 @@ import Translator from '../i18n/Translator';
 import { HeaderButton, HEADER_BUTTON_ICON, HEADER_BUTTON_SIZE } from '../ui/HeaderButton';
 import style, { propsLibelleBouton, tokens } from '../theme/Theme';
 import { LinearGradient } from 'expo-linear-gradient';
-import { fonduDuBord } from '../ui/fondDOnglet';
+import { fonduDuBord } from '../ui/geometrieDuFond';
 import { HAUTEUR_DU_FONDU } from '../ui/FonduDeBord';
 import { Icon } from '../ui/Icon';
 

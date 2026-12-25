@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { fondDeHauteur, fonduDuBord, GEOMETRIE_DU_FOND, voileDuFond } from './fondDOnglet';
+import { fondDeHauteur, fonduDuBord, GEOMETRIE_DU_FOND, voileDuFond } from './geometrieDuFond';
 import { PALETTES } from '../theme/palettes';
 
 describe('fond d un onglet', () => {

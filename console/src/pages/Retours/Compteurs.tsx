@@ -3,7 +3,7 @@
  * nature, par campus demande, et les huit dernieres semaines.
  */
 
-import type { Compteurs } from './compteurs';
+import type { Compteurs } from './calculDesCompteurs';
 import { ETATS_DE_RETOUR, NATURES_DE_RETOUR } from '../../schema/tables/retours';
 import { BoutonNu } from '../../composants/ui/BoutonNu';
 import { SqueletteBloc } from '../../composants/ui/Squelette';

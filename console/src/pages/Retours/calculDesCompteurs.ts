@@ -3,7 +3,7 @@
  * les huit dernieres. Calcules dans la console sur une lecture legere de toutes les lignes — la
  * regle de la base, ni vue ni fonction qui calcule (docs/backend.md).
  *
- * Pur : joue par `npm test` a la racine du depot (compteurs.test.ts).
+ * Pur : joue par `npm test` a la racine du depot (calculDesCompteurs.test.ts).
  */
 
 export const NOMBRE_DE_SEMAINES = 8;
