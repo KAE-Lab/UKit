@@ -17,8 +17,10 @@ const RACINE = join(ICI, '../../..');
 test('chaque paquet de deno.json est epingle a la version exacte de package.json', () => {
     const deno = JSON.parse(readFileSync(join(ICI, 'deno.json'), 'utf8')) as { imports: Record<string, string> };
     const paquet = JSON.parse(readFileSync(join(RACINE, 'package.json'), 'utf8')) as { devDependencies: Record<string, string> };
-    for (const [nom, cible] of Object.entries(deno.imports)) {
-        expect(cible).toBe(`npm:${nom}@${paquet.devDependencies[nom]}`);
+    for (const [specifier, cible] of Object.entries(deno.imports)) {
+        // `@portee/paquet/sous/chemin` : le sous-chemin se garde des deux cotes, la version est au paquet.
+        const [, nom, chemin] = /^((?:@[^/]+\/)?[^/]+)(\/.*)?$/.exec(specifier) ?? [];
+        expect(cible).toBe(`npm:${nom}@${paquet.devDependencies[nom]}${chemin ?? ''}`);
         expect(paquet.devDependencies[nom]).toMatch(/^\d+\.\d+\.\d+$/);
     }
 });

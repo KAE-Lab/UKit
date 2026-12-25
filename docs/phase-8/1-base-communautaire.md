@@ -209,8 +209,14 @@ le contenu publié par l'utilisateur et l'identifiant d'appareil propre à l'app
   ligne à tout le parc.
 - **Les paquets de la fonction se résolvent deux fois** — `deno.json` en production, `node_modules`
   sous vitest — et [`deno-imports.test.ts`](../../supabase/functions/communaute/deno-imports.test.ts)
-  garde les versions égales. `cborg` 7.0.0, `@peculiar/x509` 3.1.0 et `reflect-metadata` 0.2.2, que
-  la seconde exige, sont des dépendances de développement : rien n'en part dans l'application.
+  garde les versions égales. `cborg` 7.0.0, `@peculiar/x509` 3.1.0, `reflect-metadata` 0.2.2, que
+  la seconde exige, et `@noble/curves` 2.5.2 sont des dépendances de développement : rien n'en part dans l'application.
+- **Les signatures des certificats d'Apple passent par `@noble/curves`** : l'intermédiaire signe en P-384
+  sur un condensat SHA-256, ce que le WebCrypto de Deno refuse (« Not implemented ») et que celui de Node
+  accepte. Jusqu'au 2026-12-25, chaque iPhone recevait un 503 et contribuait sans attestation, tests verts.
+  `npm run test:deno`, que `npm test` joue à sa suite, vérifie depuis l'attestation d'un vrai iPhone sous Deno ; après un
+  déploiement, la même, envoyée à la fonction avec un défi frais, doit rendre 401 `attestation` (sa
+  feuille date de 2020), jamais 503.
 - **La base garde la confiance, pas l'état** : plafonds, réputation et poids sont des gardes, comme
   `est_editeur()` ; aucune fonction ne calcule ce que l'écran affiche.
 - **Les dates d'un appareil ne disent que le jour**, et celle d'un vote le jour de Paris : une heure
@@ -360,8 +366,8 @@ Un build de production fait ensuite la preuve, sur la piste de test interne.
   comptent sans verrou commun. De même, deux confirmations simultanées de deux voix différentes d'un
   même auteur peuvent lui valoir deux points le même jour.
 - **L'assemblage de la fonction** (`index.ts` : l'ordre de l'admission, le verdict sous plafond, le
-  jeton de vote, la reprise d'un interblocage) n'a pas de test unitaire, Deno n'étant pas joué par
-  `npm test` ; il se juge par les sondes de l'API publique après chaque déploiement.
+  jeton de vote, la reprise d'un interblocage) n'a pas de test unitaire (`npm run test:deno` ne joue
+  que la vérification App Attest) ; il se juge par les sondes de l'API publique après chaque déploiement.
 - **Une lecture qui trouverait plus de mille lignes au même instant** s'arrêterait à la première page :
   aucune écriture de la fonction n'en produit, une ligne par transaction.
 - **Le reçu App Attest** et sa mesure de risque ne sont pas lus.

@@ -412,7 +412,8 @@ npx --yes supabase@2.117.0 functions deploy communaute --project-ref owiksddeqcy
 Changer `COMMUNAUTE_SECRET` périme les défis en cours ; change les empreintes du jour, ce qui remet à
 zéro les comptes par adresse de la journée — leurs plafonds valent double ce jour-là ; et change les
 jetons de vote, ce qui rouvre le vote d'un sondage en cours. À ne faire qu'en cas de fuite. Le typage se vérifie avec le `deno.json` de la fonction, qui épingle ses paquets :
-`npx --yes deno check --no-lock --config supabase/functions/communaute/deno.json supabase/functions/communaute/index.ts`.
+`npx --yes deno check --no-lock --node-modules-dir=none --config supabase/functions/communaute/deno.json supabase/functions/communaute/index.ts supabase/functions/communaute/appattest.deno.ts`.
+`npm run test:deno` joue ensuite la vérification App Attest sous le moteur de la fonction.
 
 **La recette**, [`recettes/communaute.sql`](recettes/communaute.sql), se joue en transaction annulée,
 avec la migration avant sa poussée, seule ensuite ; elle pose ses propres réglages et ses propres

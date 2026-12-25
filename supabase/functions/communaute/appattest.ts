@@ -6,14 +6,16 @@
  * Le CBOR et les certificats passent par deux bibliotheques eprouvees, `cborg` et `@peculiar/x509` ;
  * ce module ne fait que les controles du protocole. Il tourne sous Deno — la fonction `communaute`
  * resout ces paquets par son `deno.json` — et sous Node, ou vitest les trouve en dependances de
- * developpement : aucun import relatif, aucune API propre a l'un des deux, WebCrypto pour le reste.
- * `deno-imports.test.ts` garde les versions des deux cotes egales.
+ * developpement : aucun import relatif, aucune API propre a l'un des deux, WebCrypto pour le reste,
+ * sauf les signatures des certificats (`CRYPTO_DES_CERTIFICATS`). `deno-imports.test.ts` garde les
+ * versions des deux cotes egales, et `appattest.deno.ts` joue la verification sous Deno.
  *
  * Le module de l'application (`@expo/app-integrity`) hache lui-meme le defi : l'appareil signe
  * `SHA-256(utf8(defi))`, et la verification refait ce hachage sur le texte recu.
  */
 
 import 'reflect-metadata';
+import { p384 } from '@noble/curves/nist.js';
 import { AsnEcSignatureFormatter, X509Certificate } from '@peculiar/x509';
 import { decode } from 'cborg';
 
@@ -162,6 +164,24 @@ export interface Attestation {
     readonly racine?: string;
 }
 
+/**
+ * De quoi verifier la signature d'un certificat d'Apple. Son intermediaire signe la feuille d'une cle
+ * P-384 sur un condensat SHA-256, un couple que le WebCrypto de Deno refuse (« Not implemented ») et
+ * que celui de Node accepte : aucun iPhone ne s'enregistrait en production, tests verts. La courbe
+ * passe donc par `@noble/curves`, la meme des deux cotes ; toute autre courbe est refusee.
+ */
+const CRYPTO_DES_CERTIFICATS = {
+    subtle: {
+        importKey: crypto.subtle.importKey.bind(crypto.subtle),
+        async verify(algorithme: EcdsaParams, cle: CryptoKey, signature: BufferSource, donnees: BufferSource): Promise<boolean> {
+            if ((cle.algorithm as EcKeyAlgorithm).namedCurve !== 'P-384') return false;
+            const condensat = new Uint8Array(await crypto.subtle.digest(algorithme.hash, donnees));
+            const point = new Uint8Array(await crypto.subtle.exportKey('raw', cle));
+            return p384.verify(new Uint8Array(signature as ArrayBuffer), condensat, point, { prehash: false, lowS: false });
+        },
+    },
+} as unknown as Crypto;
+
 /** La chaine de l'attestation : la feuille signee par l'intermediaire, lui par la racine epinglee. */
 async function feuilleDeLaChaine(chaine: readonly Uint8Array[], racinePem: string, maintenant: Date): Promise<X509Certificate> {
     let feuille: X509Certificate;
@@ -175,8 +195,8 @@ async function feuilleDeLaChaine(chaine: readonly Uint8Array[], racinePem: strin
         throw new RefusAppAttest('certificat_illisible');
     }
     // Chacun dans sa periode de validite, a l'instant de la verification.
-    const valide = await intermediaire.verify({ publicKey: racine, date: maintenant })
-        && await feuille.verify({ publicKey: intermediaire, date: maintenant });
+    const valide = await intermediaire.verify({ publicKey: racine, date: maintenant }, CRYPTO_DES_CERTIFICATS)
+        && await feuille.verify({ publicKey: intermediaire, date: maintenant }, CRYPTO_DES_CERTIFICATS);
     if (!valide) throw new RefusAppAttest('chaine');
     return feuille;
 }

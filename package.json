@@ -13,6 +13,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "posttest": "npm run test:deno",
+    "test:deno": "npx --yes deno@2.1.4 run --config supabase/functions/communaute/deno.json --no-lock --node-modules-dir=none --allow-read --allow-env supabase/functions/communaute/appattest.deno.ts",
     "parity": "node tools/parity/run.mjs",
     "pdfjs:vendor": "node tools/pdfjs/vendor.mjs",
     "blueprints:publish": "node tools/publish-blueprints.mjs",
@@ -100,6 +102,7 @@
   "devDependencies": {
     "@commitlint/cli": "^21.2.2",
     "@commitlint/config-conventional": "^21.2.2",
+    "@noble/curves": "2.5.2",
     "@peculiar/x509": "3.1.0",
     "@types/react": "~19.2.14",
     "@typescript-eslint/eslint-plugin": "^8.70.0",
