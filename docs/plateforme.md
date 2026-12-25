@@ -234,6 +234,24 @@ npm run build:ios         # eas build -p ios --profile preview
 `cli.appVersionSource: "remote"` : c'est **EAS qui fait autorité sur le numéro de build**, pas les
 `versionCode` du fichier de configuration.
 
+### Sur un Mac, dans le simulateur, sans EAS
+
+Il faut Xcode avec la plateforme iOS, et CocoaPods. Le dossier `ios/` se régénère à chaque fois :
+
+```bash
+export APP_VARIANT=development SENTRY_DISABLE_AUTO_UPLOAD=true
+npx expo prebuild -p ios --clean
+cd ios && xcodebuild -workspace UKitDev.xcworkspace -scheme UKitDev -configuration Release \
+  -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 18 Pro' ARCHS=arm64 build
+```
+
+- `prebuild` réécrit les scripts `android` et `ios` de `package.json` en `expo run:…` : à rétablir
+  avant de commiter.
+- **Xcode 27 exige le cycle de vie par scènes** : le SDK 57 ne l'emploie que sur demande
+  (`enableSceneSupport` d'`expo-build-properties`, dans `app.config.ts`), le SDK 58 d'office
+  ([la note d'Expo](https://github.com/expo/fyi/blob/main/ios-scene-lifecycle.md)). Vérifié le 2026-12-25
+  avec Xcode 27.3 sur iOS 27.3 : ouverture, retour d'arrière-plan, cartes dans les deux thèmes.
+
 ### Expo Go ne sert plus, et il faut savoir pourquoi
 
 > Écrit le 2026-09-04, quand le projet était en SDK 54. Depuis la montée [6.1.x-A](phase-6/6-1-x-a-montee-du-socle.md)
