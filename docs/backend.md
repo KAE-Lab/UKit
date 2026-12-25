@@ -657,6 +657,29 @@ le 23 novembre. PostgREST en fait 99,5 %. La cause : à chaque ouverture, l'appl
 C'est corrigé, pour la 7.0 et sans release pour les 6.x ([ci-dessus](#ce-que-coûte-une-ouverture)).
 **Décidé le même jour : quitter le Pro au plus vite.**
 
+**Projection du 2026-12-25, sur le mois le plus chargé.** Le relevé ci-dessus partait d'un jour creux : le pic est à
+33 261 ouvertures le 23 novembre, et la pire fenêtre de trente jours en compte 432 144 (du 19 novembre au
+18 décembre, table `mesures`). Avec 5 000 appareils par jour, une borne haute (3 078 jetons push), et le poids
+mesuré de chaque réponse, en Go par mois :
+
+| | Egress | Egress en cache | Journaux | Journaux en « Errors Only » |
+|---|---|---|---|---|
+| Quota gratuit | 5 | 5 | 1 | 1 |
+| 6.3 avant le 23 décembre | 5,7 | 1,8 | 7,4 | 0,8 |
+| 6.3 avec son cache | 2,0 | 2,3 | 4,3 | 0,8 |
+| Version suivante | 1,2 | 2,0 | **2,4** | 0,3 |
+
+- **Les journaux sont le quota qui dépasse**, et le seul. Supabase compte ce que ses services écrivent
+  ([Logs Ingest](https://supabase.com/docs/guides/platform/manage-your-usage/log-ingestion)), environ 2 Ko par
+  requête, quoi qu'elle rende ; la taille est estimée sur les journaux relus, le tableau Usage fait foi. Remède
+  sans release : **Project Settings, General, Logs, « Errors Only »** (en bêta, derrière un *feature preview*).
+  Le stockage et les fonctions restent journalisés. À vérifier après le passage au gratuit : la page ne dit
+  pas si le réglage y est offert. On y perd le détail des requêtes réussies ; le remettre sur « All » le temps d'une mesure.
+- **Les signalements sont ce qui grandit le plus vite** : chaque appareil relit ceux du jour, environ 50 octets
+  pièce une fois compressés. Cent par jour ajoutent 0,4 Go par mois, cinq cents 1,9 Go.
+- **Le reste est loin des limites** : 26 Mo de base sur 500, 1,3 Mo de fichiers sur 1 Go, un seul compte, un seul projet.
+- **Un changement de forfait ouvre un nouveau cycle** : la consommation du Pro ne compte pas dans le premier mois gratuit.
+
 **La phrase de décision d'origine était fausse.** Elle disait : « La bande passante est celle qui se
 rapprochera la première, et le calcul est simple : un visuel d'annonce de 200 Ko servi à chaque
 ouverture de l'onglet Campus. Quand on s'en approchera, la réponse est un cache applicatif des annonces,
