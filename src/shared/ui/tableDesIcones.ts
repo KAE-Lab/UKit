@@ -121,6 +121,7 @@ import UserSearch from 'lucide-react-native/icons/user-search';
 import Users from 'lucide-react-native/icons/users';
 import Utensils from 'lucide-react-native/icons/utensils';
 import UtensilsCrossed from 'lucide-react-native/icons/utensils-crossed';
+import Wrench from 'lucide-react-native/icons/wrench';
 import X from 'lucide-react-native/icons/x';
 
 export interface EntreeDIcone {
@@ -257,6 +258,7 @@ export const ICONES_COMMUNITY: Partial<Record<keyof typeof MaterialCommunityIcon
     'trash-can-outline': entree(Trash2),
     'walk': entree(Footprints),
     'web': entree(Globe),
+    'wrench-outline': entree(Wrench),
 };
 
 export const ICONES_MATERIAL: Partial<Record<keyof typeof MaterialIcons.glyphMap, EntreeDIcone>> = {
