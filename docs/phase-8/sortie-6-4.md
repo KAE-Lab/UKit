@@ -1,8 +1,9 @@
 # La sortie de la 6.4
 
 > **Préparée le 2026-12-25, publiée sur accord du propriétaire donné le même jour.** Les gestes se font dans
-> cet ordre. Faits ce jour-là : `main`, les Blueprints, la ligne `bordeaux`, les deux fiches, et la version
-> iPhone 6.4.0 (20) **envoyée en examen**, sortie automatique après acceptation. Android suit son build.
+> cet ordre. Faits ce jour-là : `main`, les Blueprints, la ligne `bordeaux`, les deux fiches, et les deux
+> versions **envoyées en examen** le soir même, iPhone 6.4.0 (20) et Android 6.4.0 (562, à tout le parc). Chacune
+> sort d'elle-même une fois acceptée.
 
 ## Avant
 
@@ -33,7 +34,9 @@
    iOS part vers App Store Connect ; Android arrive en brouillon dans la production de la Play Console.
 6. Les deux [fiches de confidentialité](fiches-des-stores.md), puis l'envoi en examen des deux côtés. App Store
    Connect demande pour chaque build le chiffrement employé : « None of the algorithms mentioned above »,
-   comme aux builds 13 à 18. L'application n'a que le HTTPS du système, des empreintes et du hasard.
+   comme aux builds 13 à 18. L'application n'a que le HTTPS du système, des empreintes et du hasard. Côté
+   Google, le brouillon attend ses notes entre `<fr-FR>` et `</fr-FR>`, puis *Next*, *Save*, et l'envoi se fait
+   depuis *Publishing overview*.
 
 ## Après
 
@@ -43,6 +46,13 @@
 - **Avant février 2027** : la Play Console demande au compte KAE Lab de déclarer son statut de commerçant
   (*Declare your trader status*, sur l'accueil). Sans réponse, Google retire l'application. C'est une
   déclaration du propriétaire.
+- **Avant février 2027 aussi** : Android vitals classe la 6.3.2 en « Bad behavior » pour l'usage mémoire, et la
+  6.4.0 a la même note. R8 n'est pas activé : 31 Mo de code non optimisé, pour un seuil de 25 % qui vaut dès
+  10 Mo ([la règle](https://developer.android.com/google/play/vitals/code-optimization)). La suite que Google
+  donne après cette date n'est pas écrite sur la page. À faire dans la version suivante, par
+  `expo-build-properties`, et à essayer sur un vrai Android : R8 peut retirer du code utile.
+- **La déclaration *Advertising ID*** de la Play Console dit que l'application s'en sert ; le manifeste n'a pas
+  la permission `AD_ID`. À corriger dans *App content*. Elle ne bloque pas une version.
 - **Deux jours après** : la page Usage de Supabase, ligne « Logs Ingest ».
 - **Le retour au plan gratuit**, une fois la 6.4 installée ([les chiffres](../backend.md)).
 
