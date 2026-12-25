@@ -28,10 +28,12 @@ réellement publiques, ont un style trop chargé pour une bannière de fiche. Le
 
 ## Fonctionnement
 
-`generateMapHtml(markers, theme, zoom)` produit une page HTML complète, injectée dans la WebView via
+`generateMapHtml(markers, theme, zoom, sombre)`, dans
+[`pageDeCarte.ts`](../src/shared/map/pageDeCarte.ts), produit une page HTML complète, injectée dans la WebView via
 `source={{ html }}`. La page :
 
-- charge MapLibre GL 4.7.1 depuis `unpkg.com` (CSS et JS) ;
+- charge MapLibre GL 5.24.2 depuis `unpkg.com` (CSS et JS), **sous empreinte** (`integrity`) : la WebView
+  refuse un fichier qui n'est pas, à l'octet près, celui du paquet npm ;
 - instancie une carte sur le style `https://tiles.openfreemap.org/styles/positron`, centrée sur le
   **premier marqueur** — l'appelant exprime son zoom en niveaux Leaflet (16 par défaut, 17 sur la
   fiche de cours) et le générateur retranche le cran d'écart de MapLibre, pour que la bascule de
@@ -42,7 +44,8 @@ réellement publiques, ont un style trop chargé pour une bannière de fiche. Le
   Positron est calibré pour un grand écran, et ses noms de rues devenaient illisibles dans une
   bannière de fiche — qui est aussi passée un cran plus près (`zoom={17}` dans `CampusMapSection`) ;
 - pose un `maplibregl.Marker` à élément HTML par entrée : la même étiquette qu'avant la bascule —
-  titre sur fond `theme.primary`, flèche SVG — ancrée par sa pointe (`anchor: 'bottom'`) ; un cours
+  titre sur fond `theme.primary`, flèche SVG — ancrée par sa pointe (`anchor: 'bottom'`), le nom du lieu
+  échappé, parce qu'il vient d'une source tierce ; un cours
   peut en poser plusieurs, une fiche de campus n'en pose qu'un ;
 - garde **l'attribution accessible**, repliée derrière son bouton d'information au chargement : la
   politique d'usage des données OSM demande une attribution atteignable, pas une bande dépliée sur
@@ -178,7 +181,12 @@ et au premier lancement :
 
 - **MapLibre est chargé depuis un CDN.** Sans connexion, la carte reste vide : la page HTML est
   locale, mais la bibliothèque et les tuiles ne le sont pas. Le rendu est en WebGL — un appareil ou
-  une WebView qui ne le porte pas laisse la carte vide, sans erreur.
+  une WebView qui ne le porte pas laisse la carte vide, sans erreur. La 5.24.2 emploie `Object.hasOwn`
+  et `.at()` : une WebView Android d'avant Chromium 93 (fin août 2021) ne les a pas. La 4.7.1 demandait la 71.
+- **La version de MapLibre se surveille à la main** : chargée d'un CDN, elle n'est dans aucun lockfile, et
+  ni `npm audit` ni Dependabot ne signalent ses failles. À chaque version de l'application :
+  `gh api -X GET /advisories -f ecosystem=npm -f affects=maplibre-gl@5.24.2`. Une montée change la version
+  et les deux empreintes de `pageDeCarte.ts` (`openssl dgst -sha384 -binary <fichier> | base64`).
 - **Le socle embarqué est figé dans le binaire**, mais il n'est plus seul : depuis le jalon
   [6-D](phase-6/6-d-campus.md), la table `batiments` le corrige et peut même y ajouter un lieu sans
   release. Ce qui exige toujours une publication de l'application, c'est de garantir qu'un nouveau
