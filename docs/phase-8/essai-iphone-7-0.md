@@ -8,14 +8,14 @@ note avec l'heure, il se consigne au [registre](../defauts-fonctionnels.md).
 ## 0. Préparer (cinq minutes, une fois)
 
 1. **Installer « UKit Dev »** : sur l'iPhone, ouvrir dans Safari la page du build iOS
-   `9484fd6e-f816-41de-93fc-131579d319bc`
-   (https://expo.dev/accounts/kaelab/projects/Ukit/builds/9484fd6e-f816-41de-93fc-131579d319bc),
+   `cd4efbd4-0f2a-4644-ba7e-ee96b66d2301`
+   (https://expo.dev/accounts/kaelab/projects/Ukit/builds/cd4efbd4-0f2a-4644-ba7e-ee96b66d2301),
    **Install**. Si iOS le demande : *Réglages → Confidentialité et sécurité → Mode développeur*, puis
    redémarrer. **ok** : « UKit Dev » à côté de l'application du store. **ko** : « impossible
    d'installer » — le profil ne porte pas l'appareil ; refaire le build avec
    `--refresh-ad-hoc-provisioning-profile` ([plateforme.md](../plateforme.md#le-build-de-développement--les-quatre-choses-qui-se-perdent)).
-   **Ce build précède MapLibre 5.24.2** (2026-12-25) : pour juger les cartes, en refaire un avec le profil
-   `essai` ([plateforme.md](../plateforme.md#le-build-de-développement--les-quatre-choses-qui-se-perdent)).
+   Construit le 2026-12-25 sur `3a8f414` (MapLibre 5.24.2, ouverture sur iOS 27) ; EAS l'efface le
+   2027-01-08, le refaire ensuite avec le profil `essai`.
 2. **Rien à servir** : ce build (profil `essai`) embarque son JavaScript et tourne sans le poste, comme
    celui du store. Un correctif demande donc un nouveau build ; pour itérer avec Metro, le profil
    `development`.
