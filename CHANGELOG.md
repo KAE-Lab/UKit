@@ -52,9 +52,9 @@ spécification dans `docs/phase-8/`.
   « Ajouter à mon planning » la pose dans la journée comme un calendrier du téléphone, et
   l'abonnement aux événements du campus se propose une fois, désactivé par défaut.
 - **La journée en une carte**, en tête du Planning : le premier et le dernier cours, la forme de la
-  journée, ses trous, où manger dans celui de midi, et les changements détectés depuis la lecture
-  précédente (une salle, une heure, un cours disparu), pour toutes les sources. Tout se calcule sur le
-  téléphone.
+  journée, ses trous, où manger dans celui de midi (replié, un toucher l'ouvre et le choix est retenu),
+  et les changements détectés depuis la lecture précédente (une salle, une heure, un cours disparu), pour
+  toutes les sources. Tout se calcule sur le téléphone.
 - **Pour l'équipe, un appareil attesté sans compte** : App Attest sur iPhone, Play Integrity sur
   Android, vérifiés par la fonction `communaute`, seule porte d'écriture de la communauté et des
   retours ; des plafonds par
@@ -91,6 +91,8 @@ spécification dans `docs/phase-8/`.
   restaurants n'en publient pas, et la fiche s'arrêtait à « Pas de menu ».
 - **La vue semaine s'ouvre sur aujourd'hui** : un jeudi, elle montrait lundi et mardi, déjà passés. Un
   intitulé long y passe sur deux lignes au lieu d'être coupé par le type du cours.
+- **Sans annonce, le Campus n'en montre plus le cadre** : le titre et des cartes grises paraissaient à
+  chaque ouverture, le temps d'apprendre qu'il n'y avait rien.
 - **La carte suit le thème sombre**, bâtiments et noms de rues lisibles.
 - **Les cartes chargent MapLibre 5.24.2**, qui corrige une faille critique
   ([GHSA-jrc7-96c5-q579](https://github.com/advisories/GHSA-jrc7-96c5-q579)), et vérifient l'empreinte de ce
