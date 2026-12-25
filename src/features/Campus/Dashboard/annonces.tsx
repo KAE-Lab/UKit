@@ -21,6 +21,7 @@ import type { BdeAnnonce } from '../services/BdeService';
 const AUCUNE: BdeAnnoncesState = {
     annonces: [],
     failure: undefined,
+    aucuneConnue: true,
     loading: false,
     enCours: false,
     retry: () => undefined,

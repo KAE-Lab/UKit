@@ -3,9 +3,9 @@
  *
  * Ses annonces arrivent par le contexte du tableau de bord (annonces.tsx), lu une fois pour elle et
  * pour les cartes speciales des sections de lieux. Elle attend sous un squelette a la forme des
- * affiches ; une panne prend le gabarit d'une affiche. Et quand la base n'a rien, la section se
- * retire — en fondu, et les sections du dessous remontent au ressort (SectionDuTableau) : une absence
- * d'annonces ne merite pas de ligne, mais une section qui disparait d'un coup faisait sauter l'ecran.
+ * affiches ; une panne prend le gabarit d'une affiche. Quand la base n'a rien, la section n'existe
+ * pas, des l'ouverture si la derniere lecture etait deja vide ; quand la derniere annonce s'en va, elle
+ * se retire en fondu, et les sections du dessous remontent au ressort (SectionDuTableau).
  */
 
 import React, { useContext } from 'react';
@@ -30,14 +30,15 @@ export function BdeSection({ navigation }: { navigation: import('@react-navigati
     const { themeName } = useContext(AppContext);
     const theme = style.Theme[themeName];
 
-    const { annonces, failure, loading, retry } = useAnnoncesDuTableau();
+    const { annonces, failure, aucuneConnue, loading, retry } = useAnnoncesDuTableau();
     const enEchec = failure !== undefined && failure.silent !== true;
     // Les impressions (7-D) : le couple de visibilite, stable, declare avant le retour conditionnel.
     const visibilite = useImpressionsDAnnonces<BdeAnnonce>(identifiant);
 
-    // Une absence d'annonces ne merite pas de section. Un echec, si : disparaitre en silence est
-    // precisement ce qui rendait « la source est morte » indiscernable de « il n'y a rien ».
-    if (!loading && annonces.length === 0 && !enEchec) return null;
+    // Une absence d'annonces ne merite pas de section, meme le temps d'une lecture : quand la derniere
+    // n'en portait aucune, ni en-tete ni squelette ne passent. Un echec, si, tant qu'on ne sait rien :
+    // disparaitre en silence rendait « la source est morte » indiscernable de « il n'y a rien ».
+    if (annonces.length === 0 && (aucuneConnue || (!loading && !enEchec))) return null;
 
     const renderCard = ({ item, index }: { item: BdeAnnonce; index: number }) => (
         <BdeAnnonceCard

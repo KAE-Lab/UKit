@@ -294,8 +294,10 @@ divergent.
 **Une liste vide et une panne ne produisent pas le même écran**, et c'est le vrai apport du jalon
 6-B ici. En cas d'échec, la liste affiche le message de la famille et un bouton Réessayer ; le
 carrousel du tableau de bord affiche une ligne discrète au lieu de disparaître. Quand il n'y a
-simplement rien à publier, le carrousel disparaît comme avant — une absence d'annonces ne mérite pas
-de section.
+simplement rien à publier, la section n'existe pas, titre compris : l'équipe n'a pas à publier pour
+remplir un cadre. La dernière lecture connue le dit dès l'ouverture (`aucuneConnue`), et une panne après
+une lecture vide n'affiche rien non plus : il n'y avait rien à manquer. Tant que rien n'a jamais été lu
+(la toute première ouverture), la section montre son squelette, puis se retire.
 
 **Le bouton Réessayer n'apparaît que s'il peut réparer quelque chose.** C'est la table de
 [`shared/aetherius/failures.ts`](../../src/shared/aetherius/failures.ts) qui décide, pas l'écran :

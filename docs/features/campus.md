@@ -133,7 +133,9 @@ de ce qui sautait, avant, est dans [inventaire-mouvement.md](../inventaire-mouve
 - **Les cartes entrent en cascade**, décalées de 40 ms par rang, et **une section qui change de
   hauteur fait glisser les suivantes** au ressort de l'application
   ([`SectionDuTableau`](../../src/features/Campus/Dashboard/components/SectionDuTableau.tsx)). La
-  section des annonces, quand la base n'a rien, se retire en fondu au lieu de disparaître d'un coup.
+  section des annonces, quand la base n'a rien, se retire en fondu au lieu de disparaître d'un coup ; et
+  si la dernière lecture connue était déjà vide, elle ne paraît pas du tout, ni titre ni squelette, le
+  temps de la suivante ou si elle échoue.
 - **L'en-tête et le défilement sont en Reanimated**, sur le fil de l'interface. Depuis 7-J, c'est
   l'en-tête partagé des onglets ([`EnTeteDOnglet`](../../src/shared/ui/EnTeteDOnglet.tsx)) : fixe,
   et le contenu passe dessous en fondu (deuxième passe) ; il s'écrivait sous l'heure du téléphone. Le calage iOS du tirer-pour-rafraîchir —
@@ -378,7 +380,7 @@ temps de chargement.
 | [`Dashboard/components/CarteEnPanne.tsx`](../../src/features/Campus/Dashboard/components/CarteEnPanne.tsx) | la panne d'une section, au gabarit de ses cartes : filigrane, titre de la famille, phrase, geste (7-I) |
 | [`Dashboard/components/CarrouselDeLieux.tsx`](../../src/features/Campus/Dashboard/components/CarrouselDeLieux.tsx) | le carrousel d'une section de lieux et ses cartes spéciales en tête, avec leurs impressions (7-I) |
 | [`Dashboard/rafraichissement.tsx`](../../src/features/Campus/Dashboard/rafraichissement.tsx) | le tirer-pour-rafraîchir : la révision que les sections prennent en dépendance, les lectures en vol qu'elles déclarent, le spinner qui les attend |
-| [`Dashboard/components/BdeSection.tsx`](../../src/features/Campus/Dashboard/components/BdeSection.tsx) | section annonces : le carrousel d'affiches 4:5, son squelette, sa panne, son retrait quand la base n'a rien |
+| [`Dashboard/components/BdeSection.tsx`](../../src/features/Campus/Dashboard/components/BdeSection.tsx) | section annonces : le carrousel d'affiches 4:5, son squelette, sa panne, son absence quand la base n'a rien |
 | [`Dashboard/components/CrousSection.tsx`](../../src/features/Campus/Dashboard/components/CrousSection.tsx) | section restaurants |
 | [`Dashboard/components/CrousSectionCard.tsx`](../../src/features/Campus/Dashboard/components/CrousSectionCard.tsx) | carte large d'un restaurant dans le carrousel du tableau de bord |
 | [`Dashboard/components/LibrarySection.tsx`](../../src/features/Campus/Dashboard/components/LibrarySection.tsx) | section bibliothèques : liste + affluence par site |
