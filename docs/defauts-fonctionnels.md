@@ -73,6 +73,14 @@ groupe favori existe. **Reste à voir sur un vrai Android 17 avec Google Agenda*
 dans un calendrier Google choisi ensuite ; et si le refus « vrai » d'un fournisseur synchronisé
 (événement marqué supprimé, pas encore effacé) se lit bien comme un événement présent.
 
+### Une panne signalée se joint sous « Réponse inattendue » — relevé au simulateur iPhone le 2026-12-25
+
+L'écran dit « Service injoignable » quand un site répond 403, 429 ou 5xx, mais « Signaler ce problème »
+joint « Erreur affichée : celcat.u-bordeaux.fr, Réponse inattendue ». La famille du moteur (`rejected`)
+part seule, et [`Joints.tsx`](../src/features/Retours/components/Joints.tsx) la retraduit par
+`FAILURE_PRESENTATION`, sans la nuance que `describeUkitFailure` tire du message. L'équipe lit l'hôte et
+l'heure, justes ; elle ne voit pas que le site était fermé.
+
 ### Sur Android, un cours supprimé à la main de l'agenda n'y revient pas — relevé en lisant le code le 2026-12-04
 
 `updateEventAsync` d'`expo-calendar` n'échoue pas sur Android quand l'événement n'existe plus : la mise
