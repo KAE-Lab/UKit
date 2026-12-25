@@ -1,4 +1,4 @@
-# L'essai de la 7.0 sur iPhone
+# L'essai de la 6.4 sur iPhone
 
 Tout ce que les sept lots ont laissé « à juger sur l'iPhone », en une passe d'une demi-heure, dans
 l'ordre d'un parcours. Écrit par la [recette d'ensemble](README.md#létat) du 2026-11-25. Chaque point :

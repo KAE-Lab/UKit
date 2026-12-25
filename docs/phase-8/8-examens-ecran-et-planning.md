@@ -1,8 +1,8 @@
 # Lot 8, seconde moitié — l'écran des examens et les épreuves dans le Planning
 
-> **Livrée le 2026-12-03** sur `feat/examens`, pour la 7.0, après la [première moitié](8-examens.md)
-> du même jour. Le Blueprint passe en version 3 et se publie ; tout le reste vient avec la 7.0. **Reste**
-> : le passage sur iPhone ([la liste](essai-iphone-7-0.md#6-examens-lot-8)), qui attend que la ligne
+> **Livrée le 2026-12-03** sur `feat/examens`, pour la 6.4, après la [première moitié](8-examens.md)
+> du même jour. Le Blueprint passe en version 3 et se publie ; tout le reste vient avec la 6.4. **Reste**
+> : le passage sur iPhone ([la liste](essai-iphone-6-4.md#6-examens-lot-8)), qui attend que la ligne
 > publiée nomme de nouveau le widget ([pourquoi](8-examens.md#limites-écrites)).
 
 ## La direction
@@ -77,7 +77,7 @@ l'essai, le panneau Blueprints a dit « v3 distant », et le run a rempli l'écr
 
 La liste arrive par le run du widget ([`useWidgets`](../../src/features/Scolarite/widgets/useWidgets.ts)
 la confie au magasin) : au lancement et au retour au premier plan, borné par la péremption de douze
-heures. Une valeur de widget écrite sans liste gardée (une version d'avant la 7.0, un autre compte) se
+heures. Une valeur de widget écrite sans liste gardée (une version d'avant la 6.4, un autre compte) se
 relit tout de suite.
 
 ### 3. L'écran des examens
@@ -244,9 +244,9 @@ testés.
   l'en-tête, comparé à celui du dossier, et une liste d'un autre compte est écartée. La page ouverte
   dans le navigateur intégré, elle, le montre encore ; un en-tête sans numéro, ou un dossier pas encore
   lu, laisse passer la liste.
-- **À la sortie de la 7.0**, le Blueprint version 3 entre au socle du tag : le manifeste, qui n'annonce que
+- **À la sortie de la 6.4**, le Blueprint version 3 entre au socle du tag : le manifeste, qui n'annonce que
   ce qui bat le socle sorti, cessera d'annoncer `ukit.portail.bordeaux.examens` au publish suivant, et les
-  versions 6.x perdraient la rangée. À trancher avec la release : une version 4 publiée après le tag, ou
+  versions d'avant la 6.4 perdraient la rangée. À trancher avec la release : une version 4 publiée après le tag, ou
   une exception dans la règle du manifeste.
 - **Un trousseau refusé en tâche de fond** garde les épreuves posées, mais le passage ne sait plus
   retirer les rangées « Examens » de Celcat qu'elles remplacent : elles reviennent dans l'agenda le temps

@@ -6,9 +6,9 @@
 > avant et rejouées après ; la fonction `communaute` déployée ; les pages Retours et Problèmes connus
 > **en ligne** sur https://kae-lab.github.io/UKit/ depuis `main` ; la page de bascule publiée sur le
 > site ; l'écran, « Mes retours » et les portes joués au banc. **Reste** : la bascule elle-même, à la
-> sortie de la 7.0 ; le chemin attesté sur téléphone (lot 1) ; `PRIVACY.md` et les fiches (lot 7).
+> sortie de la 6.4 ; le chemin attesté sur téléphone (lot 1) ; `PRIVACY.md` et les fiches (lot 7).
 
-> **Ouvert le 2026-11-25**, sur `prochaine-version` pour la 7.0 ; la console sur `feat/console-retours`,
+> **Ouvert le 2026-11-25**, sur `prochaine-version` pour la 6.4 ; la console sur `feat/console-retours`,
 > fusionnée dans `main`. Un écran natif remplace le formulaire Google pour un bug, une idée, une
 > demande de campus ; la réponse revient dans l'application. Le cadre est celui du
 > [plan de la phase](README.md#les-décisions) et du [lot 1](1-base-communautaire.md), que cette
@@ -150,16 +150,16 @@ le formulaire du catalogue.
 
 ## La bascule du formulaire
 
-À la sortie de la 7.0 sur **les deux** stores, pas avant, et sans release :
+À la sortie de la 6.4 sur **les deux** stores, pas avant, et sans release :
 
 1. publier la page du site `https://ukit-bordeaux.fr/mets-a-jour` (dépôt `UKit-website`, faite au
    lot 3) : « Mets à jour UKit pour nous écrire », les deux stores, et « Écrire quand même » vers le
    formulaire Google ;
-2. pointer les trois adresses que lisent les versions d'avant la 7.0 — `services.formulaire`,
+2. pointer les trois adresses que lisent les versions d'avant la 6.4 — `services.formulaire`,
    `services.formulaire_campus` et `services.adaptation` — vers cette page, par la console
-   (Établissements) ou `etablissements.sql` ; la 7.0 ne les lit plus que sans base ;
+   (Établissements) ou `etablissements.sql` ; la 6.4 ne les lit plus que sans base ;
 3. garder l'import de [`tools/retours`](../../tools/retours/) et son workflow jusqu'à la fermeture du
-   formulaire, quand les versions d'avant la 7.0 passent sous 5 % du parc (Statistiques) ;
+   formulaire, quand les versions d'avant la 6.4 passent sous 5 % du parc (Statistiques) ;
 4. alors : fermer le formulaire aux réponses, un dernier import, archiver la feuille hors du dépôt
    (le Drive de l'association), retirer `RETOURS_CSV_URL` des secrets. Les lignes importées restent.
 

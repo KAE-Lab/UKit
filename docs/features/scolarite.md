@@ -199,7 +199,7 @@ que son service a à annoncer.
 | **Messagerie** | tuile | messages non lus | messages non lus |
 | **Moodle** | tuile | échéances de la chronologie | *bientôt* |
 | **Notes et résultats** | rangée | *bientôt* | *pas porté ici* |
-| **Examens** | rangée | épreuves programmées, la première nommée (depuis le 2026-12-03) ; en 7.0, celles à venir, et l'écran des examens | *pas porté ici* |
+| **Examens** | rangée | épreuves programmées, la première nommée (depuis le 2026-12-03) ; en 6.4, celles à venir, et l'écran des examens | *pas porté ici* |
 
 #### La grille : trois formes, et la forme veut dire quelque chose
 
@@ -497,7 +497,7 @@ exactement le genre de logique qui régresse en silence.
 **dessous** : la rangée garde sa valeur et pose un indicateur à côté. La messagerie n'avait pas ce
 cache — d'où l'indicateur tournant à chaque lancement, et le vide hors ligne.
 
-#### La rangée Examens ouvre son écran (7.0)
+#### La rangée Examens ouvre son écran (6.4)
 
 Le widget Examens rend, en plus de son compte, la liste des épreuves (Blueprint version 3) :
 `useWidgets` la confie à [`shared/examens`](../../src/shared/examens/index.ts), qui la garde au

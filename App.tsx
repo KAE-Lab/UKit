@@ -102,7 +102,7 @@ function AnimatedAppLoader({ children }) {
 				armerLaMesure();
 				// Une notification push ouverte mene a la feuille de son message (shared/push/reception).
 				armerLaReception();
-				// Les retours (lot 3 de la 7.0) : le journal de la session — les ecrans parcourus, les
+				// Les retours (lot 3 de la 6.4) : le journal de la session — les ecrans parcourus, les
 				// echecs de source —, et la boite d'envoi qui repart au retour du reseau.
 				brancherLesRetours();
 

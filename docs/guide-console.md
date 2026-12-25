@@ -181,7 +181,7 @@ ne comptent rien.
 - **Les messages de service** s'adressent à tout le parc : une information, un avertissement, un
   incident. **Notifier** envoie une notification aux téléphones visés, **une seule fois** : relis avant.
 - **Les retours** se reclassent (nature, état, note). L'adresse laissée s'affiche au clic,
-  **Afficher l'adresse**, et ne se recopie nulle part ailleurs. Depuis la 7.0, la plupart arrivent de
+  **Afficher l'adresse**, et ne se recopie nulle part ailleurs. Depuis la 6.4, la plupart arrivent de
   l'application (**Source : Application**) : leur fiche montre ce que l'étudiant a laissé joint, ses
   captures et, s'il l'a demandé, la case **Répondre** — ce que tu y écris, il le lit dans « Mes
   retours », avec l'**état** que tu choisis (reçu, en cours, traité, clos). Une réponse part telle

@@ -124,7 +124,7 @@ function avantDit(avant: string | undefined): string {
 }
 
 /**
- * Ce que le cours etait avant un changement detecte entre deux lectures (lot 6 de la 7.0) : sous le
+ * Ce que le cours etait avant un changement detecte entre deux lectures (lot 6 de la 6.4) : sous le
  * titre, au ton d'avertissement, parce que c'est ce qu'un etudiant qui connaissait sa salle doit voir.
  */
 function LigneDAvant({ avant, theme, uneLigne, cedeALIndicateur }: { avant: string | undefined; theme: AppThemeType; uneLigne: boolean; cedeALIndicateur: boolean }) {

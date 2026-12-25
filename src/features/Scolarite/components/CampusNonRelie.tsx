@@ -10,7 +10,7 @@
  * relie. Elle a la forme du formulaire de connexion — le bandeau, la phrase, une carte d'action —
  * parce que c'est la page que les autres campus voient a cet endroit, et que l'etudiant n'a pas a
  * apprendre un troisieme gabarit. Elle porte le seul geste qui compte — la demande, dans le formulaire
- * de retour depuis la 7.0 (shared/navigation/formulaireDeRetours.ts) — et le lien qui corrige un mauvais choix, « Tu es d'un
+ * de retour depuis la 6.4 (shared/navigation/formulaireDeRetours.ts) — et le lien qui corrige un mauvais choix, « Tu es d'un
  * autre campus ? ». Le bouton Compte de la barre, lui, reste sous le voile : c'est le compte qui
  * n'est pas encore possible ici, pas l'onglet.
  *

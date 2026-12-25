@@ -120,7 +120,7 @@ function TabBarRouteItem({ route, index, state, descriptors, navigation, theme }
 /**
  * La modale du campus non relie : le meme gabarit que « Bientot », un autre message.
  *
- * Le bouton principal ouvre la demande de campus du formulaire natif (lot 3 de la 7.0), ou, sans base de
+ * Le bouton principal ouvre la demande de campus du formulaire natif (lot 3 de la 6.4), ou, sans base de
  * publication, le formulaire du catalogue (`services.formulaire_campus`) ; sans l'un ni l'autre, la
  * modale garde sa seule sortie « Fermer ».
  */

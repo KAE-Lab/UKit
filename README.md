@@ -64,7 +64,7 @@ Trois principes portent le projet :
   interrupteur : le jeton de notification (6.1.x-E), avec le campus, la version et la plateforme
   qu'il faut pour ne notifier que les appareils concernés ; et, depuis 7-D, des **nombres** —
   combien d'ouvertures, d'onglets vus, d'annonces ouvertes, par jour et par campus —, jamais qui.
-  Deux autres ne partent que d'un geste, depuis la 7.0 : un **retour** écrit dans l'application, avec
+  Deux autres ne partent que d'un geste, depuis la 6.4 : un **retour** écrit dans l'application, avec
   le contexte montré avant l'envoi ; une **contribution** à la communauté — un signalement choisi dans
   une liste, sans texte libre, ou un vote —, publiée sans l'appareil, sous une clé propre à
   l'installation, et qui ne compte que si Apple ou Google atteste l'application. Tout est dit, durées comprises, dans
@@ -312,7 +312,7 @@ livré ; elle est mise à jour à chaque contribution.
   découpée en jalons : la mesure et le mouvement de l'interface sont sortis ensemble dans la **6.3**,
   en 6.3.1, en ligne au 2026-11-18, avec l'IUT de Bordeaux et Bordeaux Montaigne, puis la 6.3.2, un
   correctif envoyé le 2026-11-24. La suite est la [phase 8](docs/phase-8/README.md), la communauté,
-  en 7.0, 7.1 et 7.2.
+  en 6.4, 6.5 et 6.6.
 - [x] **Base de publication** — un projet Supabase mince, en lecture publique seule, dont le schéma et
   les politiques s'appliquent depuis les fichiers du dépôt. Aucun compte, aucune donnée personnelle,
   et l'application démarre et s'utilise sans jamais la joindre. Elle porte aussi, depuis la passe de

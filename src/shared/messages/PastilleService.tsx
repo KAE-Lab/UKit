@@ -4,7 +4,7 @@
  * Toujours la, a droite du grand titre, au gabarit des boutons d'en-tete (`HeaderButton`) : un « i »
  * gris quand tout va bien, rouge quand un incident est en cours. Le toucher ouvre, dans le premier
  * cas, une feuille « Rien a signaler » avec le lien du formulaire — celui ou l'on dit un bug, une
- * idee, une demande : l'ecran natif depuis la 7.0, l'onglet d'ou l'on vient joint, le formulaire du
+ * idee, une demande : l'ecran natif depuis la 6.4, l'onglet d'ou l'on vient joint, le formulaire du
  * catalogue en repli (shared/navigation/formulaireDeRetours.ts) — et dans le second la feuille de
  * l'incident.
  *

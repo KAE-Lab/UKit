@@ -6,7 +6,7 @@ export const URL = {
     LEGAL_NOTICE: 'https://github.com/KAE-Lab/UKit/blob/main/PRIVACY.md',
     CROUSTILLANT_WEBSITE: 'https://croustillant.menu',
     // Les regles de la communaute, rappelees a la premiere contribution (docs/phase-8/2-signalements.md).
-    // Une seule page pour tous les campus, publiee sur le site au lot 7 de la 7.0 : une constante, et
+    // Une seule page pour tous les campus, publiee sur le site au lot 7 de la 6.4 : une constante, et
     // non une adresse du catalogue, qui varie d'un etablissement a l'autre.
     REGLES_DE_LA_COMMUNAUTE: 'https://ukit-bordeaux.fr/communaute',
     // Ce qu'un volontaire prete pour adapter son campus, lue depuis la demande de campus du formulaire de

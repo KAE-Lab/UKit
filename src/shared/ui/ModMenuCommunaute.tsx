@@ -98,7 +98,7 @@ export default function ModMenuCommunaute({ theme }: ModMenuCommunauteProps) {
 
     return (
         <View style={{ marginTop: tokens.space.sm, paddingTop: tokens.space.xs, borderTopWidth: 1, borderTopColor: theme.border }}>
-            <Text style={{ color: theme.fontSecondary, fontSize: tokens.fontSize.xs, marginBottom: tokens.space.xxs }}>Communauté (7.0, lot 1)</Text>
+            <Text style={{ color: theme.fontSecondary, fontSize: tokens.fontSize.xs, marginBottom: tokens.space.xxs }}>Communauté (6.4, lot 1)</Text>
             <Ligne theme={theme} cle="attestation" valeur={decrireCapacites(attestation)} ton={attestation?.appAttest || attestation?.playIntegrity ? theme.success : theme.warning} />
             <Ligne theme={theme} cle="essai" valeur={essai} />
             <Ligne theme={theme} cle="lecture du jour" valeur={lecture} />

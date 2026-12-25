@@ -1,6 +1,6 @@
 # Lot 1 — La base communautaire
 
-> **Livré le 2026-11-25** (base, fonction, module, sans écran), sur `prochaine-version`, pour la 7.0.
+> **Livré le 2026-11-25** (base, fonction, module, sans écran), sur `prochaine-version`, pour la 6.4.
 > La migration `20261125020000_communaute.sql` est **en production**, recettée d'abord en transaction
 > annulée sur la production (quatre-vingt-six vérifications), puis rejouée sans elle une fois appliquée ; la
 > production est identique à la vue lisible, empreinte comparée. La fonction `communaute` est

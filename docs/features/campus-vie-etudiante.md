@@ -246,7 +246,7 @@ depuis 7-C la **même source rendue** — une requête, un cache disque — et, 
 l'origine ne répondent, l'accroche redevient l'affiche, comme sans image.
 
 **Une carte affiche le fichier publié.** La console le réduit et le compresse avant de le téléverser ; la
-transformation à la volée, qui demandait le plan Pro, est retirée depuis la 7.0
+transformation à la volée, qui demandait le plan Pro, est retirée depuis la 6.4
 ([backend.md](../backend.md#les-visuels)).
 
 **L'émetteur est un kicker** (2026-08-31) : petites capitales grises au-dessus du titre, sur la

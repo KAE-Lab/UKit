@@ -1501,12 +1501,12 @@ select cron.schedule('votes-purge', '23 3 * * *', 'select private.purger_votes()
 -- Ce que coute une ouverture (migrations 20261223210000 et 20261223220000)
 -- -----------------------------------------------------------------------------
 --
--- Les versions 6.x relisent les tables publiees une par une, a chaque ouverture ; la 7.0 lit la fonction
+-- Les versions 6.0 a 6.3 relisent les tables publiees une par une, a chaque ouverture ; la 6.4 lit la fonction
 -- `publication`. Voir docs/backend.md, « Ce que coute une ouverture ».
 --
 -- Les tables publiees se gardent sur le telephone.
 --
--- A chaque ouverture, les versions 6.x relisent en entier cinq tables qui ne changent presque jamais.
+-- A chaque ouverture, les versions 6.0 a 6.3 relisent en entier cinq tables qui ne changent presque jamais.
 -- Mesure le 2026-12-23 : 12,8 Ko par ouverture, dont plus de la moitie d'en-tetes HTTP ; alleger les
 -- lignes n'aurait donc rien change a l'essentiel, il faut supprimer la requete. PostgREST ne pose aucun
 -- `Cache-Control`, et les deux piles HTTP de l'application (URLSession, OkHttp et son cache de dix Mo)

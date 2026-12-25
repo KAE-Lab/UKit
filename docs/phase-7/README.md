@@ -6,6 +6,8 @@
 >
 > **Close le 2026-11-24**, au lendemain de la 6.3, par la mise à plat de la [phase 8](../phase-8/README.md),
 > qui reprend ce qui restait ouvert ([le détail](../phase-8/README.md#ce-que-la-phase-reprend-de-la-phase-7)).
+> *Ses versions 7.0 et 7.1, citées plus bas, sont devenues la 6.4 et la 6.5 le 2026-12-25 ; la « 6.4 » de ce
+> document est la boucle, jamais sortie sous ce numéro.*
 
 La phase 6 a rendu UKit **corrigeable** sans release, puis **montrable**. La phase 7 en fait un
 **produit** : une application économe envers sa base comme envers les serveurs des universités, qui

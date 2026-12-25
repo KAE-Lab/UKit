@@ -259,7 +259,7 @@ export function useWidgets(pret: boolean): EtatDesWidgets {
     useEffect(() => {
         if (!pret) return;
         void Promise.all([lireValeursPersistees(), aucuneLectureGardee()]).then(([lues, sansEpreuves]) => {
-            // Une valeur d'Examens sans liste gardee — ecrite par une version d'avant la 7.0, ou avant la
+            // Une valeur d'Examens sans liste gardee — ecrite par une version d'avant la 6.4, ou avant la
             // deconnexion d'un autre compte — se relit tout de suite : sinon l'ecran des examens et le
             // Planning attendraient jusqu'a douze heures sa peremption.
             const persistees = sansEpreuves && lues.examens !== undefined ? sansLePoint(lues, 'examens') : lues;

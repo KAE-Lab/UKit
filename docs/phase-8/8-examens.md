@@ -4,7 +4,7 @@
 > du Collège Sciences et Technologies n'est rempli qu'en période d'épreuves : celle de décembre est la
 > seule occasion de le voir plein avant mai. Le lot se coupe en deux moitiés. La **première**, sans
 > release : la source sondée et figée dans une fixture anonymisée, le Blueprint qui la lit, la rangée
-> « Examens » de la Scolarité allumée par publication. La **seconde**, livrée le même jour pour la 7.0 :
+> « Examens » de la Scolarité allumée par publication. La **seconde**, livrée le même jour pour la 6.4 :
 > l'écran natif des épreuves et leur place dans le Planning, [sa spécification](8-examens-ecran-et-planning.md).
 > **Reste** : la page garde les épreuves passées, et la rangée des versions installées est éteinte
 > depuis le 2026-12-11 ; une version 4 qui compte sans elles, la ligne de nouveau, puis le passage sur
@@ -83,7 +83,7 @@ nommer un Blueprint qu'elle refuse : une erreur à la place de « bientôt ».
 Rien à écrire dans l'écran : la définition (`examens`, rangée rouge), ses libellés dans les trois
 langues et sa porte (`services.examens`) existent depuis le 2026-08-28. Ce que le code demande :
 
-- le Blueprint au socle de la 7.0 (`BUNDLED` de [`blueprints/index.ts`](../../blueprints/index.ts))
+- le Blueprint au socle de la 6.4 (`BUNDLED` de [`blueprints/index.ts`](../../blueprints/index.ts))
   et `examens` dans `portailWidgets` du [socle](../../src/shared/etablissements/socle.ts) : le test du
   socle exige que tout Blueprint nommé par une ligne embarquée soit embarqué ;
 - la ligne `bordeaux` de [`supabase/etablissements.sql`](../../supabase/etablissements.sql), son
@@ -101,7 +101,7 @@ version :
 | 6.2.2 | `0.5.9` | Le même chemin. Ce moteur télécharge avant de juger, mais saute une entrée déjà en cache à la même version et à la même empreinte : un téléchargement par appareil, pas un par rafraîchissement. La définition du widget, sa porte et la projection sont celles de la 6.3 |
 | 6.1 à 6.2.1 | `0.5.9` | Le même chemin, le vocabulaire du fichier existant depuis `0.5.0` |
 | 6.0.x | `0.5.5` | Le même chemin ; mais `EXAMENS_INDISPONIBLE` y prend le message générique, non réessayable : la règle `_INDISPONIBLE` est arrivée en 6.1 |
-| 7.0 | `0.5.10` | Le Blueprint est au socle, la ligne aussi |
+| 6.4 | `0.5.10` | Le Blueprint est au socle, la ligne aussi |
 
 Ce qui change pour tous : une rangée qui disait « bientôt » compte les épreuves ; un run de plus par
 lecture des widgets (5 s au banc, session ouverte) ; une panne d'Apogée devient une rangée
@@ -113,7 +113,7 @@ celle du dépôt hors `portail_widgets`, et le manifeste, vide depuis la 6.3.1, 
 
 1. le Blueprint et son entrée de `versions.json` amenés sur `main`, par une branche et une pull
    request fusionnée par rebase (les vérifications de `main` l'exigent) ; ni le socle ni la ligne n'y
-   vont, la 7.0 les porte ;
+   vont, la 6.4 les porte ;
 2. depuis `main`, `npm run blueprints:publish -- --dry-run`, qui doit annoncer
    `ukit.portail.bordeaux.examens` seul, hors socle, puis `npm run blueprints:publish` ;
 3. la ligne `bordeaux` **seule**, jamais le fichier entier, **prise sur `feat/examens`** (ou
@@ -204,8 +204,8 @@ compte (`403`), et `mondossierweb.u-bordeaux.fr`, `www.apogee-montaigne.u-bordea
 
 | Campus | La source | État |
 |---|---|---|
-| IUT de Bordeaux | l'**emploi du temps** : les devoirs surveillés y sont typés `DS_2h`, neuf sur l'export du compte prêté | **servi par la 7.0** |
-| Bordeaux Montaigne | l'**emploi du temps**, en tête de mémo (« ÉVALUATION », « DST Examen CC ») : six sur 255 | **servi par la 7.0** |
+| IUT de Bordeaux | l'**emploi du temps** : les devoirs surveillés y sont typés `DS_2h`, neuf sur l'export du compte prêté | **servi par la 6.4** |
+| Bordeaux Montaigne | l'**emploi du temps**, en tête de mémo (« ÉVALUATION », « DST Examen CC ») : six sur 255 | **servi par la 6.4** |
 | Bordeaux Montaigne | sa **convocation** pour les examens terminaux, sur [un Apogée à elle](https://www.apogee-montaigne.u-bordeaux.fr/), que [sa page](https://etu.u-bordeaux-montaigne.fr/fr/news/examens/convocations-aux-examens.html) désigne ; session du 4 au 9 janvier 2027 | **à sonder pendant la session** : la page n'est pleine qu'alors |
 | IUT de Bordeaux | la porte `?srv=RE02` d'Apogée, celle du Collège ST | à sonder à la réouverture ; un BUT n'y a peut-être rien |
 | Bordeaux INP | aucune trouvée : ni page publique, ni portail ouvert pour chercher | **inconnu** ; relire les types d'ADE et le menu du dossier à la réouverture |
@@ -284,7 +284,7 @@ rejoué sur la vraie page au poste : 6, le même détail.
 
 ## Limites écrites
 
-- **La page garde les épreuves passées : la rangée des 6.x est éteinte depuis le 2026-12-11.** Relue ce
+- **La page garde les épreuves passées : la rangée des versions 6.0 à 6.3 est éteinte depuis le 2026-12-11.** Relue ce
   jour-là au poste (moteur Python, compte de l'ENT), une fois des épreuves du compte passées : elles
   restent dans le tableau, le repère compte toujours toute la page et son détail nomme une épreuve
   passée. Le moteur n'a aucune notion de « maintenant » (ses filtres de date travaillent sur une date
@@ -292,17 +292,17 @@ rejoué sur la vraie page au poste : 6, le même détail.
   `bordeaux` a donc été reprise sur `main` (le retour arrière ci-dessus, sa première moitié), répétée en
   transaction annulée (seul `portail_widgets` change), appliquée et relue par l'API publique : la rangée
   des versions installées redevient une porte. Le Blueprint reste publié ; aucune ligne ne le nomme.
-- **La 7.0 dépend de cette ligne.** Elle compte elle-même ce qui vient, mais sa liste arrive par le run
+- **La 6.4 dépend de cette ligne.** Elle compte elle-même ce qui vient, mais sa liste arrive par le run
   du widget, que seule la ligne publiée déclenche ([`shared/examens`](../../src/shared/examens/index.ts)).
   Tant que la ligne ne nomme pas le widget, le build d'essai n'a ni rangée, ni écran rempli, ni épreuve
   dans le Planning. La ligne de `prochaine-version` le nomme toujours : la republier telle quelle à la
-  sortie rallumerait le défaut chez les 6.x.
+  sortie rallumerait le défaut chez les versions 6.0 à 6.3.
 - **La correction, écrite le 2026-12-25, pas encore publiée** : la version 4, dont une étape `evaluate` marque
   dans la page les lignes finies, à l'heure du téléphone, et dont `nombre` et `detail` ne lisent que les
   autres ; les listes restent entières pour l'application. `evaluate` est le même fichier dans les moteurs
   0.5.5, 0.5.9 et 0.5.10, ceux des versions sorties. Jouée par la suite sur la page capturée, à sept instants, et
   dans WebKit ; pas sur la vraie page. Puis la ligne, de nouveau, selon la marche ci-dessus. Entre deux
-  lectures (douze heures), une 6.x peut encore compter une épreuve finie dans l'intervalle.
+  lectures (douze heures), une version 6.0 à 6.3 peut encore compter une épreuve finie dans l'intervalle.
 - **Un autre compte sur le même téléphone peut voir le planning du précédent**, le temps que vive la
   session PHP d'Apogée : la déconnexion ferme le CAS, pas les sessions des services
   ([scolarite.md](../features/scolarite.md#le-pendant-obligatoire--la-déconnexion-ferme-la-session-distante)).
@@ -318,4 +318,4 @@ rejoué sur la vraie page au poste : 6, le même détail.
 - **Le chemin froid sur l'appareil** (formulaire rempli dans la WebView cachée) n'a été joué qu'au poste :
   au banc, la session CAS était ouverte. C'est le chemin du widget Moodle, step pour step.
 - **iOS n'est pas joué** : le fichier ne fait rien que les Blueprints de Bordeaux ne fassent déjà sur
-  iPhone ; il se juge au passage de la 7.0.
+  iPhone ; il se juge au passage de la 6.4.

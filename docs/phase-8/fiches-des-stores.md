@@ -1,7 +1,7 @@
-# Les fiches de confidentialité des stores, pour la 7.0
+# Les fiches de confidentialité des stores, pour la 6.4
 
 > **Préparé le 2026-11-25** (lot 7). Le contenu exact à saisir dans App Store Connect (*App Privacy*)
-> et dans la Play Console (*Data safety*) pour la 7.0, par rapport à ce qui est déclaré depuis la 6.3.1
+> et dans la Play Console (*Data safety*) pour la 6.4, par rapport à ce qui est déclaré depuis la 6.3.1
 > ([7-D](../phase-7/7-d-la-mesure.md), [7-K](../phase-7/7-k-sortie-6-3.md)). Les définitions viennent des
 > pages des deux stores, lues ce jour-là : « App privacy details on the App Store » (Apple) et « Provide
 > information for Google Play's Data safety section » (Google). La politique à laquelle les deux fiches
@@ -10,21 +10,21 @@
 
 ## Quand saisir
 
-- **Play Console** : avec l'envoi de la 7.0 en examen, dans la même session. Une fiche *Data safety*
+- **Play Console** : avec l'envoi de la 6.4 en examen, dans la même session. Une fiche *Data safety*
   modifiée passe en examen avec la version.
-- **App Store Connect** : juste avant d'envoyer la 7.0 en examen. Une réponse *App Privacy* se publie
+- **App Store Connect** : juste avant d'envoyer la 6.4 en examen. Une réponse *App Privacy* se publie
   sans mise à jour de l'application et vaut aussitôt pour la version en ligne ; déclarer un jour plus tôt
   ce que la 6.3 ne collecte pas encore ne trompe personne, l'inverse si.
 - **L'adresse de la politique** reste `https://github.com/KAE-Lab/UKit/blob/main/PRIVACY.md`, que
   les deux stores et l'application (`URL.LEGAL_NOTICE`) lisent sur `main`. Or `main` n'avance qu'à la
   sortie : **avant l'envoi en examen, porter `PRIVACY.md` seul sur `main`** (un commit `docs:` qui
   reprend le fichier de `prochaine-version`), pour que l'examen des deux stores lise le texte de la
-  7.0. Pendant l'examen, la 6.3 en ligne a une politique qui en dit plus qu'elle ne fait : c'est le
+  6.4. Pendant l'examen, la 6.3 en ligne a une politique qui en dit plus qu'elle ne fait : c'est le
   sens sans risque.
 
 ## Ce qui change, en une table
 
-| Donnée de la 7.0 | D'où elle vient | App Store (*App Privacy*) | Google Play (*Data safety*) |
+| Donnée de la 6.4 | D'où elle vient | App Store (*App Privacy*) | Google Play (*Data safety*) |
 |---|---|---|---|
 | les compteurs de la mesure | 7-D, inchangés | Usage Data → Product Interaction, *not linked* | App activity → App interactions |
 | la clé de l'appareil, l'empreinte d'adresse IP du jour, le jeton de notification | lot 1 ; 6.1.x-E | **Identifiers → Device ID**, *linked* | **Device or other IDs** |
@@ -69,7 +69,7 @@ Les choix qui ne vont pas de soi, et leur raison :
 
 App Store Connect → Apps → UKit → *App Privacy* (barre latérale).
 
-1. **Privacy Policy** : l'adresse ci-dessus, inchangée. Vérifier qu'elle montre le texte de la 7.0.
+1. **Privacy Policy** : l'adresse ci-dessus, inchangée. Vérifier qu'elle montre le texte de la 6.4.
 2. **Data Types** → *Edit*. À « Do you or your third-party partners collect data from this app? » :
    **Yes, we collect data from this app**. La fiche en ligne a été remplie avant la 6.3.1 et jamais
    relue depuis ([7-K](../phase-7/7-k-sortie-6-3.md)) : noter d'abord ce qu'elle porte, puis
@@ -142,12 +142,12 @@ s'ouvre sur les réponses de la 6.3.1.
    diagnostic des bugs ; c'est l'usage du contexte d'un retour.
 5. **Preview** : la fiche publique doit dire « No data shared with third parties », « Data is encrypted
    in transit », « You can request that data be deleted », et lister les sept types collectés. *Save*,
-   puis envoyer avec la 7.0.
+   puis envoyer avec la 6.4.
 
 ## Ce qu'un juriste doit relire
 
 Aucun avis juridique n'est écrit à ce jour ([le plan](README.md#ce-que-les-spécifications-devront-tenir)).
-Avant la sortie de la 7.0, à faire relire avec [PRIVACY.md](../../PRIVACY.md) et
+Avant la sortie de la 6.4, à faire relire avec [PRIVACY.md](../../PRIVACY.md) et
 [la page des règles](https://ukit-bordeaux.fr/communaute) :
 
 - **Les bases légales** de chaque traitement (RGPD, art. 6) : PRIVACY.md n'en nomme aucune. Les

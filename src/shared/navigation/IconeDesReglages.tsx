@@ -8,7 +8,7 @@ import { PointDeCouleur } from '../ui/PointDeCouleur';
 
 /**
  * L'icone des Reglages, et le point plein et immobile qui dit qu'une reponse de l'equipe attend dans
- * « Mes retours » (lot 3 de la 7.0) — un etat, pas un appel : il ne pulse pas (docs/theme.md).
+ * « Mes retours » (lot 3 de la 6.4) — un etat, pas un appel : il ne pulse pas (docs/theme.md).
  */
 export function IconeDesReglages({ color, theme }: { color: string; theme: AppThemeType }) {
     const nonLues = useReponsesNonLues();

@@ -1,12 +1,12 @@
 # Lot 6 — L'intelligence
 
-> **Ouvert le 2026-11-25**, sur `prochaine-version` pour la 7.0. Trois liens entre des flux que
+> **Ouvert le 2026-11-25**, sur `prochaine-version` pour la 6.4. Trois liens entre des flux que
 > l'application lit déjà — l'emploi du temps, les restaurants et leurs menus, ce que la communauté
 > signale — calculés sur le téléphone : la journée en une carte, où manger entre deux cours, les
 > changements de l'emploi du temps. Le cadre est celui du [plan de la phase](README.md#les-décisions)
 > (« L'intelligence », « Signalements sur les cours ») et du [lot 2](2-signalements.md), dont l'état d'un
 > lieu et l'attente au RU sont repris tels quels ; cette spécification ne les rouvre pas. Le reste de
-> l'intelligence (le trajet serré, où travailler, les échéances, une fermeture face aux cours) est en 7.2.
+> l'intelligence (le trajet serré, où travailler, les échéances, une fermeture face aux cours) est en 6.6.
 
 ## La direction
 

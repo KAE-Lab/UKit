@@ -3,9 +3,9 @@
 > **Livré le 2026-11-25** : la migration `20261125080000_evenements.sql` est **en production**, recettée
 > en transaction annulée puis rejouée sans elle ; la console en ligne depuis `main` (#49) ; la fiche, le
 > Planning jour et semaine, le retrait, la proposition, le réglage et la synchronisation joués au banc,
-> en français et en espagnol, dans les deux thèmes. **Reste** : le passage sur iPhone de la 7.0.
+> en français et en espagnol, dans les deux thèmes. **Reste** : le passage sur iPhone de la 6.4.
 
-> **Ouvert le 2026-11-25**, sur `prochaine-version` pour la 7.0 ; la console sur
+> **Ouvert le 2026-11-25**, sur `prochaine-version` pour la 6.4 ; la console sur
 > `feat/console-evenements`, fusionnée dans `main`. Une annonce d'événement gagne une date, des heures et
 > un lieu ; l'étudiant l'ajoute à son planning d'un toucher, ou suit tous les événements de son campus.
 > Le cadre est celui du [plan de la phase](README.md#les-décisions) (« Événements », « Ligne
@@ -233,6 +233,6 @@ la production.
   fuseau, comme pour les cours.
 - **Le texte des annonces est en français**, comme les annonces.
 - **Le chemin iOS n'est pas joué** : la proposition (un `Alert` à deux boutons), la synchronisation et le
-  rendu se jugent sur l'iPhone, au passage de la 7.0.
+  rendu se jugent sur l'iPhone, au passage de la 6.4.
 - **Les compteurs anonymes génériques du banc restent** (onglets vus, sessions), agrégés avec les autres
   appareils testeurs du jour : seuls ceux qui portaient l'identifiant des annonces d'essai sont effacés.

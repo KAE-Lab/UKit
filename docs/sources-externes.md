@@ -1164,7 +1164,7 @@ garde les épreuves passées** (relu le 2026-12-11). **Ce qui n'a pas été vu**
 **Le Blueprint** : [`ukit.portail.bordeaux.examens`](../blueprints/portails/ukit-portail-bordeaux-examens.blueprint.json),
 le widget de la rangée « Examens ». Il lit le titre (le repère), le nombre de lignes à huit cellules et
 la date, l'heure et l'intitulé de la première, épreuves finies exclues depuis la version 4 ; sans ligne, il ne conclut rien. Depuis la version 3, il
-lit aussi les huit colonnes de ces lignes, pour l'écran des examens et le Planning de la 7.0
+lit aussi les huit colonnes de ces lignes, pour l'écran des examens et le Planning de la 6.4
 ([lot 8, seconde moitié](phase-8/8-examens-ecran-et-planning.md)), et le numéro étudiant de l'en-tête,
 que l'application compare au dossier ; jamais le nom. **La salle se lit en HTML** : la feuille de style
 met les badges en capitales, et `innerText` rend « BÂTIMENT A29 SALLE 101 À 104 N° IMPAIRS »

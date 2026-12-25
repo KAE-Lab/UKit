@@ -100,7 +100,7 @@ jamais : le cours manque à l'agenda jusqu'à un changement de cible ou une exti
 Piste : vérifier l'existence (`getEventAsync`) des événements à mettre à jour, ou recréer sur zéro
 ligne.
 
-### Un second compte sur le même téléphone peut lire le planning d'examens du premier — relevé par la relecture du lot 8 le 2026-12-03, non joué ; borné dans la 7.0
+### Un second compte sur le même téléphone peut lire le planning d'examens du premier — relevé par la relecture du lot 8 le 2026-12-03, non joué ; borné dans la 6.4
 
 La déconnexion ferme la session du CAS, pas celles des services
 ([scolarite.md](features/scolarite.md#le-pendant-obligatoire--la-déconnexion-ferme-la-session-distante)).
@@ -113,11 +113,11 @@ la session PHP d'Apogée n'est pas connue. Piste : visiter la déconnexion d'Apo
 `ukit.portail.deconnexion`, une adresse de plus au catalogue, ou vider les cookies de la WebView, que
 le moteur n'expose pas.
 
-**Dans la 7.0**, la liste lue se verse aussi dans l'écran des examens, le Planning et l'agenda
+**Dans la 6.4**, la liste lue se verse aussi dans l'écran des examens, le Planning et l'agenda
 ([lot 8, seconde moitié](phase-8/8-examens-ecran-et-planning.md#2-ce-que-lappareil-garde)). Elle porte le
 numéro étudiant de l'en-tête, comparé à celui du dossier : la liste d'un autre compte n'est pas gardée,
 et une liste déjà gardée d'un autre titulaire s'efface à la lecture suivante. Reste ouvert : la rangée
-des versions 6.x et la page dans le navigateur intégré ; et le temps d'un dossier pas encore lu (une
+des versions d'avant la 6.4 et la page dans le navigateur intégré ; et le temps d'un dossier pas encore lu (une
 première connexion dont le dossier échoue), où la liste passe, jusqu'à la lecture qui suit le dossier.
 
 ### La page de la WebView cachée est revenue dans l'arbre d'accessibilité — relevé au banc par le lot 8 le 2026-12-03, reproduit le même jour
@@ -141,7 +141,7 @@ de la page (titre, en-têtes du tableau, lignes des épreuves), le plus souvent 
 lecture hors ligne, c'était « Impossible de charger la page Web », sur l'écran. Non corrigé : hors du lot, et la cause est dans l'enveloppe de la vue ou dans le moteur.
 TalkBack n'a pas été essayé ; c'est lui qui dira si un lecteur d'écran la lit vraiment.
 
-### Sans position lisible, le Campus attend sans fin — relevé par la recette d'ensemble de la 7.0 le 2026-11-25
+### Sans position lisible, le Campus attend sans fin — relevé par la recette d'ensemble de la 6.4 le 2026-11-25
 
 Sur `ukit` après une installation neuve, permission de position accordée mais aucun point fourni par
 l'émulateur (`dumpsys location` : `last location=null` partout) : les carrousels Restaurants et
@@ -150,13 +150,13 @@ sans fin. [`resoudre`](../src/features/Campus/hooks/useCampusLocation.ts) attend
 `getCurrentPositionAsync` sans délai quand `getLastKnownPositionAsync` ne rend rien, et la promesse en vol
 est partagée par tout le Campus jusqu'à la fin du processus. Un `geo fix` l'a débloqué une fois, pas la
 seconde ; la position refusée, tout se charge, sans distance. Hérité de 6.1-C (le fichier n'a pas bougé
-depuis le 2026-11-10), mais la 7.0 l'étend : « Ça attend ? » ne se pose qu'une position résolue
+depuis le 2026-11-10), mais la 6.4 l'étend : « Ça attend ? » ne se pose qu'une position résolue
 ([`useSurPlaceDuRestaurant`](../src/features/Campus/communaute/useSurPlaceDuRestaurant.ts)). Sur un
 téléphone, la position réseau répond d'ordinaire en quelques secondes ; le cas réel est un téléphone sans
 point GPS ni réseau de localisation. Piste : une course contre un délai d'une dizaine de secondes dans
 `resoudre`, qui rend `null` (« sans position, aucune position »), avec un test du délai.
 
-### Sur Android 9, la barre de navigation redevient claire sous une fenêtre modale en sombre — relevé par la recette d'ensemble de la 7.0 le 2026-11-25
+### Sur Android 9, la barre de navigation redevient claire sous une fenêtre modale en sombre — relevé par la recette d'ensemble de la 6.4 le 2026-11-25
 
 Sur `ukit-a8`, build `f843dc86`, thème sombre : la barre suit bien le thème sur les écrans
 ([`AppUI.tsx`](../src/shared/ui/AppUI.tsx), lot 7), mais tant qu'un `Modal` de React Native est ouvert
@@ -166,7 +166,7 @@ pas. Une limite du correctif du lot 7, pas une régression : avant lui, la barre
 à vérifier : la propriété `navigationBarTranslucent` du `Modal` (React Native 0.77 et plus), posée dans
 les composants communs, puis le banc. À voir aussi sur l'A8 réel.
 
-### La première connexion après une installation peut ne jamais aboutir sur le banc — relevé par la recette d'ensemble de la 7.0 le 2026-11-25, non reproduit
+### La première connexion après une installation peut ne jamais aboutir sur le banc — relevé par la recette d'ensemble de la 6.4 le 2026-11-25, non reproduit
 
 Sur `ukit`, build `f843dc86` installé à neuf, premier processus : trois connexions à Bordeaux d'affilée
 échouent en `blocked [CAS_INDISPONIBLE]` (« Le portail de l'université ne répond pas »), l'attente de
@@ -177,15 +177,15 @@ l'application, puis après un `pm clear`, la même connexion réussit en 9 à 13
 différence notée avec ces essais : le premier processus avait affiché la feuille d'accueil du menu de
 développement d'Expo par-dessus l'application. À croiser avec les refus de Bordeaux de la console (plus
 bas) ; à juger sur l'iPhone : la première connexion juste après l'installation
-([essai-iphone-7-0.md](phase-8/essai-iphone-7-0.md)).
+([essai-iphone-6-4.md](phase-8/essai-iphone-6-4.md)).
 
-### Plusieurs salles ou groupes d'un cours Celcat s'affichent collés — relevé par la recette d'ensemble de la 7.0 le 2026-11-25
+### Plusieurs salles ou groupes d'un cours Celcat s'affichent collés — relevé par la recette d'ensemble de la 6.4 le 2026-11-25
 
 Au Collège ST, groupe `INF501A1`, le TD « Anglais Débutant 2 » du lundi 23 novembre s'affiche
 « A21/ Salle 160A21/ Salle 162 » dans la vue semaine et dans sa fiche, et sa liste de groupes
 « BG302ABG302BBG302C… (18 more...) » : les éléments multiples arrivent sans séparateur, et « (18
 more...) » est l'anglais de la source. Ni la vue ni le découpage
-([`CourseAnnotations`](../src/features/Planning/components/CourseAnnotations.ts)) n'ont bougé en 7.0.
+([`CourseAnnotations`](../src/features/Planning/components/CourseAnnotations.ts)) n'ont bougé en 6.4.
 Piste : le séparateur que Celcat met entre deux salles (un `<br>` retiré sans espace ?), à lire dans la
 réponse brute avant tout correctif.
 
@@ -223,13 +223,13 @@ est juste à la lecture ; la piste est le rendu d'une liste réduite à peu de c
 décalage du défilement). Vu en passant au lot 2 de la phase 8, hors de son périmètre ; à reproduire au
 clavier de l'émulateur avant tout correctif.
 
-Revu par la recette d'ensemble de la 7.0 le 2026-11-25 (`ukit`, sans position) : « Amazone »,
+Revu par la recette d'ensemble de la 6.4 le 2026-11-25 (`ukit`, sans position) : « Amazone »,
 « Resto » et « Sirtaki » laissent tous trois la liste blanche, et l'arbre d'accessibilité n'y porte ni
 carte ni état vide ; vider le champ rend la liste. « Resto » ne montre donc plus rien non plus.
 
 ### Treize paquets Expo ont des correctifs de retard sur le SDK 57 — relevé par `expo install --check` le 2026-11-25
 
-Relevé au lot 1 de la 7.0, en ajoutant `@expo/app-integrity` : `npx expo install --check` attend
+Relevé au lot 1 de la 6.4, en ajoutant `@expo/app-integrity` : `npx expo install --check` attend
 `expo` ~57.0.34 (le dépôt porte 57.0.23), et douze modules avec lui — `expo-asset`,
 `expo-background-task`, `expo-calendar`, `expo-constants`, `expo-crypto`, `expo-dev-client`,
 `expo-document-picker`, `expo-location`, `expo-notifications`, `expo-sharing`, `expo-splash-screen`,
@@ -246,7 +246,7 @@ Vite changera dans une version majeure à venir. Sans effet aujourd'hui. Remède
 `vitest.config.ts` en `vitest.config.mts`, ou le dire à la montée de Vite, et vérifier que l'alias
 d'Aetherius tient toujours.
 
-### Dependabot signale 119 alertes sur `main` — relevé le 2026-11-25, traité le 2026-12-25 dans la 7.0
+### Dependabot signale 119 alertes sur `main` — relevé le 2026-11-25, traité le 2026-12-25 dans la 6.4
 
 Le tri compare les paquets alertés à ceux que contiennent les bundles iOS, Android et la console, lus dans
 leurs cartes de sources. Étaient livrés : `domutils`, `css-what` et `semver` dans l'application, `zod` dans la
@@ -324,12 +324,12 @@ sonde vérifie qu'un service répond, pas que le parcours de l'application about
 des mots de passe faux (qu'aucune mesure ne distingue aujourd'hui), le parcours du portail au banc sur
 `ukit`, et ce que la famille `blocked` recouvre. Les chiffres sont dans la console, page Sources.
 
-Une piste vue au banc par la recette d'ensemble de la 7.0 : un `blocked [CAS_INDISPONIBLE]` sur une page
+Une piste vue au banc par la recette d'ensemble de la 6.4 : un `blocked [CAS_INDISPONIBLE]` sur une page
 du CAS bien chargée, dont les messages ne parvenaient plus à l'hôte
 ([plus haut](#la-première-connexion-après-une-installation-peut-ne-jamais-aboutir-sur-le-banc--relevé-par-la-recette-densemble-de-la-70-le-2026-11-25-non-reproduit)).
 Un tel échec ne dit rien du portail.
 
-### ~~Google Play exclut les appareils sans mode portrait ni Wi-Fi~~ — signalé par la Play Console le 2026-11-24, corrigé le 2026-11-25 dans le binaire de la 7.0
+### ~~Google Play exclut les appareils sans mode portrait ni Wi-Fi~~ — signalé par la Play Console le 2026-11-24, corrigé le 2026-11-25 dans le binaire de la 6.4
 
 À l'envoi de la 6.3.2 en examen, la Play Console avertit que deux fonctionnalités matérielles sont
 exigées et restreignent la disponibilité (téléphone, tablette, ordinateur, Android XR) :
@@ -346,7 +346,7 @@ déclare les deux `android:required="false"`. Sur l'APK du build de développeme
 `uses-implied-feature` ; celui d'avant (`ukit-dev-2026-11-25-store-review.apk`) les portait exigées.
 Restent exigées, à raison : `android.hardware.faketouch` (par défaut) et `android.hardware.location`
 (la permission de position). **Reste à voir** : l'avertissement absent de la Play Console à l'envoi
-de la 7.0, et le nombre d'appareils compatibles dans *Catalogue des appareils*.
+de la 6.4, et le nombre d'appareils compatibles dans *Catalogue des appareils*.
 
 ### ~~Pendant un cours, sa carte s'allonge et le Planning ne défile plus~~ — signalé le 2026-11-23 sur Android et iPhone, corrigé le même jour, vérifié sur iPhone le 2026-11-24, sorti en 6.3.2 sur Android le même jour, en examen chez Apple
 
@@ -971,7 +971,7 @@ page de connexion du portail. Vérifié sur `ukit` : `ukit.portail.deconnexion s
 aucun nœud de messagerie après, la vue cachée sur « Connexion - Université de Bordeaux ». La
 réinitialisation complète du menu de développement recharge l'application, ce qui détruit la vue.
 
-### ~~La barre de navigation d'Android 9 reste claire sous l'application sombre~~ — constaté le 2026-11-05, corrigé le 2026-11-25 dans le binaire de la 7.0
+### ~~La barre de navigation d'Android 9 reste claire sous l'application sombre~~ — constaté le 2026-11-05, corrigé le 2026-11-25 dans le binaire de la 6.4
 
 *Lot 7, 2026-11-25.* `expo-navigation-bar` 57.0.3 (la version du SDK 57, vérifiée ce jour) : le
 composant de la barre d'état ([`StatusBar`](../src/shared/ui/AppUI.tsx)) pose aussi le style de la
