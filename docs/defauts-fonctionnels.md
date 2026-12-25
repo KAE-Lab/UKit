@@ -81,6 +81,15 @@ part seule, et [`Joints.tsx`](../src/features/Retours/components/Joints.tsx) la 
 `FAILURE_PRESENTATION`, sans la nuance que `describeUkitFailure` tire du message. L'équipe lit l'hôte et
 l'heure, justes ; elle ne voit pas que le site était fermé.
 
+### Les dépendances des paquets de la fonction `communaute` ne sont pas épinglées — relevé par une relecture le 2026-12-25
+
+`deno.json` fixe les quatre paquets directs, pas les leurs : Node essaie `@peculiar/asn1-*` 3.1.0, un
+déploiement prend la dernière version publiée ce jour-là (3.3.0 le 2026-12-25, contrôlée : publiée par la CI
+du dépôt officiel, avec provenance). L'outil de déploiement n'envoie pas de `deno.lock`. D'ici un remède
+(assembler la fonction depuis `package-lock.json`), `npm run test:deno` se rejoue juste avant chaque
+déploiement. Au passage, une signature de certificat malformée rend 503 `base` au lieu de 401
+`attestation` : elle n'est pas acceptée, mais le journal accuse la base.
+
 ### Sur Android, un cours supprimé à la main de l'agenda n'y revient pas — relevé en lisant le code le 2026-12-04
 
 `updateEventAsync` d'`expo-calendar` n'échoue pas sur Android quand l'événement n'existe plus : la mise

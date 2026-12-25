@@ -70,6 +70,15 @@ describe('l attestation d un vrai iPhone', () => {
         expect(await raison(verifierAttestation({ ...ATTESTATION, maintenant: new Date('2026-11-25T00:00:00Z') }))).toBe('chaine');
     });
 
+    test('un seul bit change dans la signature de la feuille ou de l intermediaire la refuse', async () => {
+        for (const rang of [0, 1]) {
+            const objet = decode(ATTESTATION.attestation) as { attStmt: { x5c: Uint8Array[] } };
+            const certificat = objet.attStmt.x5c[rang];
+            certificat[certificat.length - 1] ^= 1;
+            expect(await raison(verifierAttestation({ ...ATTESTATION, attestation: encode(objet) }))).toBe('chaine');
+        }
+    });
+
     test('une autre racine que celle d Apple la refuse', async () => {
         const { certificat } = await autorite('CN=Fausse racine', 'P-384');
         expect(await raison(verifierAttestation({ ...ATTESTATION, racine: certificat.toString('pem') }))).toBe('chaine');
