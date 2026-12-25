@@ -243,8 +243,9 @@ le build ; la racine porte les mêmes versions de ces deux paquets.
 9 critiques, 49 élevées, 51 moyennes, 11 faibles. **Aucune critique n'est dans l'application livrée** : le
 tri compare les paquets alertés à ceux que contiennent les bundles iOS et Android. Trois s'y trouvent,
 `domutils`, `css-what` et `semver`, pour des gels sur un document malformé ; montés dans la 7.0
-(`domutils` 4.1.2, `css-what` 8.1.0, `semver` 7.8.6). Reste `react-native-svg`, qui garde `domutils` 3.2.2
-et `css-what` 6.2.2 sans version corrigée ; il ne lit que nos propres dessins.
+(`domutils` 4.1.2, `css-what` 8.1.0, `semver` 7.8.6). `react-native-svg` tire encore `domutils` 3.2.2 et
+`css-what` 6.2.2, sans version corrigée, mais Metro ne les embarque pas : seul son module `css`, que rien
+n'importe, les lit. Vérifié le 2026-12-25 sur les cartes de sources des deux exports.
 
 Le reste ne part chez personne, et attend une passe par manifeste après la sortie :
 
@@ -253,6 +254,18 @@ Le reste ne part chez personne, et attend une passe par manifeste après la sort
 - **la chaîne de build Expo**, à la racine (`node-forge`, `cross-spawn`, `shell-quote`, `brace-expansion`,
   `ws`, `fast-uri`…) : `npm audit fix` et les portes complètes, l'export Expo compris ;
 - **la console** : `vite` et `source-map-js`, à la construction seulement.
+
+### Les cartes chargent une version de MapLibre signalée critique — relevé le 2026-12-25
+
+[`EmbeddedMap`](../src/shared/map/EmbeddedMap.tsx) charge MapLibre GL 4.7.1 depuis `unpkg.com`. Ni
+`npm audit` ni Dependabot ne la voient : elle n'est dans aucun lockfile. L'avis
+[GHSA-jrc7-96c5-q579](https://github.com/advisories/GHSA-jrc7-96c5-q579) porte sur l'attribution, insérée
+dans la page sans nettoyage suffisant. Elle vient ici d'OpenFreeMap, en HTTPS : il faudrait que ce service
+soit compromis, et le code s'exécuterait dans la WebView de la carte, qui n'a ni pont vers l'application ni
+session. Le correctif demande un majeur, 5.24.1 au moins, écrit en ES2020 : une WebView de 2018, celle de
+`ukit-a8`, ne le lirait pas et la carte resterait vide. Remède à trancher : monter en 5.24.2 après un essai
+sur les deux émulateurs, ou garder la 4.7.1 en remplaçant l'attribution reçue par la nôtre. Au même passage,
+échapper le nom du lieu posé sur le marqueur : une apostrophe inversée dans un nom casse la carte.
 
 ### Le harnais de parité ne lit plus le CROUS — relevé le 2026-12-23
 
