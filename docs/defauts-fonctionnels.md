@@ -229,15 +229,14 @@ Vite changera dans une version majeure à venir. Sans effet aujourd'hui. Remède
 `vitest.config.ts` en `vitest.config.mts`, ou le dire à la montée de Vite, et vérifier que l'alias
 d'Aetherius tient toujours.
 
-### Les dépendances de la console portent trois failles élevées — relevé par `npm audit` le 2026-11-25
+### Deux outils de construction de la console restent signalés — relevé le 2026-11-25, repris le 2026-12-25
 
-`npm --prefix console audit` en compte trois, toutes corrigées en amont : **vite** 8.3.0 à 8.3.2, par
-`launch-editor` (échappement des arguments sous Windows, un drapeau d'éditeur mal lu) — le serveur de
-développement seulement, rien de ce qui est publié ; **zod** sous 4.6.6, qui peut épuiser la mémoire en
-validant une collection contrainte démesurée — dans le navigateur de l'éditeur, sur ses propres
-saisies ; **source-map-js** jusqu'à 1.2.1, un déni de service par des décalages de section, à la
-construction. Remède attendu : `npm --prefix console update vite zod source-map-js`, puis les portes
-et le build, dans un lot à lui ; les mêmes versions sont dans le `package-lock.json` de la racine.
+`npm --prefix console audit` nomme encore **vite** 8.3.0, critique : un serveur de développement ouvert au
+réseau par `--host` peut exécuter du code, et `npm run console:dev` ne l'ouvre pas ; et **source-map-js**
+1.2.1, un déni de service à la construction. Aucun des deux n'est dans la page publiée. **zod**, le seul
+paquet signalé qui l'était, est monté en 4.6.7 : sa faille passe par `z.array`, qu'aucun schéma de la
+console n'emploie. Remède attendu : `npm --prefix console update vite source-map-js`, puis les portes et
+le build ; la racine porte les mêmes versions de ces deux paquets.
 
 ### Dependabot signale 120 alertes ouvertes sur `main` — relevé le 2026-11-25, trié le 2026-12-23
 
@@ -253,7 +252,7 @@ Le reste ne part chez personne, et attend une passe par manifeste après la sort
   un outil du poste : passer à la 13.0.0 et rejouer l'outil ;
 - **la chaîne de build Expo**, à la racine (`node-forge`, `cross-spawn`, `shell-quote`, `brace-expansion`,
   `ws`, `fast-uri`…) : `npm audit fix` et les portes complètes, l'export Expo compris ;
-- **la console** : `vite` (développement seulement) et `zod`, derrière une connexion.
+- **la console** : `vite` et `source-map-js`, à la construction seulement.
 
 ### Le harnais de parité ne lit plus le CROUS — relevé le 2026-12-23
 
