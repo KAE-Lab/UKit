@@ -17,6 +17,11 @@
 
 node_modules/**/*
 .expo/
+
+# Les projets natifs que `expo prebuild` regenere : versionnes ou archives, ils prendraient le pas
+# sur app.config.ts.
+/ios/
+/android/
 npm-debug.*
 .idea/
 /Keys.keystore
