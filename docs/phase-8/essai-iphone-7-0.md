@@ -14,6 +14,8 @@ note avec l'heure, il se consigne au [registre](../defauts-fonctionnels.md).
    redémarrer. **ok** : « UKit Dev » à côté de l'application du store. **ko** : « impossible
    d'installer » — le profil ne porte pas l'appareil ; refaire le build avec
    `--refresh-ad-hoc-provisioning-profile` ([plateforme.md](../plateforme.md#le-build-de-développement--les-quatre-choses-qui-se-perdent)).
+   **Ce build précède MapLibre 5.24.2** (2026-12-25) : pour juger les cartes, en refaire un avec le profil
+   `essai` ([plateforme.md](../plateforme.md#le-build-de-développement--les-quatre-choses-qui-se-perdent)).
 2. **Rien à servir** : ce build (profil `essai`) embarque son JavaScript et tourne sans le poste, comme
    celui du store. Un correctif demande donc un nouveau build ; pour itérer avec Metro, le profil
    `development`.
