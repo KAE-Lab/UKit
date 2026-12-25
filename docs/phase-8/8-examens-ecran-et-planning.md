@@ -41,7 +41,8 @@ jamais : la rangée ne peut pas échouer à cause de la liste.
 
 **Le détail de la rangée se tire de ces colonnes.** La version 2 lisait la première ligne du tableau :
 une ligne de message au-dessus des épreuves aurait fait lever `first` sur une liste vide, et échouer la
-rangée. Le test qui joue la liste l'a montré ; la version 3 nomme la première ligne à huit cellules.
+rangée. Le test qui joue la liste l'a montré ; la version 3 nomme la première ligne à huit cellules, et
+la version 4 la première à venir ([la correction](8-examens.md#limites-écrites)).
 
 **Publiée le 2026-12-03**, selon la marche de la [première moitié](8-examens.md#4-la-publication),
 après la relecture : la pull request #54 (le Blueprint, son test, son harnais et `versions.json`)

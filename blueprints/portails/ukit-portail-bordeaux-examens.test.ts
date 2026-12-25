@@ -9,6 +9,7 @@
  * du moteur, puis rend les `outputs` du fichier avec son moteur de gabarits.
  */
 
+import { renderValue } from '@aetherius/engine';
 import { describe, expect, it } from 'vitest';
 
 import { projeterWidget } from '../../src/features/Scolarite/widgets/projection';
@@ -135,5 +136,43 @@ describe('ukit.portail.bordeaux.examens, la liste des epreuves (version 3)', () 
         expect((rendu.dates as string[])[0]).toBe('07/12/2026 08h30');
         // La version 2 levait ici : `first` sur la cellule d'une premiere ligne qui n'avait pas de quatrieme.
         expect(rendu.detail).toBe('07/12/2026 08h30 — Algèbre linéaire et géométrie EX (4TMA301EX)');
+    });
+});
+
+describe('ukit.portail.bordeaux.examens, les epreuves passees (version 4)', () => {
+    const PREMIERE = '07/12/2026 08h30 — Algèbre linéaire et géométrie EX (4TMA301EX)';
+    const DEUXIEME = '07/12/2026 14h00 — Probabilités et statistiques EX (4TMA302EX)';
+
+    it.each([
+        ['avant la premiere', new Date(2026, 11, 7, 8, 0), 6, PREMIERE],
+        ['pendant la premiere, qui dure deux heures', new Date(2026, 11, 7, 10, 29), 6, PREMIERE],
+        ['a sa derniere minute', new Date(2026, 11, 7, 10, 30), 5, DEUXIEME],
+        ['entre les deux du meme jour', new Date(2026, 11, 7, 12, 0), 5, DEUXIEME],
+    ])('%s, la rangee compte ce qui reste et nomme la suivante', (_cas, maintenant, nombre, detail) => {
+        expect(sorties(PAGE, maintenant)).toMatchObject({ nombre, detail });
+    });
+
+    it('une fois toutes passees, la rangee redevient une porte, et la liste reste entiere pour l application', () => {
+        const rendu = sorties(PAGE, new Date(2027, 0, 5));
+
+        expect(rendu).toMatchObject({ repere: '', nombre: null, detail: '' });
+        expect(projeterWidget(rendu, LU_LE)).toEqual({ nombre: null, detail: null, luLe: LU_LE });
+        expect(rendu.dates).toHaveLength(6);
+        expect(rendu.intitules).toHaveLength(6);
+    });
+
+    it('sans duree lisible une epreuve compte jusqu au soir, et sans date lisible elle compte toujours', () => {
+        const sansDuree = PAGE.replace('2h00mn', '');
+        expect(sorties(sansDuree, new Date(2026, 11, 7, 23, 59))).toMatchObject({ nombre: 5, detail: PREMIERE });
+        expect(sorties(sansDuree, new Date(2026, 11, 8, 0, 0))).toMatchObject({ nombre: 4 });
+
+        const sansDate = PAGE.replace('data-sort-value="07/12/2026 08h30"', 'data-sort-value="à fixer"').replace(/07\/12\/2026/, 'à fixer');
+        expect(sorties(sansDate, new Date(2027, 0, 5))).toMatchObject({ nombre: 1, detail: 'à fixer — Algèbre linéaire et géométrie EX (4TMA301EX)' });
+    });
+
+    it('le script ne porte jamais deux accolades de suite : le moteur le rend comme un gabarit', () => {
+        const script = blueprint.steps.find((step) => step.action === 'evaluate')?.script ?? '';
+        expect(script).not.toBe('');
+        expect(renderValue(script, {})).toBe(script);
     });
 });
