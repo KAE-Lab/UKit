@@ -8,7 +8,7 @@ Ce fichier a été ouvert avec le socle de documentation : les versions antérie
 pas détaillées rétrospectivement. Leur contenu reste consultable dans les
 [Releases GitHub](https://github.com/KAE-Lab/UKit/releases) et dans l'historique Git.
 
-## [Non publié]
+## [6.4.0] - 2026-12-25
 
 La 6.4, la première publication de la [phase 8](docs/phase-8/README.md) : la communauté. Les
 étudiants disent ce qu'ils voient sur place, votent, écrivent depuis l'application et lisent la
