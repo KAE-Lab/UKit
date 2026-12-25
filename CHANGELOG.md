@@ -77,6 +77,8 @@ spécification dans `docs/phase-8/`.
 - **La confidentialité** ([PRIVACY.md](PRIVACY.md)) dit ce que la communauté et le formulaire envoient,
   qui le lit et combien de temps c'est gardé, et ce que l'application garde des épreuves d'examen ; les
   fiches des stores suivent ([la marche à suivre](docs/phase-8/fiches-des-stores.md)).
+- **L'application se construit avec Xcode 27** : sans le cycle de vie par scènes, activé dans
+  `app.config.ts`, un build du SDK 57 ne s'ouvre pas correctement sur iOS 27.
 
 ### Corrigé
 

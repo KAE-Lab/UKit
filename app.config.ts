@@ -123,6 +123,9 @@ export default {
 		// Le portrait et le Wi-Fi, que Google Play deduisait exiges, declares facultatifs : sans eux,
 		// UKit sortait des tablettes et des ordinateurs (tools/expo/fonctionnalites-facultatives.js).
 		"./tools/expo/fonctionnalites-facultatives",
+		// Construite avec Xcode 27, une application du SDK 57 ne s'ouvre pas correctement sur iOS 27 sans
+		// le cycle de vie par scenes. A retirer au SDK 58, qui l'emploie d'office.
+		["expo-build-properties", { "ios": { "enableSceneSupport": true } }],
 		"expo-background-task",
 		"expo-secure-store",
 		// Le selecteur d'image du formulaire de retour (lot 3) : PHPicker sur iOS, le selecteur photo
