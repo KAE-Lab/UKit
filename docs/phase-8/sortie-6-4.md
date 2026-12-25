@@ -1,7 +1,7 @@
 # La sortie de la 6.4
 
-> **Préparée le 2026-12-25.** Rien n'est publié : la sortie attend l'accord du propriétaire. Une fois
-> donné, les gestes se font dans cet ordre.
+> **Préparée le 2026-12-25, publiée sur accord du propriétaire donné le même jour.** Les gestes se font dans
+> cet ordre.
 
 ## Avant
 
