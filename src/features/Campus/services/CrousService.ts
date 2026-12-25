@@ -72,7 +72,7 @@ class CrousServiceManager {
      */
     /**
      * `origine` : `automatique` pour une lecture qu'aucun geste ne demande — la carte du jour du
-     * Planning (lot 6 de la 7.0) —, que le disjoncteur peut alors retenir quand l'hote est en panne.
+     * Planning (lot 6 de la 6.4) —, que le disjoncteur peut alors retenir quand l'hote est en panne.
      */
     async fetchRestaurantsBordeaux(userLat?: number, userLon?: number, origine: Origine = 'utilisateur'): Promise<CrousRestaurantsResult> {
         // La region vient du catalogue depuis le jalon 6-J. `null` n'est pas une panne : c'est un

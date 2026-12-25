@@ -387,7 +387,7 @@ const fr: TranslationDict = {
 	FRISE_PROCHAIN: "prochain cours dans $-",
 	FRISE_PREMIER: "premier cours dans $-",
 	FRISE_FIN: "Plus de cours aujourd'hui",
-	// La journee en une carte, ou manger, les changements detectes (lot 6 de la 7.0).
+	// La journee en une carte, ou manger, les changements detectes (lot 6 de la 6.4).
 	CARTE_UN_TROU: '1 trou, $-',
 	CARTE_N_TROUS: '$- trous, $-',
 	CARTE_MIDI: 'Midi',

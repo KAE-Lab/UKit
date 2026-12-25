@@ -24,7 +24,7 @@
  * qui a motive ce jalon : l'onglet Planning d'une universite qui attend un lien n'est pas en panne, il
  * attend un geste. Les deux ne s'affichent jamais ensemble.
  *
- * Depuis la 7.0 (lot 3), **une carte qui dit une panne mene au formulaire de retour**, par un lien
+ * Depuis la 6.4 (lot 3), **une carte qui dit une panne mene au formulaire de retour**, par un lien
  * discret, son erreur jointe : la famille, et l'hote du dernier echec de cette famille dans la session —
  * jamais une adresse complete, qui peut porter un lien d'abonnement. Une absence (`config`) ou un depart
  * (`cancelled`) n'est pas une panne : pas de lien. Hors de la navigation — l'accueil —, pas de lien non plus.

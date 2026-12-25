@@ -1,5 +1,5 @@
 /**
- * La fonction des contributions de la communaute (phase 8, lot 1 de la 7.0) : la seule porte par
+ * La fonction des contributions de la communaute (phase 8, lot 1 de la 6.4) : la seule porte par
  * laquelle l'application ecrit un signalement ou un vote (docs/phase-8/1-base-communautaire.md).
  *
  * Cinq actions, toutes en POST, appelees avec la cle publiable :

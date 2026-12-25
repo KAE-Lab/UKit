@@ -294,7 +294,7 @@ publieur — la trace de ce qui est en ligne, et la colonne `desactive`, qui est
 du premier interrupteur d'arrêt ([blueprints.md](blueprints.md#revenir-en-arrière)).
 
 `retours` est la table dont le contenu **vient des utilisateurs** : copié par nous depuis l'ancien
-formulaire, ou, depuis la 7.0, déposé par la fonction `communaute` (`source = 'app'`, [lot 3](phase-8/3-formulaire.md)),
+formulaire, ou, depuis la 6.4, déposé par la fonction `communaute` (`source = 'app'`, [lot 3](phase-8/3-formulaire.md)),
 jamais par une écriture directe de l'application ([PRIVACY.md](../PRIVACY.md), point 5 bis). Sa clé primaire est l'identifiant
 stable de la réponse, une empreinte calculée par l'importeur ([pilotage.md](pilotage.md#les-retours)),
 et l'écriture se fait en `on conflict do nothing` : le dédoublonnage est une propriété du schéma, et
@@ -595,10 +595,10 @@ les compteurs : **12,8 Ko** par ouverture (mesuré le 2026-12-23), dont plus de 
 
 | Version | Ce qui part | Coût |
 |---|---|---|
-| 7.0 | une lecture, [`publication`](../src/shared/publication/index.ts) : l'appareil envoie les empreintes de ce qu'il a, la base ne rend que les sections qui ont bougé | 886 octets quand rien n'a changé, 6,1 Ko pour tout |
-| 6.x | cinq tables gardées par le téléphone, sur un `Cache-Control` que la base pose ([`cache_des_lectures`](../supabase/fonctions.sql)) : 6 h pour `testeurs`, un jour pour `etablissements`, trois pour `batiments`, `visuels`, `salutations` | restent `service_messages`, le manifeste et les compteurs à chaque ouverture |
+| 6.4 | une lecture, [`publication`](../src/shared/publication/index.ts) : l'appareil envoie les empreintes de ce qu'il a, la base ne rend que les sections qui ont bougé | 886 octets quand rien n'a changé, 6,1 Ko pour tout |
+| 6.0 à 6.3 | cinq tables gardées par le téléphone, sur un `Cache-Control` que la base pose ([`cache_des_lectures`](../supabase/fonctions.sql)) : 6 h pour `testeurs`, un jour pour `etablissements`, trois pour `batiments`, `visuels`, `salutations` | restent `service_messages`, le manifeste et les compteurs à chaque ouverture |
 
-- **Le cache des 6.x tient sur les deux systèmes** : dans l'heure et demie qui a suivi sa pose, le 2026-12-23, chaque appareil
+- **Le cache des versions 6.0 à 6.3 tient sur les deux systèmes** : dans l'heure et demie qui a suivi sa pose, le 2026-12-23, chaque appareil
   n'avait relu ces tables qu'une fois — 7 lectures pour 17 ouvertures sur iPhone, 12 pour 44 sur Android.
 - **La base décide du rythme**, sans release : `relire_dans`, dans `publication`, vaut 900 secondes. Un quart
   d'heure garde son sens à l'interrupteur d'arrêt des Blueprints ; trois heures n'économiseraient qu'une
@@ -606,7 +606,7 @@ les compteurs : **12,8 Ko** par ouverture (mesuré le 2026-12-23), dont plus de 
 - **Le manifeste des Blueprints** ne se télécharge que si son empreinte, rendue par `publication`, a changé, et
   une fois par jour quoi qu'il arrive ([`blueprints.ts`](../src/shared/publication/blueprints.ts)).
 - **Les compteurs** partent au plus toutes les six heures.
-- **Une correction publiée atteint les 6.x plus tard qu'avant** : jusqu'à trois jours pour un bâtiment ou un
+- **Une correction publiée atteint les versions 6.0 à 6.3 plus tard qu'avant** : jusqu'à trois jours pour un bâtiment ou un
   visuel, un jour pour un établissement. Pour l'urgence, un message de service reste immédiat. Revenir en arrière :
   `alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';`
 - **Une colonne nouvelle se nomme dans la fonction `publication`** et dans `types.ts` ;
@@ -654,7 +654,7 @@ au 14 décembre) : 4,735 Go d'egress et 1,976 Go en cache, pour 5 Go gratuits de
 le 23 novembre. PostgREST en fait 99,5 %. La cause : à chaque ouverture, l'application relit en entier
 `etablissements`, `batiments`, `visuels`, `testeurs`, `salutations` et `service_messages`, environ
 10 Ko avec les en-têtes, 9 300 fois le 17 décembre, alors que ces tables ne changent presque jamais.
-C'est corrigé, pour la 7.0 et sans release pour les 6.x ([ci-dessus](#ce-que-coûte-une-ouverture)).
+C'est corrigé, pour la 6.4 et sans release pour les versions d'avant ([ci-dessus](#ce-que-coûte-une-ouverture)).
 **Décidé le même jour : quitter le Pro au plus vite.**
 
 **Projection du 2026-12-25, sur le mois le plus chargé.** Le relevé ci-dessus partait d'un jour creux : le pic est à

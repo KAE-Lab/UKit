@@ -230,5 +230,5 @@ erreur de lecture, valeur inconnue, téléversement) ont été vus là, et leurs
 
 - **La console n'est pas une application mobile** : elle se lit sur un téléphone, elle s'utilise sur
   un ordinateur. La version mobile garde la lecture et les gestes courts.
-- **Les pages de la 7.0** — modération, retours enrichis, événements, boîte à idées — ne sont pas dans
+- **Les pages de la 6.4** — modération, retours enrichis, événements, boîte à idées — ne sont pas dans
   ce lot ; elles arrivent avec les lots qui créent leurs données, sur ce socle.

@@ -1,5 +1,5 @@
 /**
- * Le formulaire de retours : depuis la 7.0, l'ecran natif (phase 8, lot 3 ; docs/phase-8/3-formulaire.md),
+ * Le formulaire de retours : depuis la 6.4, l'ecran natif (phase 8, lot 3 ; docs/phase-8/3-formulaire.md),
  * et le formulaire Google pre-rempli en repli, pour un binaire sans base de publication.
  *
  * **Historique, toujours vrai pour le repli :** la couture entre le catalogue, l'appareil et le navigateur.

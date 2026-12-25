@@ -73,7 +73,7 @@ export interface EmptyStateProps {
     tone?: SemanticTone;
     /**
      * Un lien discret sous l'action, la voie secondaire : « Signaler ce probleme » sur une carte
-     * d'erreur (lot 3 de la 7.0). Jamais la seule sortie d'un etat.
+     * d'erreur (lot 3 de la 6.4). Jamais la seule sortie d'un etat.
      */
     lien?: { readonly label: string; readonly onPress: () => void } | null;
 }

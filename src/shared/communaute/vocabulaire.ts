@@ -1,5 +1,5 @@
 /**
- * Le vocabulaire des signalements (phase 8, lot 2 de la 7.0 ; docs/phase-8/2-signalements.md) : les
+ * Le vocabulaire des signalements (phase 8, lot 2 de la 6.4 ; docs/phase-8/2-signalements.md) : les
  * sujets que l'application propose sur un restaurant, une bibliotheque ou un batiment, leur famille de
  * duree et leurs valeurs. C'est la copie de ce que la migration insere dans `public.sujets`, que la base
  * juge seule ; vocabulaire.test.ts garde les deux egales.

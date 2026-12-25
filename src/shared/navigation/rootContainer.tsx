@@ -73,7 +73,7 @@ export default function RootContainer() {
 	 * Les six rafraichissements de donnee publiee, aux deux declencheurs : le demarrage, et le retour
 	 * au premier plan — le vrai, apres un passage en arriere-plan (shared/services/premierPlan). Ils
 	 * partaient sur **tout** passage a `active`, donc aussi apres un centre de controle tire ou une
-	 * invite systeme : six requetes pour rien (6.1-C). Depuis la 7.0 ils partagent une seule lecture,
+	 * invite systeme : six requetes pour rien (6.1-C). Depuis la 6.4 ils partagent une seule lecture,
 	 * relue au plus tous les quarts d'heure (shared/publication).
 	 *
 	 * Jamais dans le chemin d'un run ni d'un rendu — aucune des six ne leve, aucune n'est attendue,

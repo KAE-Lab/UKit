@@ -1,6 +1,6 @@
 /**
  * Le groupe de reglages et sa rangee (jalon 7-J, lot des Reglages). Remonte dans `shared/ui` au lot 3
- * de la 7.0 : le formulaire de retour et « Mes retours » sont des pages de ce gabarit.
+ * de la 6.4 : le formulaire de retour et « Mes retours » sont des pages de ce gabarit.
  *
  * **Une pile de rangees est un groupe encadre, pas une pile de cartes** (docs/theme.md) : chaque
  * reglage etait sa propre carte, ombre comprise, et l'ecran se lisait comme une pile d'objets sans

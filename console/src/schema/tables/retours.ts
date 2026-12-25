@@ -14,7 +14,7 @@ export const NATURES_DE_RETOUR: readonly Option[] = [
     { valeur: 'autre', libelle: 'Autre' },
 ];
 
-/** D'ou vient un retour : l'import du formulaire Google, ou l'ecran natif de la 7.0 (phase 8, lot 3). */
+/** D'ou vient un retour : l'import du formulaire Google, ou l'ecran natif de la 6.4 (phase 8, lot 3). */
 export const SOURCES_DE_RETOUR: readonly Option[] = [
     { valeur: 'formulaire', libelle: 'Formulaire' },
     { valeur: 'app', libelle: 'Application' },

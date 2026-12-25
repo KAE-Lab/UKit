@@ -10,7 +10,7 @@ pas détaillées rétrospectivement. Leur contenu reste consultable dans les
 
 ## [Non publié]
 
-La 7.0, la première publication de la [phase 8](docs/phase-8/README.md) : la communauté. Les
+La 6.4, la première publication de la [phase 8](docs/phase-8/README.md) : la communauté. Les
 étudiants disent ce qu'ils voient sur place, votent, écrivent depuis l'application et lisent la
 réponse ; l'application croise ce qu'elle sait déjà pour la journée qui vient. Sans compte, et sans
 rien envoyer de plus que ce que l'étudiant choisit de publier ou de joindre. Sept lots, chacun sa
@@ -37,7 +37,7 @@ spécification dans `docs/phase-8/`.
 - **La notation**, par la fiche du système après un usage réussi, et « Noter UKit » dans les Réglages.
 - **La rangée « Examens » de la Scolarité, au Collège ST** : le nombre d'épreuves programmées au
   planning d'examens d'Apogée, et la première, date et heure en tête ; elle ouvre le planning, déjà
-  connecté. Publiée sans release le 2026-12-03 pour les versions installées, embarquée par la 7.0.
+  connecté. Publiée sans release le 2026-12-03 pour les versions installées, embarquée par la 6.4.
 - **L'écran des examens** : la rangée « Examens » compte les épreuves à venir et ouvre leur écran, un
   jour par carte, l'heure de début et de fin, la salle, la place, le numéro d'anonymat une fois, la carte
   du bâtiment au toucher ; daté hors ligne, et jamais « aucun examen » sur une page vide.
@@ -99,6 +99,8 @@ spécification dans `docs/phase-8/`.
   qu'elles reçoivent. Un nom de lieu ne peut plus casser la page.
 - **Les horaires d'un restaurant sont ceux du jour** quand il ferme plus tôt le vendredi, et le midi du
   Planning ne prend plus les heures d'ouverture d'une salle pour celles du service.
+- **La rangée « Examens » ne compte plus les épreuves passées**, que la page de l'université garde : elle était
+  éteinte pour cette raison depuis le 2026-12-11.
 - **Les semaines d'un cours sont nommées dans sa fiche** (« Semaine 1 », et non « 1 »).
 - **La fiche d'un cours ne montre plus de balise HTML**, et le cours garde sa matière en titre : à l'IUT
   et à Montaigne, ce que l'enseignant écrit de sa séance arrivait en HTML et faisait passer son nom

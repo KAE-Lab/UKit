@@ -6,7 +6,7 @@
 > ligne depuis `main` (#48) ; la fiche, la boîte à idées et « Noter UKit » joués au banc. **Reste** : la
 > fiche de notation native et le chemin attesté, sur la piste de test interne et l'iPhone.
 
-> **Ouvert le 2026-11-25**, sur `prochaine-version` pour la 7.0 ; la console sur `feat/console-communaute`,
+> **Ouvert le 2026-11-25**, sur `prochaine-version` pour la 6.4 ; la console sur `feat/console-communaute`,
 > fusionnée dans `main`. Trois gestes que l'étudiant fait sans écrire : voter dans une annonce, soutenir
 > une idée, noter l'application. Le cadre est celui du [plan de la phase](README.md#les-décisions), du
 > [lot 1](1-base-communautaire.md) (les votes) et du [lot 3](3-formulaire.md) (les problèmes connus, dont

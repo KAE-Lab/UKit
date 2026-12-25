@@ -173,7 +173,7 @@ export default function ModMenuTesteur({ theme }: ModMenuTesteurProps) {
             {/* La mesure (7-D) : l'autre chose que l'appareil ecrit vers la base. */}
             <ModMenuMesure theme={theme} />
 
-            {/* La communaute (7.0, lot 1) : l'ecriture attestee, jouee sans ecran. */}
+            {/* La communaute (6.4, lot 1) : l'ecriture attestee, jouee sans ecran. */}
             <ModMenuCommunaute theme={theme} />
         </View>
     );

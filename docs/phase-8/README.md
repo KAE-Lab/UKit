@@ -3,8 +3,9 @@
 > **Ouverte le 2026-11-24, le jour de l'envoi de la 6.3.2**, par une mise à plat menée le même jour avec
 > le propriétaire du produit. Elle reprend ce qui restait ouvert de la [phase 7](../phase-7/README.md),
 > close ce jour-là, et se découpe en lots, comme [la prochaine version](../prochaine-version.md) de la
-> 6.3 : un lot à la fois, sa spécification écrite à son ouverture. Publications prévues : **7.0**,
-> **7.1**, **7.2**.
+> 6.3 : un lot à la fois, sa spécification écrite à son ouverture. Publications prévues : **6.4**,
+> **6.5**, **6.6** (annoncées 7.0, 7.1 et 7.2 jusqu'au 2026-12-25 : l'application garde son allure et gagne des
+> fonctions, comme de la 6.1 à la 6.3 ; le 7 est gardé pour les comptes, les amis ou le chat).
 
 La phase 7 a fait de UKit un produit : économe, mesuré, refait, ouvert à de nouveaux campus. Ses
 utilisateurs écrivent déjà, par le formulaire ; il leur manque une réponse, et de pouvoir se parler
@@ -47,7 +48,7 @@ hors de la documentation publique, qui ne décrit que les mécanismes.
 | Boîte à idées | **Publique** : le propriétaire publie les idées retenues, reformulées, et chacun vote. Elle prolonge la case « idée » du formulaire, qui la montre avant l'envoi. Sur une idée publiée comme sur un problème connu, deux gestes : **« moi aussi »**, un vote par appareil, et **« moi aussi, et j'ajoute un détail »**, qui ouvre le formulaire relié à cet élément ; le détail arrive dans la console, rangé dessous, et le propriétaire en reprend ce qui améliore la formulation publique. Pour un bug, chaque « moi aussi » joint son contexte, et dit quels appareils sont touchés ; à la sortie du correctif ou de l'idée, ceux qui l'ont soutenue l'apprennent. Aucun texte libre n'y paraît. |
 | Notation | La fiche native du système (`expo-store-review`), sans quitter l'application, après un usage réussi et **jamais après une question d'avis** ; le système en borne l'affichage. La rangée « Noter UKit » des Réglages ouvre directement la page d'avis du store. |
 | Conditions d'utilisation | **Aucun écran d'acceptation au lancement.** L'obligation est d'informer : `PRIVACY.md`, les mentions légales, et des **règles de la communauté** publiées sur le site, dès que des étudiants publient des signalements ([ce qu'elles doivent tenir](#ce-que-les-spécifications-devront-tenir)). Elles se rappellent **une fois, d'un toucher**, à la première contribution. |
-| Console | **Refaite** dans le style de l'application et du site, avec les statistiques de 7-G, **avant la 7.0** (lot 0). Les pages qui lisent des données de la 7.0 — modération des signalements, des appareils et des sondages, retours enrichis et leurs réponses, événements, boîte à idées — arrivent avec le lot de la 7.0 qui crée ces données, sur `main` avant la sortie de l'application. |
+| Console | **Refaite** dans le style de l'application et du site, avec les statistiques de 7-G, **avant la 6.4** (lot 0). Les pages qui lisent des données de la 6.4 — modération des signalements, des appareils et des sondages, retours enrichis et leurs réponses, événements, boîte à idées — arrivent avec le lot de la 6.4 qui crée ces données, sur `main` avant la sortie de l'application. |
 | Supabase | ~~Le Pro reste~~, **renversé le 2026-12-23** : retour au plan gratuit. L'egress venait de lectures refaites à chaque ouverture, pas du nombre d'étudiants ; la publication se lit désormais en une requête, les 6.x ont un cache, et la sauvegarde quotidienne se fait sur le poste ([backend.md](../backend.md)). |
 
 ## Les signalements, type par type
@@ -78,7 +79,7 @@ remplace.
 | Signalements sur les cours | non | ci-dessus |
 | Profil pour le personnel | avec l'université | deux retours le demandent ; il suppose un dialogue avec l'établissement |
 | Carte étudiante dans l'application | non | une application ne peut pas émuler la carte ; un écran « ma carte » ou la carte dématérialisée officielle se rediscutent avec l'université |
-| Notes et résultats, compléments du portail de Bordeaux INP, calendrier externe dans le Planning ([7-L](../phase-7/7-l-la-boucle.md#à-trancher-avant-ouverture)) | à rejuger après la 7.2 | aucun ne sert la communauté ; chacun se juge sur du contenu mesuré |
+| Notes et résultats, compléments du portail de Bordeaux INP, calendrier externe dans le Planning ([7-L](../phase-7/7-l-la-boucle.md#à-trancher-avant-ouverture)) | à rejuger après la 6.6 | aucun ne sert la communauté ; chacun se juge sur du contenu mesuré |
 | Victoire ([7-B](../phase-7/7-b-nouveaux-campus.md), lot 3) | au rythme des comptes prêtés | aucun compte prêté |
 | Le soutien ([7-N](../phase-7/7-n-le-soutien.md)) | avec l'équipe, à partir de janvier 2027 | hors code |
 | La dette : onglets natifs `@expo/ui`, typage de `Theme.ts`, icônes, TypeScript strict, `moment` et les cinq paquets non maintenus, visionneuse maison | quand elle mord | rien ne la rend urgente |
@@ -87,18 +88,18 @@ remplace.
 
 | Publication | Contenu | Condition de sortie |
 |---|---|---|
-| **Lot 0, sans release** | la console refaite dans le style de UKit ; les statistiques de 7-G ; la lecture des échecs de connexion universitaire et de source contre les sondes ; les vérifications de 7-Z (egress du Pro, sauvegardes actives, sondes) | la console refaite en ligne, et ses pages prêtes à accueillir celles de la 7.0 |
-| **7.0** | côté console, avec chaque lot qui crée ses données : la modération, les retours enrichis, les événements, la boîte à idées ; côté application : la base communautaire (appareil attesté, plafonds, états et durées) ; le formulaire natif ; les signalements des restaurants, des bibliothèques et des bâtiments, l'attente au RU et le plat recommandé ; les sondages ; les événements dans le Planning ; la boîte à idées et la notation ; où manger, les changements détectés, la journée en une carte. Dans le même binaire, ce qui attend un build natif ([registre](../defauts-fonctionnels.md)) : la barre de navigation d'Android 9, et les fonctionnalités matérielles que le manifeste exige et que Google Play signale, à déclarer `required="false"` | les documents à jour ([ce que les spécifications devront tenir](#ce-que-les-spécifications-devront-tenir)) ; les règles de la communauté publiées ; le passage sur iPhone, points de 7-J compris |
-| **7.1** | les amis (partage d'emploi du temps, créneaux communs) ; le partage d'une annonce avec les liens universels et les pages du site qu'il demande ([7-M](../phase-7/7-m-le-site.md#la-refonte-publiée-le-2026-11-18)) ; les annonces en notification sur consentement | la 7.0 en production |
-| **7.2** | le reste de l'intelligence : le trajet serré, où travailler, les échéances face aux trous, une fermeture face aux cours du jour | la 7.1 en production |
+| **Lot 0, sans release** | la console refaite dans le style de UKit ; les statistiques de 7-G ; la lecture des échecs de connexion universitaire et de source contre les sondes ; les vérifications de 7-Z (egress du Pro, sauvegardes actives, sondes) | la console refaite en ligne, et ses pages prêtes à accueillir celles de la 6.4 |
+| **6.4** | côté console, avec chaque lot qui crée ses données : la modération, les retours enrichis, les événements, la boîte à idées ; côté application : la base communautaire (appareil attesté, plafonds, états et durées) ; le formulaire natif ; les signalements des restaurants, des bibliothèques et des bâtiments, l'attente au RU et le plat recommandé ; les sondages ; les événements dans le Planning ; la boîte à idées et la notation ; où manger, les changements détectés, la journée en une carte. Dans le même binaire, ce qui attend un build natif ([registre](../defauts-fonctionnels.md)) : la barre de navigation d'Android 9, et les fonctionnalités matérielles que le manifeste exige et que Google Play signale, à déclarer `required="false"` | les documents à jour ([ce que les spécifications devront tenir](#ce-que-les-spécifications-devront-tenir)) ; les règles de la communauté publiées ; le passage sur iPhone, points de 7-J compris |
+| **6.5** | les amis (partage d'emploi du temps, créneaux communs) ; le partage d'une annonce avec les liens universels et les pages du site qu'il demande ([7-M](../phase-7/7-m-le-site.md#la-refonte-publiée-le-2026-11-18)) ; les annonces en notification sur consentement | la 6.4 en production |
+| **6.6** | le reste de l'intelligence : le trajet serré, où travailler, les échéances face aux trous, une fermeture face aux cours du jour | la 6.5 en production |
 
-**La bascule du formulaire** se fait quand la 7.0 est en ligne sur **les deux** stores, pas avant :
+**La bascule du formulaire** se fait quand la 6.4 est en ligne sur **les deux** stores, pas avant :
 sinon un étudiant sur iPhone lirait « Mets à jour » sans mise à jour à installer. Les trois adresses
 que lisent les anciennes versions — `services.formulaire`, `services.formulaire_campus` et
 `services.adaptation` ([`formulaireDeRetours.ts`](../../src/shared/navigation/formulaireDeRetours.ts)) —
 pointent alors vers une page du site « Mets à jour UKit pour nous écrire », qui garde un lien vers
 l'ancien formulaire. L'import de [`tools/retours`](../../tools/retours/) continue jusqu'à la fermeture
-du formulaire, quand les versions d'avant la 7.0 passent sous 5 % du parc ; la feuille s'archive
+du formulaire, quand les versions d'avant la 6.4 passent sous 5 % du parc ; la feuille s'archive
 alors hors du dépôt.
 
 ## Ce que les spécifications devront tenir
@@ -138,13 +139,13 @@ alors hors du dépôt.
 - **Les durées de conservation** des signalements, des votes et de la réputation, des données
   pseudonymes liées à un lieu et à une heure, s'écrivent dans `PRIVACY.md`, avec l'empreinte d'adresse
   IP gardée vingt-quatre heures et les demandes d'attestation qu'Apple et Google reçoivent.
-- **À la sortie de la 7.0**, les documents qui promettent l'inverse s'amendent ensemble :
+- **À la sortie de la 6.4**, les documents qui promettent l'inverse s'amendent ensemble :
   `PRIVACY.md` et les deux fiches de confidentialité des stores ; « Rien de vous ne transite » du
   [README](../../README.md) ; le chemin d'écriture de [backend.md](../backend.md) ; et
   [mesure.md](../mesure.md), dont la promesse « combien, jamais qui » reste celle de la mesure seule.
 
 **Juridique.** Sans avis juridique écrit à ce jour ; à faire relire par un juriste avant la sortie de
-la 7.0.
+la 6.4.
 - Les règles de la communauté disent les restrictions et la modération, réputation d'appareil
   comprise (règlement sur les services numériques, art. 14) ; un signalement abusif se signale
   (art. 16), et une restriction se motive quand un contact existe (art. 17).
@@ -157,19 +158,19 @@ la 7.0.
 | Reste de la phase 7 | Où il va |
 |---|---|
 | [7-G](../phase-7/7-g-console-statistiques.md) Les statistiques | le lot 0 |
-| [7-L](../phase-7/7-l-la-boucle.md) La boucle | le formulaire natif en 7.0 ; les annonces en notification, le partage et les pages du site dans l'application en 7.1 ; la protection contre le flot, tranchée par l'appareil attesté ; ses sujets à trancher, hors de la phase |
-| [7-M](../phase-7/7-m-le-site.md) Le site | sa refonte est publiée ; la page de bascule du formulaire et les règles de la communauté en 7.0 ; la page d'une annonce, les liens universels et les pages ouvertes par l'application en 7.1 |
+| [7-L](../phase-7/7-l-la-boucle.md) La boucle | le formulaire natif en 6.4 ; les annonces en notification, le partage et les pages du site dans l'application en 6.5 ; la protection contre le flot, tranchée par l'appareil attesté ; ses sujets à trancher, hors de la phase |
+| [7-M](../phase-7/7-m-le-site.md) Le site | sa refonte est publiée ; la page de bascule du formulaire et les règles de la communauté en 6.4 ; la page d'une annonce, les liens universels et les pages ouvertes par l'application en 6.5 |
 | [7-N](../phase-7/7-n-le-soutien.md) Le soutien | inchangé, avec l'équipe |
 | [7-B](../phase-7/7-b-nouveaux-campus.md), lots 2 et 4 : les prêteurs à créditer | hors code, à demander |
-| [7-J](../phase-7/7-j-ecrans.md), les points iPhone non jugés | le passage sur iPhone de la 7.0 |
-| [7-D](../phase-7/7-d-la-mesure.md), la fiche *App Privacy* non relue | relue avec sa mise à jour, à la 7.0 |
+| [7-J](../phase-7/7-j-ecrans.md), les points iPhone non jugés | le passage sur iPhone de la 6.4 |
+| [7-D](../phase-7/7-d-la-mesure.md), la fiche *App Privacy* non relue | relue avec sa mise à jour, à la 6.4 |
 | [7-K](../phase-7/7-k-sortie-6-3.md), le relevé final | **abandonné** : la 6.3 est sortie sur l'audit par parcours, et un relevé fait après coup ne déciderait plus rien |
 | [7-Z](../phase-7/7-z-cloture.md) La clôture | remplacée par cette mise à plat ; ses vérifications vont au lot 0 |
 
 ## Implémenter un lot
 
 - **Un lot à la fois.** Le lot 0 se fait sur `main`, d'où la console se déploie, comme dans la phase 7
-  ; les lots de l'application sur la branche `prochaine-version`, qui porte la 7.0, et `main` avancée
+  ; les lots de l'application sur la branche `prochaine-version`, qui porte la 6.4, et `main` avancée
   à chaque sortie.
 - **La spécification s'écrit à l'ouverture du lot**, au format des jalons de la phase 7 : la direction,
   ce qui est à faire, les décisions et les pièges, la définition de « terminé », le plan de test, les
@@ -185,19 +186,19 @@ la 7.0.
 | Lot | État |
 |---|---|
 | 0. La console | **livré le 2026-11-25**, en ligne sur https://kae-lab.github.io/UKit/ ([spécification](0-console.md)) |
-| 7.0 | **ouverte le 2026-11-25**, en sept lots, ci-dessous |
-| 8. Le calendrier des examens | **livré le 2026-12-03**, hors des sept lots. Première moitié : la rangée « Examens » du Collège ST allumée sans release, Blueprint publié et ligne de catalogue en base ([spécification](8-examens.md)). Seconde moitié, pour la 7.0 : l'écran des examens, les épreuves versées d'office dans le Planning et l'agenda, l'interrupteur des Réglages, le Blueprint en version 3 publié, banc joué ([spécification](8-examens-ecran-et-planning.md)). Relu le 2026-12-11 : la page garde les épreuves passées, la rangée des versions installées est éteinte. Reste : une version 4 du Blueprint qui compte sans elles, la ligne de nouveau, puis l'iPhone ([limites](8-examens.md#limites-écrites)) |
-| 7.1 | à ouvrir, après la 7.0 |
-| 7.2 | à ouvrir, après la 7.1 |
+| 6.4 | **ouverte le 2026-11-25**, en sept lots, ci-dessous |
+| 8. Le calendrier des examens | **livré le 2026-12-03**, hors des sept lots. Première moitié : la rangée « Examens » du Collège ST allumée sans release, Blueprint publié et ligne de catalogue en base ([spécification](8-examens.md)). Seconde moitié, pour la 6.4 : l'écran des examens, les épreuves versées d'office dans le Planning et l'agenda, l'interrupteur des Réglages, le Blueprint en version 3 publié, banc joué ([spécification](8-examens-ecran-et-planning.md)). Relu le 2026-12-11 : la page garde les épreuves passées, la rangée des versions installées est éteinte. Reste : une version 4 du Blueprint qui compte sans elles, la ligne de nouveau, puis l'iPhone ([limites](8-examens.md#limites-écrites)) |
+| 6.5 | à ouvrir, après la 6.4 |
+| 6.6 | à ouvrir, après la 6.5 |
 
-La 7.0 se découpe en lots, chacun avec sa spécification, sur `prochaine-version` ; une page de la
+La 6.4 se découpe en lots, chacun avec sa spécification, sur `prochaine-version` ; une page de la
 console qui lit les données d'un lot part sur `main` avec lui.
 
-| Lot de la 7.0 | Contenu | État |
+| Lot de la 6.4 | Contenu | État |
 |---|---|---|
 | 1. La base communautaire | l'appareil attesté (App Attest, Play Integrity), la fonction `communaute`, les plafonds, la réputation, le modèle d'état d'un lieu, la lecture du jour ; aucun écran | **livré le 2026-11-25** : base en production, fonction déployée, banc joué ; reste le chemin attesté sur téléphone et la configuration de Play Integrity ([spécification](1-base-communautaire.md)) |
 | 2. Les signalements | restaurants, bibliothèques, bâtiments, l'attente au RU, le plat recommandé ; la modération dans la console | **livré le 2026-11-25** : base en production, page Signalements en ligne, « Sur place » sur les trois fiches, banc joué ; reste le chemin attesté (lot 1) et la page des règles (lot 7) ([spécification](2-signalements.md)) |
-| 3. Le formulaire natif | relié à `retours`, par la même porte attestée | **livré le 2026-11-25** : base en production, fonction déployée, pages Retours et Problèmes connus en ligne, page de bascule publiée sur le site, banc joué ; reste la bascule à la sortie de la 7.0 et le chemin attesté (lot 1) ([spécification](3-formulaire.md)) |
+| 3. Le formulaire natif | relié à `retours`, par la même porte attestée | **livré le 2026-11-25** : base en production, fonction déployée, pages Retours et Problèmes connus en ligne, page de bascule publiée sur le site, banc joué ; reste la bascule à la sortie de la 6.4 et le chemin attesté (lot 1) ([spécification](3-formulaire.md)) |
 | 4. Sondages, boîte à idées et notation | les votes du lot 1, la fiche native du système | **livré le 2026-11-25** : base en production, fonction redéployée, sondage dans l'éditeur, page Idées et section Communauté en ligne, fiche, boîte à idées et « Noter UKit » joués au banc ; reste la fiche de notation sur la piste de test interne et le chemin attesté (lot 1) ([spécification](4-sondages-idees-notation.md)) |
 | 5. Les événements dans le Planning | l'annonce datée, « Ajouter à mon planning », l'abonnement | **livré le 2026-11-25** : base en production, champs de l'événement et aperçu dans la console en ligne, fiche, Planning, retrait, abonnement et synchronisation joués au banc ; reste le passage sur iPhone ([spécification](5-evenements.md)) |
 | 6. L'intelligence | où manger, les changements détectés, la journée en une carte | **livré le 2026-11-25** : la carte du jour, midi et les changements dans le Planning, banc joué sauf le week-end ; reste le passage sur iPhone ([spécification](6-intelligence.md)) |
@@ -211,11 +212,11 @@ signalement non vérifié, sondage, bibliothèque, bâtiment), retours (formulai
 lancement, Mes retours, boîte à idées), hors ligne, les deux thèmes, en français puis par sondage en
 anglais et en espagnol ; `ukit-a8` hors WebView, la barre de navigation dans les deux thèmes. Le
 démarrage n'a pas bougé : trois lancements à froid sur le même build, le JavaScript de la 6.3.2 puis
-celui de la 7.0, premier rendu à 456–496 ms contre 469–488 ms, conteneur racine à 913–982 ms contre
-947–989 ms. Un défaut de la 7.0 corrigé (la feuille « Signaler » ouvrait le choix d'un plat hors de la
+celui de la 6.4, premier rendu à 456–496 ms contre 469–488 ms, conteneur racine à 913–982 ms contre
+947–989 ms. Un défaut de la 6.4 corrigé (la feuille « Signaler » ouvrait le choix d'un plat hors de la
 vue sur l'A8) ; quatre relevés au [registre](../defauts-fonctionnels.md), aucun bloquant : trois antérieurs
 ou non reproduits, et une limite du correctif de la barre d'Android 9 sous une fenêtre modale. Le build iOS de développement `2575da3b` est prêt, et l'essai sur iPhone a sa liste :
-[essai-iphone-7-0.md](essai-iphone-7-0.md).
+[essai-iphone-6-4.md](essai-iphone-6-4.md).
 
 **La passe d'avant sortie**, le 2026-12-23, l'application parcourue au banc avec les comptes des quatre
 campus. Corrigé : les balises HTML d'une fiche de cours, la semaine qui s'ouvrait sur le lundi, la carte
@@ -226,16 +227,16 @@ de UKit. Ajouté : les épreuves de l'emploi du temps à l'IUT et à Montaigne
 (1 872 tests, console, `expo export` des deux plateformes). Pas vus, faute de source ouverte ce soir-là :
 Bordeaux INP avec un emploi du temps, le dossier de Bordeaux.
 
-**Ce qui reste avant la sortie de la 7.0**, les sept lots livrés :
+**Ce qui reste avant la sortie de la 6.4**, les sept lots livrés :
 
-- **L'essai sur iPhone**, d'une demi-heure : [la liste](essai-iphone-7-0.md), examens compris.
-- **Le manifeste après le tag** : le Blueprint des examens entre au socle de la 7.0, et le manifeste
-  cesserait de l'annoncer aux versions 6.x au publish suivant ([lot 8](8-examens-ecran-et-planning.md#limites-écrites)).
+- **L'essai sur iPhone**, d'une demi-heure : [la liste](essai-iphone-6-4.md), examens compris.
+- **Le manifeste après le tag** : le Blueprint des examens entre au socle de la 6.4, et le manifeste
+  cesserait de l'annoncer aux versions 6.0 à 6.3 au publish suivant ([lot 8](8-examens-ecran-et-planning.md#limites-écrites)).
 - **Le chemin attesté**, jamais joué : App Attest sur un iPhone, Play
   Integrity configuré par Kylian puis joué sur un build de la piste de test interne
   ([lot 1](1-base-communautaire.md#le-protocole-sur-téléphone)), et son quota comparé à la croissance
   visée. D'ici là, aucune contribution Android ne compte.
-- **Le passage sur iPhone** de toute la 7.0, points de 7-J compris : les lots 2 à 6 n'y ont jamais
+- **Le passage sur iPhone** de toute la 6.4, points de 7-J compris : les lots 2 à 6 n'y ont jamais
   été vus.
 - **Les appareils réels Android** : la barre de navigation sur un Android à trois boutons (le Galaxy
   A8), la fiche de notation sur la piste de test interne.
@@ -243,5 +244,5 @@ Bordeaux INP avec un emploi du temps, le dossier de Bordeaux.
   ([ce qu'un juriste doit relire](fiches-des-stores.md#ce-quun-juriste-doit-relire)).
 - **Le numéro de version** (`version` d'[`app.config.ts`](../../app.config.ts) dit encore 6.3.2) et la
   section « Non publié » du CHANGELOG datée, au moment de la release.
-- **À l'envoi** : `PRIVACY.md` porté sur `main` avant l'examen, les deux fiches saisies, puis, la 7.0
+- **À l'envoi** : `PRIVACY.md` porté sur `main` avant l'examen, les deux fiches saisies, puis, la 6.4
   en ligne sur les deux stores, la [bascule du formulaire](3-formulaire.md).

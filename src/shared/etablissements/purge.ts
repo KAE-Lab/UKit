@@ -54,7 +54,7 @@ const CLES_CAMPUS_NATIONALES: readonly string[] = [
 ];
 
 /**
- * La base des changements detectes (features/Planning/services/lectures.ts, lot 6 de la 7.0) : les
+ * La base des changements detectes (features/Planning/services/lectures.ts, lot 6 de la 6.4) : les
  * lectures d'un emploi du temps, qui suivent ses caches. Nommee ici en toutes lettres plutot
  * qu'importee : `shared` ne tire pas le Planning.
  */

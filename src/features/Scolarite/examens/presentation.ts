@@ -2,7 +2,7 @@
  * Ce que la Scolarite montre des epreuves d'Apogee (phase 8, lot 8, seconde moitie) : la rangee Examens
  * et l'ecran qu'elle ouvre. Pur : l'instant arrive en parametre, la memoire vient de `shared/examens`.
  *
- * **La 7.0 compte elle-meme ce qui vient.** Le Blueprint compte les lignes de la page, passees comprises
+ * **La 6.4 compte elle-meme ce qui vient.** Le Blueprint compte les lignes de la page, passees comprises
  * si elle les garde (il n'a pas l'heure) ; l'application, qui recoit la liste, ne compte que ce qui n'est
  * pas fini a l'heure de l'appareil. Rien a venir n'est jamais « aucun examen » : la rangee redevient une
  * porte, et l'ecran dit ce qu'il a lu et quand.

@@ -1,5 +1,5 @@
 /**
- * La communaute, porte d'entree (phase 8, lot 1 de la 7.0 ; docs/phase-8/1-base-communautaire.md) :
+ * La communaute, porte d'entree (phase 8, lot 1 de la 6.4 ; docs/phase-8/1-base-communautaire.md) :
  * envoyer une contribution, lire les signalements du jour, et l'etat d'un lieu qu'on en tire.
  *
  * **L'ecriture** passe par la fonction `communaute`, jamais par une table : un defi, le texte exact

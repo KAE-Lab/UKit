@@ -5,7 +5,7 @@
 > https://kae-lab.github.io/UKit/ depuis `main` ; « Sur place » est sur les trois fiches, joué au banc.
 > **Reste** : le chemin attesté sur téléphone (lot 1), et la page des règles, que le lot 7 publie.
 
-> **Ouvert le 2026-11-25**, sur `prochaine-version` pour la 7.0 ; la page de la console sur
+> **Ouvert le 2026-11-25**, sur `prochaine-version` pour la 6.4 ; la page de la console sur
 > `feat/console-moderation`, fusionnée dans `main`. Les signalements des restaurants, des
 > bibliothèques et des bâtiments, l'attente au RU, le plat recommandé, la modération. Le cadre est celui
 > du [plan de la phase](README.md#les-signalements-type-par-type) et du [lot 1](1-base-communautaire.md),

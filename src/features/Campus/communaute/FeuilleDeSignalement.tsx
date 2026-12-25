@@ -285,7 +285,7 @@ function PiedDeFeuille({ theme, feuille, surPlace, fermer }: { theme: AppThemeTy
 /**
  * Ce qu'un choix demande de plus (un plat, une date, des heures) s'ouvre sous lui, et le dernier choix de
  * la liste l'ouvrait hors de la vue : sur l'A8, « Recommander un plat » coche ne montrait rien de
- * nouveau, et « Envoyer » restait eteint sans raison visible (recette d'ensemble de la 7.0). La liste
+ * nouveau, et « Envoyer » restait eteint sans raison visible (recette d'ensemble de la 6.4). La liste
  * defile jusqu'au detail quand il depasse ; un detail plus haut que la vue en montre le debut.
  */
 function useDefilementJusquAuDetail() {
