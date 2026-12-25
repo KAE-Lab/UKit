@@ -1157,13 +1157,13 @@ qui ne fait que trier au clic) :
 | N° Anonymat | un nombre, **le même sur toutes les lignes** | `118` |
 
 Ce qui change d'une épreuve à l'autre : tout, sauf le numéro d'anonymat. La salle n'a pas de forme
-fixe (un amphi et sa parité, une plage de salles, un nom long avec un sigle). **Ce qui n'a pas été
-vu**, faute de compte sans épreuve ou d'épreuve passée au 2026-12-03 : la page vide, et ce que la
-page fait d'une épreuve passée.
+fixe (un amphi et sa parité, une plage de salles, un nom long avec un sigle). **La page
+garde les épreuves passées** (relu le 2026-12-11). **Ce qui n'a pas été vu**, faute de compte sans
+épreuve : la page vide.
 
 **Le Blueprint** : [`ukit.portail.bordeaux.examens`](../blueprints/portails/ukit-portail-bordeaux-examens.blueprint.json),
 le widget de la rangée « Examens ». Il lit le titre (le repère), le nombre de lignes à huit cellules et
-la date, l'heure et l'intitulé de la première ; sans ligne, il ne conclut rien. Depuis la version 3, il
+la date, l'heure et l'intitulé de la première, épreuves finies exclues depuis la version 4 ; sans ligne, il ne conclut rien. Depuis la version 3, il
 lit aussi les huit colonnes de ces lignes, pour l'écran des examens et le Planning de la 7.0
 ([lot 8, seconde moitié](phase-8/8-examens-ecran-et-planning.md)), et le numéro étudiant de l'en-tête,
 que l'application compare au dossier ; jamais le nom. **La salle se lit en HTML** : la feuille de style

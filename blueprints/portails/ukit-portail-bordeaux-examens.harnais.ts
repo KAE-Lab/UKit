@@ -12,10 +12,14 @@
  * Le texte visible approche `innerText().trim()` : balises retirees, entites decodees, blancs reduits.
  * Assez pour des cellules de tableau, pas pour une mise en page ; le banc juge le reste. L'analyseur
  * serialise les accents en entites (`&#xe2;`) la ou un navigateur les ecrit tels quels.
+ *
+ * Le step `passees` est joue tel qu'il est ecrit dans le fichier, sur les lignes du tableau et a une heure
+ * donnee : ce qu'il marque se retrouve dans la page que `planning` lit ensuite.
  */
 
 import { extractHtml, renderValue } from '@aetherius/engine';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 
 import blueprint from './ukit-portail-bordeaux-examens.blueprint.json';
 
@@ -60,6 +64,7 @@ interface Step {
     readonly id?: string;
     readonly action: string;
     readonly selector?: string;
+    readonly script?: string;
     readonly outputs?: Readonly<Record<string, SpecLecture>>;
 }
 
@@ -115,9 +120,37 @@ export function jouerExtraction(html: string, id: string): Record<string, unknow
     return sorties;
 }
 
-/** Les `outputs` du fichier, rendus par le moteur a partir des lectures du step `planning`. */
-export function sorties(html: string): Record<string, unknown> {
-    return renderValue(blueprint.outputs, { steps: { planning: jouerExtraction(html, 'planning') } }) as Record<string, unknown>;
+/** Le jour ou la page a ete capturee : ses six epreuves sont a venir. */
+export const JOUR_DE_LA_CAPTURE = new Date(2026, 11, 3, 14, 30);
+
+/** La page apres le step `passees`, joue a l'instant donne sur les lignes du tableau. */
+export function marquerLesPassees(html: string, maintenant: Date): string {
+    const script = STEPS.find((step) => step.action === 'evaluate')?.script;
+    if (script === undefined) throw new Error('pas de step evaluate');
+
+    return html.replace(/<tbody>[\s\S]*?<\/tbody>/, (corps) => {
+        const lignes = [...corps.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(([, contenu]) => ({
+            contenu,
+            marques: [] as string[],
+            cells: [...contenu.matchAll(/<td([^>]*)>([\s\S]*?)<\/td>/g)].map(([, attributs, cellule]) => ({
+                textContent: cellule.replace(/<[^>]+>/g, ''),
+                getAttribute: (nom: string) => new RegExp(`${nom}="([^"]*)"`).exec(attributs)?.[1] ?? null,
+            })),
+            setAttribute(nom: string, valeur: string) { this.marques.push(`${nom}="${valeur}"`); },
+        }));
+        class Horloge extends Date {
+            static override now(): number { return maintenant.getTime(); }
+        }
+        const document = { querySelectorAll: () => lignes };
+        (runInNewContext(`(${script})`, { document, Date: Horloge }) as () => unknown)();
+        return `<tbody>${lignes.map(({ contenu, marques }) => `<tr${marques.map((m) => ` ${m}`).join('')}>${contenu}</tr>`).join('\n')}</tbody>`;
+    });
+}
+
+/** Les `outputs` du fichier, rendus par le moteur apres le marquage et les lectures du step `planning`. */
+export function sorties(html: string, maintenant: Date = JOUR_DE_LA_CAPTURE): Record<string, unknown> {
+    const page = marquerLesPassees(html, maintenant);
+    return renderValue(blueprint.outputs, { steps: { planning: jouerExtraction(page, 'planning') } }) as Record<string, unknown>;
 }
 
 /** L'attente qui precede la lecture : l'union « le formulaire, ou la page utile ». */

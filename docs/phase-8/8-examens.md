@@ -51,7 +51,7 @@ aucune date, heure, durée, intitulé, bâtiment, salle, place ni numéro en com
 
 [`ukit.portail.bordeaux.examens`](../../blueprints/portails/ukit-portail-bordeaux-examens.blueprint.json),
 version 2, **sans `min_engine`** (la version 3, de la [seconde moitié](8-examens-ecran-et-planning.md#1-la-liste-dans-le-même-run),
-ajoute la liste des épreuves, du même vocabulaire) (la 1, publiée le matin, citait en exemple une heure, une durée et
+ajoute la liste des épreuves, du même vocabulaire ; la version 4 ne compte que les épreuves à venir) (la 1, publiée le matin, citait en exemple une heure, une durée et
 un bâtiment de la page sondée ; la 2 n'en change que la description). Le parcours de connexion est celui de Moodle (pause après le
 `navigate` qui rebondit, union « formulaire ou page utile », garde `#loginErrorsPanel`, une seule
 attente de la page utile pour les deux branches) ; la lecture tient en quatre valeurs — le titre, le
@@ -297,10 +297,12 @@ rejoué sur la vraie page au poste : 6, le même détail.
   Tant que la ligne ne nomme pas le widget, le build d'essai n'a ni rangée, ni écran rempli, ni épreuve
   dans le Planning. La ligne de `prochaine-version` le nomme toujours : la republier telle quelle à la
   sortie rallumerait le défaut chez les 6.x.
-- **La correction, à faire** : une version 4 dont une étape `evaluate` marque dans la page les lignes
-  passées, à l'heure du téléphone, et dont `nombre` et `detail` ne lisent que les autres ; les listes
-  restent entières pour la 7.0. À vérifier d'abord : `evaluate` dans chaque moteur en service (`0.5.5`
-  à `0.5.10`) et dans le moteur Python. Puis la ligne, de nouveau, selon la marche ci-dessus.
+- **La correction, écrite le 2026-12-25, pas encore publiée** : la version 4, dont une étape `evaluate` marque
+  dans la page les lignes finies, à l'heure du téléphone, et dont `nombre` et `detail` ne lisent que les
+  autres ; les listes restent entières pour l'application. `evaluate` est le même fichier dans les moteurs
+  0.5.5, 0.5.9 et 0.5.10, ceux des versions sorties. Jouée par la suite sur la page capturée, à sept instants, et
+  dans WebKit ; pas sur la vraie page. Puis la ligne, de nouveau, selon la marche ci-dessus. Entre deux
+  lectures (douze heures), une 6.x peut encore compter une épreuve finie dans l'intervalle.
 - **Un autre compte sur le même téléphone peut voir le planning du précédent**, le temps que vive la
   session PHP d'Apogée : la déconnexion ferme le CAS, pas les sessions des services
   ([scolarite.md](../features/scolarite.md#le-pendant-obligatoire--la-déconnexion-ferme-la-session-distante)).
