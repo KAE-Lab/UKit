@@ -32,8 +32,9 @@ base() {
 }
 
 # Toutes les tables de l'application, decouvertes et non enumerees : une table ajoutee demain est sauvegardee.
+# Sauf les empreintes d'adresse et leur cle, qui doivent disparaitre avec le jour (PRIVACY.md, point 6).
 tables() {
-	base -At -c "select format('%I.%I', schemaname, tablename) from pg_tables where schemaname in ('public', 'private') order by 1"
+	base -At -c "select format('%I.%I', schemaname, tablename) from pg_tables where schemaname in ('public', 'private') and tablename not in ('empreintes_ip', 'sel_des_adresses') order by 1"
 }
 
 sauvegarder() {

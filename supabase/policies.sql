@@ -549,9 +549,11 @@ grant select (source, contexte, captures, probleme, atteste, reponse_possible, c
 alter table public.problemes_connus enable row level security;
 alter table public.retours_reponses enable row level security;
 alter table private.retours_par_appareil enable row level security;
+alter table private.ecritures_du_jour enable row level security;
+alter table private.sel_des_adresses enable row level security;
 
 revoke all on public.problemes_connus, public.retours_reponses from anon, authenticated;
-revoke all on private.retours_par_appareil from anon, authenticated;
+revoke all on private.retours_par_appareil, private.ecritures_du_jour, private.sel_des_adresses from anon, authenticated;
 
 grant select on public.problemes_connus to anon, authenticated;
 grant insert, update, delete on public.problemes_connus to authenticated;
