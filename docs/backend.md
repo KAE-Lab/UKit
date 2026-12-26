@@ -308,7 +308,7 @@ Deux buckets :
 | Bucket | Contenu | Accès |
 |---|---|---|
 | `blueprints` | les six fichiers d'instructions et `manifest.json` | lecture publique |
-| `media` | visuels publiés : annonces (`annonces/`), bâtiments (`batiments/`), établissements (`etablissements/`), contenus (`restaurants/`, `bibliotheques/`) — tous servis avec un **`cache-control` d'un an** depuis [7-A](phase-7/7-a-bande-passante.md) | lecture publique |
+| `media` | visuels publiés : annonces (`annonces/`), bâtiments (`batiments/`), établissements (`etablissements/`), contenus (`restaurants/`, `bibliotheques/`) — tous servis avec un **`cache-control` d'un an** depuis [7-A](phase-7/7-a-bande-passante.md) | lecture publique par l'URL de chaque fichier ; seul un admin en liste le contenu |
 
 **Rien de tout cela ne porte de logique métier.** Pas de fonction qui calcule, pas de vue qui
 calcule. Ce qui se calcule se calcule dans l'application, où c'est typé, relu et vérifié. La base
@@ -345,7 +345,8 @@ sans politique est une table qu'on oubliera de protéger le jour où elle en aur
   existe quand même, pour la donnée qui vient du cache local.
 - **Aucune écriture** pour `anon`. Sans exception — ni par politique, ni par privilège : les grants
   d'écriture lui sont révoqués sur tout le schéma, parce qu'une politique s'oublie ouverte là où un
-  privilège révoqué ne se rouvre pas par accident.
+  privilège révoqué ne se rouvre pas par accident. `truncate`, `trigger` et `references` sont retirés à `anon`
+  et à `authenticated` : une table neuve naît avec, sa migration les révoque.
 - **Écriture par `service_role`** : le script de publication et les sondes, avec la clé secrète.
 - **Écriture par un compte authentifié dont l'e-mail figure dans `editeurs`** — la console web, depuis
   le jalon [6.1-B](phase-6/6-1-b-pilotage-a-distance.md) —, **selon son rôle** depuis

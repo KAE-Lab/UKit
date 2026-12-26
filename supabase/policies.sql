@@ -377,7 +377,8 @@ create policy "retours reclassables par les admins"
 -- Buckets
 -- -----------------------------------------------------------------------------
 --
--- `blueprints` et `media` sont publics en lecture. C'est assume : un Blueprint ne contient jamais
+-- `blueprints` et `media` sont publics en lecture, fichier par fichier, par leur URL ; le contenu de
+-- `media` ne se liste que par un admin. C'est assume : un Blueprint ne contient jamais
 -- d'identifiant (il les **declare**, le trousseau les fournit), et l'integrite de ce qui est servi
 -- est garantie par l'empreinte SHA-256 du manifeste, revenue a chaque lecture — pas par le secret de
 -- l'URL.
@@ -391,11 +392,18 @@ create policy "blueprints lisibles"
     to anon
     using (bucket_id = 'blueprints');
 
+-- Un bucket public se lit par l'URL de chaque fichier, sans politique. Celle-ci ne servait qu'a en
+-- lister le contenu, ce que ni l'application ni la console ne font ; les outils du poste passent par
+-- la cle de service ou par la base.
 drop policy if exists "media lisible" on storage.objects;
-create policy "media lisible"
+
+-- Modifier ou effacer un fichier demande aussi de le lire : sans cette politique, celles de 7-H,
+-- reservees aux admins, n'atteignaient aucune ligne.
+drop policy if exists "media lisible par les admins" on storage.objects;
+create policy "media lisible par les admins"
     on storage.objects for select
-    to anon
-    using (bucket_id = 'media');
+    to authenticated
+    using (bucket_id = 'media' and (select private.est_admin()));
 
 -- La console televerse les visuels dans `media` seulement ; le bucket des Blueprints reste au script de
 -- publication. Depuis 7-H, l'admin y ecrit partout, et le redacteur y cree ce que ses annonces montrent
@@ -655,3 +663,6 @@ create policy "idees supprimables par les admins"
     on public.idees for delete
     to authenticated
     using ((select private.est_admin()));
+
+-- En dernier, pour toutes les tables : `truncate` ne passe pas par RLS, et aucun client n'a l'usage de ces trois privileges.
+revoke truncate, trigger, references on all tables in schema public from anon, authenticated;

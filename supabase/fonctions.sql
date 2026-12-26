@@ -113,6 +113,8 @@ grant execute on function private.peut_publier(text[]) to authenticated;
 -- sinon depuis le poste du publieur. Un declencheur d'instruction, apres coup : c'est l'etat final de la
 -- table qui compte, pas chaque ligne. `security definer` : il compte les admins meme quand la session
 -- qui ecrit n'en voit qu'une partie. Il vaut aussi pour la cle de service.
+-- La garde du dernier admin prend un verrou : deux gestes simultanes se jugent l'un apres l'autre,
+-- et le second voit ce que le premier a laisse.
 create or replace function private.garder_un_admin()
 returns trigger
 language plpgsql
@@ -120,6 +122,7 @@ security definer
 set search_path = ''
 as $$
 begin
+    perform pg_advisory_xact_lock(hashtext('ukit.garder_un_admin'));
     if not exists (select 1 from public.editeurs where role = 'admin') then
         raise exception 'La console garde toujours au moins un admin : nomme d’abord un autre admin.';
     end if;
