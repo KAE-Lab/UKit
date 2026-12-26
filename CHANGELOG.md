@@ -8,6 +8,20 @@ Ce fichier a été ouvert avec le socle de documentation : les versions antérie
 pas détaillées rétrospectivement. Leur contenu reste consultable dans les
 [Releases GitHub](https://github.com/KAE-Lab/UKit/releases) et dans l'historique Git.
 
+## [Non publié]
+
+### Corrigé
+
+- **La synchronisation de l'agenda se fait aussi application fermée**, sur Android : la tâche de fond lisait
+  les réglages par défaut, et ne faisait rien. Elle redéposait aussi le jeton de notification de qui avait
+  coupé les messages.
+- **Ouvrir le Planning n'efface plus les rappels des autres jours.** La vue jour retirait ceux de toute la
+  semaine, et le week-end aucun rappel n'était posé pour lundi.
+- Les rappels de cours sonnent à l'heure sur Android, qui s'accordait jusqu'à une heure de retard.
+- Couper les rappels retire ceux déjà posés ; changer leur délai s'applique même sans avoir ouvert la vue
+  semaine, et les filtres d'UE y sont respectés.
+- L'icône des notifications Android est le « U » du logo, et plus un carré blanc.
+
 ## [6.4.0] - 2026-12-25
 
 La 6.4, la première publication de la [phase 8](docs/phase-8/README.md) : la communauté. Les

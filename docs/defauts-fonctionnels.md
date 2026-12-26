@@ -19,7 +19,7 @@ de la leur laisser en travers.
 
 ## Ouverts
 
-### Sur Android, application fermée, la tâche de fond ne synchronise rien — relevé au banc le 2026-12-26
+### ~~Sur Android, application fermée, la tâche de fond ne synchronise rien~~ — relevé au banc et corrigé le 2026-12-26, à rejouer au banc
 
 Android 15, 6.4.0 : synchronisation et rappels actifs, processus tué, échéance de la tâche forcée. Le
 système la joue, elle se dit réussie, et le journal montre qu'elle n'a rien fait :
@@ -28,43 +28,47 @@ système la joue, elle se dit réussie, et le journal montre qu'elle n'a rien fa
 [entretien] tache : synchro inactive, rappels sans-cours, push simulateur, mesure trop-tot
 ```
 
-**La cause, lue dans le code.** `SettingsManager.loadSettings()` n'est appelé que par `App.tsx`. Réveillée
-sans écran, l'application ne monte pas `App.tsx` : `TaskManager.defineTask`
-([entretien.ts](../src/shared/services/entretien.ts)) lit donc les réglages par défaut, où la
-synchronisation est éteinte et la liste des groupes vide. Encore en mémoire, elle a ses réglages et la
-synchronisation part.
+**La cause.** `SettingsManager.loadSettings()` n'était appelé que par `App.tsx`. Réveillée sans écran,
+l'application ne monte pas `App.tsx` : la tâche lisait les réglages par défaut, synchronisation éteinte et
+aucun groupe. **Et le jeton de notification suivait** : messages actifs, campus de Bordeaux, quel que soit
+le choix de l'étudiant. Qui avait coupé les messages voyait son jeton redéposé jusqu'à la prochaine ouverture.
+C'est une cause possible des signalements de septembre 2026, non rapprochée des appareils concernés.
 
-**Ce que ça coûte.** L'agenda et les rappels ne suivent un changement de cours qu'à la réouverture
-d'UKit. Rien n'est effacé : les rappels déjà posés restent, la fonction sort avant d'y toucher, et
-`saveSettings` reste fermée tant que les réglages ne sont pas chargés. C'est une cause possible des
-signalements de septembre 2026 ([l'entretien](features/settings.md#lentretien--la-tâche-de-fond-est-un-bonus-louverture-est-la-garantie)),
-non rapprochée des appareils concernés.
+**Corrigé** : un chargement commun à `App.tsx` et à la tâche
+([chargement.ts](../src/shared/services/chargement.ts)), et la tâche s'arrête s'il échoue. Elle ne demande
+plus de permission non plus, faute d'écran. `entretien.test.ts` part d'un stockage rempli et de réglages non
+lus. L'iPhone passe par le même code et n'a pas été essayé application fermée.
 
-**Piste, non essayée** : attendre, au début de la tâche, le même chargement que `App.tsx` et dans le même
-ordre (établissements, liens d'emploi du temps, emplois du temps personnels, puis réglages), par une
-fonction commune aux deux ; test attendu : la tâche partie d'un stockage rempli et de réglages non lus.
-L'iPhone passe par le même code et n'a pas été essayé.
+### ~~Ouvrir le Planning en vue jour efface les rappels des autres jours~~ — relevé en lisant le code et corrigé le 2026-12-26
 
-### Sur Android, un rappel de cours peut sonner jusqu'à une heure en retard — relevé au banc le 2026-12-26
+Chaque lecture du Planning annulait **tous** les rappels et ne reposait que les siens. En vue jour, la vue
+par défaut, il ne restait donc que ceux de la journée affichée : ouvrir UKit le lundi soir laissait mardi
+matin sans rappel, jusqu'à l'entretien suivant. L'entretien, lui, ne lisait que la semaine en cours : du
+vendredi soir au lundi, rien n'était posé pour lundi.
+
+**Corrigé** : une lecture ne remplace que les rappels de ses jours
+([rappelsProgrammes.ts](../src/shared/services/rappelsProgrammes.ts)), et l'entretien lit aussi la semaine
+suivante à partir du jeudi. Un groupe, un filtre, un délai ou un campus qui change retire les rappels posés
+avant lui. Trouvés au même endroit et corrigés avec : couper les rappels ne retirait pas ceux déjà posés ;
+changer leur délai n'avait aucun effet sans semaine en cache ; les filtres d'UE ne s'appliquaient pas à ce
+cache ; et deux demandes simultanées du module de notifications, au démarrage, en laissaient une sans réponse.
+
+### ~~Sur Android, un rappel de cours peut sonner jusqu'à une heure en retard~~ — relevé au banc et corrigé le 2026-12-26, à rejouer au banc
 
 Android 15, 6.4.0. `dumpsys alarm` donne la tolérance du système : 5 minutes pour un rappel posé peu
 avant, une heure pour un rappel posé quatre heures avant. Retards mesurés : 4 min 20 et 1 min 30. L'heure
-entière se lit dans `dumpsys`, elle n'a pas été attendue, et un vrai téléphone, réveillé plus souvent, peut
-faire mieux.
+entière se lit dans `dumpsys`, elle n'a pas été attendue. Le manifeste ne déclarait aucune permission
+d'alarme exacte.
 
-**La cause** : le manifeste ne déclare aucune permission d'alarme exacte. `ExpoSchedulingDelegate` passe
-alors par `setAndAllowWhileIdle`, qui laisse Android choisir le moment. **Deux voies** :
-`SCHEDULE_EXACT_ALARM`, que l'étudiant accorde dans les réglages du téléphone, ou `USE_EXACT_ALARM`,
-accordée d'office, que [Google Play réserve](https://support.google.com/googleplay/android-developer/answer/16558241)
-aux réveils et aux « calendar app that shows event notifications » (lu le 2026-12-26). UKit répond à ce
-second cas, mais la demande se déclare dans la Play Console et passe en examen : un refus bloque la version.
+**Corrigé** par [alarmes-exactes.js](../tools/expo/alarmes-exactes.js) : `USE_EXACT_ALARM`, et
+`SCHEDULE_EXACT_ALARM` jusqu'à Android 12. La première se déclare à Google Play et passe en examen
+([plateforme.md](plateforme.md#permissions)).
 
-### Sur Android, l'icône des notifications est un carré blanc — relevé au banc le 2026-12-26
+### ~~Sur Android, l'icône des notifications est un carré blanc~~ — relevé au banc et corrigé le 2026-12-26, à rejouer au banc
 
-Un rappel qui sonne montre un carré blanc à la place du logo. Aucune icône de notification n'est déclarée
-dans `app.config.ts` : expo-notifications prend l'icône de l'application, dont Android ne garde que la
-transparence, et une image pleine devient un carré. **À faire** : déclarer le greffon
-`expo-notifications` avec une icône blanche sur fond transparent, 96 × 96, à dessiner.
+Aucune icône de notification n'était déclarée : expo-notifications prenait celle de l'application, dont
+Android ne garde que la transparence, et une image pleine devient un carré. **Corrigé** : le « U » du logo,
+blanc sur fond transparent (`assets/icons/notification.png`), déclaré avec le bleu de la marque.
 
 ### ~~Un téléphone dont le calendrier cible a disparu ne se synchronise plus, quel que soit le choix suivant~~ — rapporté avec des captures, reproduit au banc et corrigé le 2026-12-04
 
