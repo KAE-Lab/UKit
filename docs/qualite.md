@@ -328,9 +328,26 @@ sens : ce qui marche sur Android marche sur iOS, l'inverse non. Un lot se vérif
 [banc](#le-banc-android) sans attendre un téléphone, et l'iPhone et l'A8 passent avant chaque
 publication, au protocole de sortie.
 
+### Qui essaie quoi : le Mac et le PC
+
+**Depuis le 2026-12-26, chaque machine porte une plateforme**, et ses outils ne s'installent que là.
+
+| Machine | Plateforme | Ce qu'elle a | Mode d'emploi |
+|---|---|---|---|
+| le Mac | iPhone | Xcode, le simulateur iOS | [plateforme.md](plateforme.md#sur-un-mac-dans-le-simulateur-sans-eas) |
+| le PC (Linux) | Android | le SDK, les émulateurs, `bundletool` | [le banc Android](#le-banc-android) |
+
+- **Un changement qui touche l'écran, le natif ou une source s'essaie sur les deux en même temps** : aucune
+  n'attend l'autre, et l'émulateur et le simulateur ne se disputent pas la même mémoire.
+- **Ce qui s'essaie est ce qui est poussé.** L'autre machine prend `prochaine-version` par `git pull`, ou un
+  build EAS par son identifiant et son empreinte. Un fichier resté sur une machine ne s'essaie pas sur l'autre.
+- **Celle qui essaie ne corrige pas** : elle rend le geste, l'extrait de journal et l'écran, et la correction
+  se fait là où le changement est écrit. Deux machines n'écrivent jamais le même fichier en même temps.
+- Node, le dépôt et `eas-cli` restent sur les deux : les portes automatiques se passent là où l'on écrit.
+
 ### Le banc Android
 
-Deux émulateurs sur le poste, pilotés sans fenêtre par
+Deux émulateurs sur le PC, pilotés sans fenêtre par
 [`tools/appareil/banc.sh`](../tools/appareil/banc.sh) : **`ukit-a8`**, Android 9 au format de l'A8
 (1080×2220 à 480 dpi, 360×740 dp), avec le vieux magasin d'autorités ; **`ukit`**, Android 15 au
 format Pixel 6. Le build de développement s'installe une fois ; le code arrive ensuite par Metro, et
@@ -372,8 +389,9 @@ par `android input text` a précédé deux de ces chutes : `adb shell input text
 
 Ce que le banc ne dit pas, et qui reste aux deux appareils :
 
-- **iOS** : le simulateur exige macOS. Les familles où iOS casse quand Android passe se relisent dans
-  le diff avant la publication : une ombre écrite en `elevation` seule, les zones sûres et le clavier,
+- **iOS** : il se joue [sur le Mac](#qui-essaie-quoi--le-mac-et-le-pc). Si le Mac n'est pas disponible, les
+  familles où iOS casse quand Android passe se relisent dans le diff avant la publication : une ombre
+  écrite en `elevation` seule, les zones sûres et le clavier,
   les cookies de la WebView (WKWebView les tient autrement) ;
 - **la lenteur de l'A8** : l'émulateur tourne sur seize cœurs ;
 - **la WebView récente de l'A8** : celle de `ukit-a8` est figée en version 69, de 2018, quand l'A8 se
