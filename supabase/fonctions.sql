@@ -289,6 +289,99 @@ revoke execute on function public.contact_du_retour(text) from public, anon;
 grant execute on function public.contact_du_retour(text) to authenticated;
 
 -- -----------------------------------------------------------------------------
+-- Les bornes des deux portes sans compte (migration 20261226123000_bornes_des_portes.sql)
+-- -----------------------------------------------------------------------------
+--
+-- `deposer_jeton` et `compter` comptent leurs lignes neuves, par adresse puis pour le parc. Les plafonds sont dans
+-- `private.reglages_communaute`, hors du depot ; une cle absente laisse passer.
+-- L'empreinte de l'adresse qui appelle, ou `null` hors de l'API. L'adresse est celle que la
+-- passerelle pose elle-meme (`cf-connecting-ip`, mesure le 2026-12-26). Une adresse illisible rejoint
+-- un compte commun. En IPv6, le prefixe /56 : un abonne en a un, pas une adresse.
+create or replace function private.empreinte_de_l_appelant(p_jour date)
+returns bytea
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+    v_adresse text;
+    v_sel     bytea;
+begin
+    begin
+        v_adresse := current_setting('request.headers', true)::json ->> 'cf-connecting-ip';
+    exception when others then
+        v_adresse := null;
+    end;
+    if v_adresse is null then
+        return null;
+    end if;
+    begin
+        v_adresse := case when family(v_adresse::inet) = 6 then host(network(set_masklen(v_adresse::inet, 56)))
+                          else host(v_adresse::inet) end;
+    exception when others then
+        v_adresse := 'inconnue';
+    end;
+    select sel into v_sel from private.sel_des_adresses where jour = p_jour;
+    if v_sel is null then
+        insert into private.sel_des_adresses (jour) values (p_jour) on conflict (jour) do nothing;
+        select sel into v_sel from private.sel_des_adresses where jour = p_jour;
+    end if;
+    return extensions.hmac(convert_to(v_adresse, 'UTF8'), v_sel, 'sha256');
+end;
+$$;
+
+-- Combien de lignes neuves cette porte accepte encore aujourd'hui, pour cette adresse et pour le
+-- parc : le plus petit des deux restes, `null` si aucun plafond n'est pose. Deux appels simultanes
+-- lisent le meme reste : un plafond se depasse de peu, comme celui de `contribuer`.
+create or replace function private.reste_du_jour(p_porte text, p_jour date, p_empreinte bytea)
+returns integer
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+    v_reste integer;
+begin
+    -- `least` ignore un reste absent : un seul des deux plafonds peut etre pose, ou aucun.
+    v_reste := least(
+        (select valeur from private.reglages_communaute where cle = 'plafond_' || p_porte || '_parc_jour')
+            - coalesce((select n from private.ecritures_du_jour where jour = p_jour and porte = p_porte), 0),
+        case when p_empreinte is not null then
+            (select valeur from private.reglages_communaute where cle = 'plafond_' || p_porte || '_ip_jour')
+                - coalesce((select case p_porte when 'jetons' then jetons else mesures end
+                              from public.empreintes_ip where jour = p_jour and empreinte = p_empreinte), 0)
+        end);
+    return case when v_reste is not null then greatest(v_reste, 0) end;
+end;
+$$;
+
+create or replace function private.noter_les_neuves(p_porte text, p_jour date, p_empreinte bytea, p_n integer)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+    if p_n < 1 then
+        return;
+    end if;
+    insert into private.ecritures_du_jour (jour, porte, n) values (p_jour, p_porte, p_n)
+    on conflict (jour, porte) do update set n = private.ecritures_du_jour.n + excluded.n;
+    if p_empreinte is not null then
+        insert into public.empreintes_ip (jour, empreinte, jetons, mesures)
+        values (p_jour, p_empreinte, case p_porte when 'jetons' then p_n else 0 end, case p_porte when 'mesures' then p_n else 0 end)
+        on conflict (jour, empreinte) do update
+            set jetons = public.empreintes_ip.jetons + excluded.jetons, mesures = public.empreintes_ip.mesures + excluded.mesures;
+    end if;
+end;
+$$;
+
+revoke execute on function private.empreinte_de_l_appelant(date) from public, anon, authenticated;
+revoke execute on function private.reste_du_jour(text, date, bytea) from public, anon, authenticated;
+revoke execute on function private.noter_les_neuves(text, date, bytea, integer) from public, anon, authenticated;
+
+-- -----------------------------------------------------------------------------
 -- Les jetons push (jalon 6.1.x-E)
 -- -----------------------------------------------------------------------------
 --
@@ -296,14 +389,39 @@ grant execute on function public.contact_du_retour(text) to authenticated;
 -- definer` pour que le role `anon` n'ait aucun privilege sur jetons_push — ni lecture (les jetons
 -- ne s'enumerent pas), ni ecriture directe. Un depot est un `upsert` sur le jeton : le meme appareil
 -- qui change de campus ou de version reecrit sa ligne, jamais une seconde.
+-- Le campus est celui que l'etudiant a choisi dans le catalogue ; un campus retire (`actif` faux)
+-- garde ses appareils. Au-dela du plafond, un jeton neuf est refuse (53400) : l'application ne note
+-- rien et reessaie a une prochaine ouverture.
 create or replace function public.deposer_jeton(
     p_jeton text, p_plateforme text, p_etablissement text, p_version text, p_testeur boolean
 )
 returns void
-language sql
+language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+    v_jour      date := (now() at time zone 'Europe/Paris')::date;
+    v_empreinte bytea;
+begin
+    if not exists (select 1 from public.etablissements where code = p_etablissement) then
+        raise exception 'deposer_jeton : etablissement inconnu' using errcode = '22023';
+    end if;
+    update public.jetons_push
+       set plateforme = p_plateforme,
+           etablissement = p_etablissement,
+           version = p_version,
+           testeur = coalesce(p_testeur, false),
+           maj_le = now()
+     where jeton = p_jeton;
+    if found then
+        return;
+    end if;
+
+    v_empreinte := private.empreinte_de_l_appelant(v_jour);
+    if private.reste_du_jour('jetons', v_jour, v_empreinte) = 0 then
+        raise exception 'deposer_jeton : plafond du jour atteint' using errcode = '53400';
+    end if;
     insert into public.jetons_push (jeton, plateforme, etablissement, version, testeur, maj_le)
     values (p_jeton, p_plateforme, p_etablissement, p_version, coalesce(p_testeur, false), now())
     on conflict (jeton) do update
@@ -312,6 +430,8 @@ as $$
             version = excluded.version,
             testeur = excluded.testeur,
             maj_le = now();
+    perform private.noter_les_neuves('jetons', v_jour, v_empreinte, 1);
+end;
 $$;
 
 create or replace function public.retirer_jeton(p_jeton text)
@@ -345,6 +465,10 @@ grant execute on function public.retirer_jeton(text) to anon, authenticated;
 --
 -- `demain` et non `aujourd'hui` comme borne haute : le jour est celui de l'appareil, en heure locale,
 -- et la base est en UTC — minuit passe a Paris, la base est encore la veille.
+-- Comme avant, un element qui ne passe pas est ignore et compte dans `rejetes`. Le plafond fait
+-- exception : il refuse le lot entier (53400), pour que l'application garde sa file et la renvoie —
+-- elle oublie ce qu'un lot accepte a rejete, et la base accepte quatorze jours en arriere. Un lot
+-- qui n'ouvre aucun compteur neuf passe toujours.
 create or replace function public.compter(p_lots jsonb)
 returns jsonb
 language plpgsql
@@ -355,6 +479,11 @@ declare
     element      jsonb;
     comptes      integer := 0;
     rejetes      integer := 0;
+    neuves       integer := 0;
+    v_paris      date := (now() at time zone 'Europe/Paris')::date;
+    v_empreinte  bytea;
+    v_reste      integer;
+    v_neuve      boolean;
     v_jour       date;
     v_heure      smallint;
     v_evenement  text;
@@ -371,6 +500,8 @@ begin
     if jsonb_array_length(p_lots) > 200 then
         raise exception 'compter : 200 elements au plus par lot' using errcode = '22023';
     end if;
+    v_empreinte := private.empreinte_de_l_appelant(v_paris);
+    v_reste     := private.reste_du_jour('mesures', v_paris, v_empreinte);
 
     for element in select value from jsonb_array_elements(p_lots) loop
         begin
@@ -399,26 +530,39 @@ begin
             if not exists (select 1 from public.evenements_connus where evenement = v_evenement) then
                 raise exception 'evenement inconnu';
             end if;
-            if char_length(v_cle) > 64 or char_length(v_campus) > 32 then
-                raise exception 'cle ou campus trop long';
+            if char_length(v_cle) > 64 then
+                raise exception 'cle trop longue';
             end if;
-            if v_version is null or v_version !~ '^\d+\.\d+\.\d+$' then
+            if v_campus <> '' and not exists (select 1 from public.etablissements where code = v_campus) then
+                raise exception 'campus inconnu';
+            end if;
+            if v_version is null or char_length(v_version) > 20 or v_version !~ '^\d+\.\d+\.\d+$' then
                 raise exception 'version illisible';
             end if;
             if v_plateforme is null or v_plateforme not in ('ios', 'android') then
                 raise exception 'plateforme inconnue';
             end if;
 
+            -- `xmax = 0` : la ligne vient de naitre, elle n'a pas ete mise a jour.
             insert into public.mesures (jour, heure, evenement, cle, campus, version, plateforme, testeur, n)
             values (v_jour, v_heure, v_evenement, v_cle, v_campus, v_version, v_plateforme, v_testeur, v_n)
             on conflict (jour, heure, evenement, cle, campus, version, plateforme, testeur)
-            do update set n = public.mesures.n + excluded.n, maj_le = now();
+            do update set n = public.mesures.n + excluded.n, maj_le = now()
+            returning xmax = 0 into v_neuve;
+            if v_neuve then
+                neuves := neuves + 1;
+                if neuves > v_reste then
+                    raise exception 'compter : plafond du jour atteint' using errcode = '53400';
+                end if;
+            end if;
             comptes := comptes + 1;
-        exception when others then
-            rejetes := rejetes + 1;
+        exception
+            when sqlstate '53400' then raise;
+            when others then rejetes := rejetes + 1;
         end;
     end loop;
 
+    perform private.noter_les_neuves('mesures', v_paris, v_empreinte, neuves);
     return jsonb_build_object('comptes', comptes, 'rejetes', rejetes);
 end;
 $$;
@@ -501,6 +645,8 @@ security definer
 set search_path = ''
 as $$
     delete from public.empreintes_ip where jour < (now() at time zone 'Europe/Paris')::date;
+    delete from private.sel_des_adresses where jour < (now() at time zone 'Europe/Paris')::date;
+    delete from private.ecritures_du_jour where jour < (now() at time zone 'Europe/Paris')::date;
     delete from public.signalements where expire_le < now() - interval '30 days';
     delete from public.appareils a
      where a.vu_le < now() - interval '12 months'

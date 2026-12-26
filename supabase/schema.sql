@@ -19,6 +19,9 @@
 -- Contenu editorial
 -- =============================================================================
 
+-- Quelques tables vivent dans `private`, que l'API n'expose pas ; ses fonctions sont dans fonctions.sql.
+create schema if not exists private;
+
 -- Annonces de vie etudiante. Remplace ukit-data/annonces.json servi par jsDelivr.
 -- La peremption est filtree ici (par la politique de lecture) **et** dans l'application : la
 -- politique protege la donnee, le filtre applicatif protege l'affichage quand la donnee vient du
@@ -213,7 +216,7 @@ alter table public.service_messages add column if not exists maj_le timestamptz 
 -- n'apprend que ce qui sert au ciblage (PRIVACY.md, point 4 quater).
 --
 -- L'application n'ecrit pas la table : elle appelle deux fonctions (fonctions.sql), la porte etroite.
--- Le `check` sur la forme du jeton borne ce qu'un inconnu muni de la cle publiable peut y deposer.
+-- Les `check` bornent la forme et la longueur ; les fonctions, le campus et le nombre de lignes neuves par jour.
 create table if not exists public.jetons_push (
     jeton         text        primary key check (jeton ~ '^ExponentPushToken\[[A-Za-z0-9_-]+\]$'),
     plateforme    text        not null check (plateforme in ('ios', 'android')),
@@ -222,6 +225,9 @@ create table if not exists public.jetons_push (
     testeur       boolean     not null default false,
     maj_le        timestamptz not null default now()
 );
+alter table public.jetons_push drop constraint if exists jetons_push_tailles_check;
+alter table public.jetons_push add constraint jetons_push_tailles_check
+    check (char_length(jeton) <= 128 and char_length(etablissement) <= 32 and char_length(version) <= 20);
 
 -- Le mot du haut de l'onglet Scolarite, quand une regle publiee doit passer devant le socle.
 --
@@ -577,6 +583,8 @@ create table if not exists public.mesures (
     maj_le     timestamptz not null default now(),
     primary key (jour, heure, evenement, cle, campus, version, plateforme, testeur)
 );
+alter table public.mesures drop constraint if exists mesures_version_taille_check;
+alter table public.mesures add constraint mesures_version_taille_check check (char_length(version) <= 20);
 
 insert into public.evenements_connus (evenement, description) values
     ('session',               'une ouverture, ou un vrai retour au premier plan'),
@@ -821,12 +829,13 @@ create index if not exists votes_non_attestes on public.votes (cree_le) where po
 -- Les adresses IP, en empreinte
 -- -----------------------------------------------------------------------------
 --
--- Trois compteurs par empreinte et par jour de Paris : les demandes, pour le plafond haut par adresse
+-- Des compteurs par empreinte et par jour de Paris : les demandes, pour le plafond haut par adresse
 -- (un amphi entier sort par la meme) ; les verdicts Play Integrity demandes a Google, dont le quota
 -- est celui de tout le parc ; les contributions non attestees, pour qu'une seule adresse ne vide pas
 -- le plafond du parc. L'empreinte est un HMAC de l'adresse sous une cle du jour, tiree par la fonction
 -- `communaute` d'un secret qui n'est qu'a elle : l'adresse n'entre jamais dans la base, et l'empreinte
--- d'un jour ne se relie a celle d'aucun autre. La tache horaire efface les jours passes. Rien ne
+-- d'un jour ne se relie a celle d'aucun autre. Les jetons et les compteurs neufs s'y comptent a part, sous
+-- la cle du jour que la base tire elle-meme (plus bas). La tache horaire efface les jours passes. Rien ne
 -- relie une empreinte a un appareil ni a une contribution.
 create table if not exists public.empreintes_ip (
     jour         date    not null,
@@ -835,6 +844,27 @@ create table if not exists public.empreintes_ip (
     verdicts     integer not null default 0 check (verdicts >= 0),
     non_attestes integer not null default 0 check (non_attestes >= 0),
     primary key (jour, empreinte)
+);
+
+-- Par adresse, dans la table qui compte deja les demandes de la communaute ; pour le parc, une
+-- ligne par porte.
+alter table public.empreintes_ip add column if not exists jetons integer not null default 0 check (jetons >= 0);
+alter table public.empreintes_ip add column if not exists mesures integer not null default 0 check (mesures >= 0);
+
+create table if not exists private.ecritures_du_jour (
+    jour  date    not null,
+    porte text    not null check (porte in ('jetons', 'mesures')),
+    n     integer not null default 0 check (n >= 0),
+    primary key (jour, porte)
+);
+
+-- La cle du jour des empreintes que la base calcule elle-meme : tiree au hasard, effacee avec
+-- elles. La fonction `communaute` a la sienne, tiree de son secret : les empreintes des deux ne se
+-- rapprochent pas. Cette table n'entre pas dans la sauvegarde (tools/base/sauvegarder.sh) : une cle
+-- gardee rendrait les empreintes relisibles.
+create table if not exists private.sel_des_adresses (
+    jour date  primary key,
+    sel  bytea not null default extensions.gen_random_bytes(32)
 );
 
 -- =============================================================================

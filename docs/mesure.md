@@ -23,6 +23,11 @@ un campus, une version, une plateforme, un booléen « testeur », et un nombre.
 - **Aucun recoupement** : une ligne de `mesures` ne se relie à aucune autre table qui décrirait un
   appareil.
 
+À côté des compteurs, et sans rien y ajouter, la base compte par adresse et par jour combien de
+compteurs neufs s'ouvrent, pour borner ce qu'une porte sans compte accepte. Ce compte vit dans
+`empreintes_ip`, sous une empreinte dont la clé est tirée chaque jour et s'efface avec elle dans l'heure
+qui suit minuit ; aucune ligne de `mesures` n'en porte la trace.
+
 C'est la promesse de la [base de publication](backend.md#ce-que-la-base-est-et-ce-quelle-nest-pas),
 étendue : la base apprend combien, jamais qui.
 
@@ -76,7 +81,8 @@ Retirer un événement se fait dans l'autre sens : le vocabulaire de l'applicati
 
 ## Ce qu'on refuse de compter
 
-- un identifiant, quel qu'il soit, ou une empreinte qui en tiendrait lieu ;
+- un identifiant, quel qu'il soit, ou une empreinte qui en tiendrait lieu (celle de l'adresse, qui sert
+  au plafond du jour, n'entre dans aucun compteur) ;
 - une recherche, un nom de groupe, une UE, un texte saisi ;
 - une position, même approximative ;
 - une durée de session : elle demanderait de relier deux instants du même appareil ;
@@ -168,5 +174,8 @@ file locale ; rien de ce qui a été compté avant ne part. [PRIVACY.md](../PRIV
 - **Une réponse perdue peut compter deux fois.** La file n'est soustraite qu'à la réponse de la base,
   et la base ne porte pas d'idempotence par lot, par choix de simplicité : un lot accepté dont la
   réponse n'est jamais revenue est renvoyé.
+- **Un lot peut être refusé en entier.** Au-delà d'un plafond de compteurs neufs par jour, par adresse
+  puis pour le parc, `compter` lève `53400` : l'application garde sa file et la renvoie. Un lot qui
+  n'ouvre aucun compteur neuf passe toujours. Ce qui attend plus de quatorze jours est perdu.
 - **Un compteur au-delà de mille en un seul envoi est rejeté** par la base, et il ne se représente
   pas : la ligne est perdue, comptée dans `rejetes`. Aucun geste ne l'atteint en pratique.

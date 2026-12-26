@@ -173,6 +173,23 @@ envoyer l'événement : la fonction `compter` l'ignorerait alors en le comptant 
 est le comportement voulu — un vieux client doit pouvoir vider sa file. Retirer un événement commence
 par le vocabulaire de l'application ([docs/mesure.md](../docs/mesure.md#la-règle--une-mesure-sajoute-avec-son-pourquoi-et-son-lecteur)).
 
+## Les portes sans compte
+
+L'application appelle `deposer_jeton` et `compter` avec la seule clé publiable. Leurs plafonds de lignes
+neuves par jour se posent dans `private.reglages_communaute`, comme [ceux de la communauté](#la-communauté) et
+par le même `insert` : `plafond_jetons_ip_jour`, `plafond_jetons_parc_jour`, `plafond_mesures_ip_jour`,
+`plafond_mesures_parc_jour`. **Une clé absente laisse passer**, pour que les versions installées continuent de
+s'inscrire : sur une base neuve, ils se posent avant d'ouvrir. Ils se choisissent au-dessus du pire jour connu, avec de la
+marge pour une rentrée et pour un campus qui sort par une seule adresse :
+
+```sql
+-- Les jours les plus chargés, en compteurs ouverts ; et le nombre de jetons.
+select jour, count(*) from public.mesures group by 1 order by 2 desc limit 5;
+select count(*) from public.jetons_push;
+-- Ce que le jour a déjà compté.
+select * from private.ecritures_du_jour;
+```
+
 ## Effacer un retour
 
 La table `retours` porte ce que les utilisateurs écrivent dans le formulaire, et parfois une adresse

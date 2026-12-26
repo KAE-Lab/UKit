@@ -106,7 +106,7 @@ depuis l'interface web : ce qui est fait à la main n'est pas reproductible.
 | `appareils` | **écrite par la fonction `communaute`** : la clé serveur d'un appareil (l'identifiant de sa clé App Attest, ou l'empreinte d'un secret tiré sur l'appareil), sa clé publique, son compteur d'assertions, sa réputation, son blocage — jamais l'identifiant d'installation | la fonction ; un admin compte les lignes, sans la clé | lot 1 | — |
 | `signalements` | **écrite par la fonction `communaute`** : une voix sur une cible — sujet, valeur, fin, poids fixé à l'écriture, statut, borne de validité —, et l'appareil qui l'a écrite, que la lecture publique ne voit pas | l'application, par [`shared/communaute`](../src/shared/communaute/index.ts) : les signalements encore valables aujourd'hui, colonne par colonne | lot 1 | — |
 | `votes` | **écrite par la fonction `communaute`** : un bulletin par appareil, sujet et cible, qui porte un jeton (HMAC de la clé de l'appareil, du sujet et de la cible) et non la clé — aucun vote ne porte d'identifiant | les éditeurs ; l'application au lot 4 | lot 1 | — |
-| `empreintes_ip` | par empreinte d'adresse et par jour de Paris : les demandes, les verdicts Play Integrity, les contributions non attestées, pour les plafonds par adresse ; l'adresse n'y entre pas, et la tâche horaire `communaute-purge` efface les jours passés | les portes `admettre` et `contribuer` seules | lot 1 | — |
+| `empreintes_ip` | par empreinte d'adresse et par jour de Paris : les demandes, les verdicts Play Integrity, les contributions non attestées, pour les plafonds par adresse ; et, sous une clé que la base tire chaque jour, les jetons et les compteurs neufs ; l'adresse n'y entre pas, et la tâche horaire `communaute-purge` efface les jours passés | les portes `admettre`, `contribuer`, `deposer_jeton` et `compter` seules | lot 1 | — |
 
 `batiments` est **lue depuis le jalon [6-D](phase-6/6-d-campus.md)**, par
 [`shared/locations`](../src/shared/locations/index.ts), et elle est une **surcouche** :
@@ -399,7 +399,10 @@ jamais par une table : le jeton push ([6.1.x-E](phase-6/6-1-x-e-notifications-pu
 l'application vers la base : des nombres sans identifiant, par jour ou par heure, campus, version et
 plateforme, envoyés par lots au passage en arrière-plan et à l'entretien, au plus toutes les six heures et jamais au démarrage
 ([mesure.md](mesure.md)). Les deux se coupent d'un interrupteur, et `anon` ne peut rien lire de ce
-qu'il a écrit. Les deux suivantes, depuis la [phase 8](phase-8/README.md), ne passent pas par la base
+qu'il a écrit. Les deux portes sont bornées depuis la migration `20261226123000` : la longueur de chaque
+champ, un campus du catalogue, et le nombre de lignes neuves par jour, par adresse puis pour le parc.
+Avec un campus du catalogue, un jeton déjà déposé et un compteur déjà ouvert passent toujours ; les plafonds se posent hors du dépôt
+([supabase/README.md](../supabase/README.md#les-portes-sans-compte)). Les deux suivantes, depuis la [phase 8](phase-8/README.md), ne passent pas par la base
 mais par une fonction qui atteste l'appareil : ce que l'étudiant publie, et ce qu'il nous écrit
 ([ci-dessous](#le-chemin-décriture-de-la-communauté)).
 
@@ -616,7 +619,8 @@ les compteurs : **12,8 Ko** par ouverture (mesuré le 2026-12-23), dont plus de 
 
 Le plan gratuit n'a aucune sauvegarde. [`tools/base/sauvegarder.sh`](../tools/base/sauvegarder.sh) la remplace
 depuis le 2026-12-23 : chaque jour, une tâche du poste écrit les données de toutes les tables de `public` et
-`private`, et les visuels publiés, dans `~/Sauvegardes/ukit/`, hors du dépôt, sept jours gardés. Un poste éteint
+`private`, et les visuels publiés, dans `~/Sauvegardes/ukit/`, hors du dépôt, sept jours gardés. Les empreintes
+d'adresse et leur clé n'y entrent pas : elles doivent disparaître avec le jour ([PRIVACY.md](../PRIVACY.md), point 6). Un poste éteint
 rattrape la sauvegarde à son réveil. `sauvegarder.sh verifier` relit la dernière dans des tables temporaires et
 compare les nombres de lignes : 27 tables sur 27 le 2026-12-23. Coût : 5,5 Mo d'egress par jour, 3 % du quota.
 
