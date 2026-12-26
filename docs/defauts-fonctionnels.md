@@ -37,7 +37,9 @@ C'est une cause possible des signalements de septembre 2026, non rapprochée des
 **Corrigé** : un chargement commun à `App.tsx` et à la tâche
 ([chargement.ts](../src/shared/services/chargement.ts)), et la tâche s'arrête s'il échoue. Elle ne demande
 plus de permission non plus, faute d'écran. `entretien.test.ts` part d'un stockage rempli et de réglages non
-lus. L'iPhone passe par le même code et n'a pas été essayé application fermée.
+lus. Sur l'iPhone, joué le même jour au simulateur, sans monter `App.tsx` et en envoyant à la bibliothèque
+l'événement du système : les cours s'écrivent dans l'agenda, et un samedi le rappel de lundi se pose. Le
+réveil par iOS lui-même n'a pas été essayé.
 
 ### ~~Ouvrir le Planning en vue jour efface les rappels des autres jours~~ — relevé en lisant le code et corrigé le 2026-12-26
 
