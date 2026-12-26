@@ -54,7 +54,9 @@ faire mieux.
 **La cause** : le manifeste ne déclare aucune permission d'alarme exacte. `ExpoSchedulingDelegate` passe
 alors par `setAndAllowWhileIdle`, qui laisse Android choisir le moment. **Deux voies** :
 `SCHEDULE_EXACT_ALARM`, que l'étudiant accorde dans les réglages du téléphone, ou `USE_EXACT_ALARM`,
-accordée d'office mais que Google Play réserve à certaines applications.
+accordée d'office, que [Google Play réserve](https://support.google.com/googleplay/android-developer/answer/16558241)
+aux réveils et aux « calendar app that shows event notifications » (lu le 2026-12-26). UKit répond à ce
+second cas, mais la demande se déclare dans la Play Console et passe en examen : un refus bloque la version.
 
 ### Sur Android, l'icône des notifications est un carré blanc — relevé au banc le 2026-12-26
 
@@ -116,6 +118,18 @@ groupe favori existe. **Reste à voir sur un vrai Android 17 avec Google Agenda*
 (aucun compte Google sur l'émulateur) : la réparation et le premier passage sans geste ; l'écriture
 dans un calendrier Google choisi ensuite ; et si le refus « vrai » d'un fournisseur synchronisé
 (événement marqué supprimé, pas encore effacé) se lit bien comme un événement présent.
+
+### Application fermée, la tâche de fond ne synchronise rien et ne replanifie aucun rappel — relevé au banc et en lisant le code le 2026-12-26
+
+Sur le banc (`ukit`), la 6.4.0 telle qu'envoyée au store : synchronisation du calendrier et rappels
+allumés, processus tué, tâche lancée par le système. Elle s'exécute et conclut « synchro inactive,
+rappels sans-cours ». Dans `src/shared/services/entretien.ts`, `defineTask` appelle
+`jouerEntretien('tache')`, qui lit `SettingsManager` ; or `loadSettings()` n'est appelé que par
+`App.tsx`, au rendu, et un réveil sans interface n'en fait aucun. Les réglages valent alors leurs
+valeurs de départ. La tâche rend quand même « réussie », donc rien ne le signale. Une application
+encore en mémoire n'est pas touchée. L'iPhone passe par le même code, sans avoir été essayé. Remède
+attendu : charger les réglages et l'établissement avant l'entretien quand ils ne le sont pas, avec un
+test de la tâche partie d'un stockage rempli et de réglages non lus.
 
 ### Une panne signalée se joint sous « Réponse inattendue » — relevé au simulateur iPhone le 2026-12-25
 
