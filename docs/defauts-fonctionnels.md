@@ -19,7 +19,7 @@ de la leur laisser en travers.
 
 ## Ouverts
 
-### ~~Sur Android, application fermée, la tâche de fond ne synchronise rien~~ — relevé au banc et corrigé le 2026-12-26, à rejouer au banc
+### ~~Sur Android, application fermée, la tâche de fond ne synchronise rien~~ — relevé au banc et corrigé le 2026-12-26, vérifié au banc le même jour
 
 Android 15, 6.4.0 : synchronisation et rappels actifs, processus tué, échéance de la tâche forcée. Le
 système la joue, elle se dit réussie, et le journal montre qu'elle n'a rien fait :
@@ -39,7 +39,9 @@ C'est une cause possible des signalements de septembre 2026, non rapprochée des
 plus de permission non plus, faute d'écran. `entretien.test.ts` part d'un stockage rempli et de réglages non
 lus. Sur l'iPhone, joué le même jour au simulateur, sans monter `App.tsx` et en envoyant à la bibliothèque
 l'événement du système : les cours s'écrivent dans l'agenda, et un samedi le rappel de lundi se pose. Le
-réveil par iOS lui-même n'a pas été essayé.
+réveil par iOS lui-même n'a pas été essayé. **Vérifié au banc** (Android 15, build de production),
+application tuée et échéance vieillie : le journal dit `synchro jouee, rappels replanifies`, et les 315
+événements dont le titre avait été altéré exprès sont tous réécrits.
 
 ### ~~Ouvrir le Planning en vue jour efface les rappels des autres jours~~ — relevé en lisant le code et corrigé le 2026-12-26
 
@@ -54,8 +56,10 @@ suivante à partir du jeudi. Un groupe, un filtre, un délai ou un campus qui ch
 avant lui. Trouvés au même endroit et corrigés avec : couper les rappels ne retirait pas ceux déjà posés ;
 changer leur délai n'avait aucun effet sans semaine en cache ; les filtres d'UE ne s'appliquaient pas à ce
 cache ; et deux demandes simultanées du module de notifications, au démarrage, en laissaient une sans réponse.
+**Vérifié au banc le même jour** : rappels posés un lundi et un mercredi, vue jour du lundi rouverte, celui du
+mercredi reste.
 
-### ~~Sur Android, un rappel de cours peut sonner jusqu'à une heure en retard~~ — relevé au banc et corrigé le 2026-12-26, à rejouer au banc
+### ~~Sur Android, un rappel de cours peut sonner jusqu'à une heure en retard~~ — relevé au banc et corrigé le 2026-12-26, vérifié au banc le même jour
 
 Android 15, 6.4.0. `dumpsys alarm` donne la tolérance du système : 5 minutes pour un rappel posé peu
 avant, une heure pour un rappel posé quatre heures avant. Retards mesurés : 4 min 20 et 1 min 30. L'heure
@@ -64,13 +68,16 @@ d'alarme exacte.
 
 **Corrigé** par [alarmes-exactes.js](../tools/expo/alarmes-exactes.js) : `USE_EXACT_ALARM`, et
 `SCHEDULE_EXACT_ALARM` jusqu'à Android 12. La première se déclare à Google Play et passe en examen
-([plateforme.md](plateforme.md#permissions)).
+([plateforme.md](plateforme.md#permissions)). **Vérifié au banc** (Android 15) : la fenêtre des alarmes est
+nulle, y compris pour les rappels posés par la 6.4.0 avant la mise à jour ; l'un d'eux, prévu à 14 h 15 min 50 s,
+a sonné dans la même seconde.
 
-### ~~Sur Android, l'icône des notifications est un carré blanc~~ — relevé au banc et corrigé le 2026-12-26, à rejouer au banc
+### ~~Sur Android, l'icône des notifications est un carré blanc~~ — relevé au banc et corrigé le 2026-12-26, vérifié au banc le même jour
 
 Aucune icône de notification n'était déclarée : expo-notifications prenait celle de l'application, dont
 Android ne garde que la transparence, et une image pleine devient un carré. **Corrigé** : le « U » du logo,
-blanc sur fond transparent (`assets/icons/notification.png`), déclaré avec le bleu de la marque.
+blanc sur fond transparent (`assets/icons/notification.png`), déclaré avec le bleu de la marque. **Vérifié au
+banc** (Android 15) : un U blanc sur un rond bleu dans le volet, et le U dans la barre d'état.
 
 ### ~~Un téléphone dont le calendrier cible a disparu ne se synchronise plus, quel que soit le choix suivant~~ — rapporté avec des captures, reproduit au banc et corrigé le 2026-12-04
 
