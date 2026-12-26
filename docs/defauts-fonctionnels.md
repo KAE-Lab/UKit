@@ -42,7 +42,8 @@ non rapprochée des appareils concernés.
 
 **Piste, non essayée** : attendre, au début de la tâche, le même chargement que `App.tsx` et dans le même
 ordre (établissements, liens d'emploi du temps, emplois du temps personnels, puis réglages), par une
-fonction commune aux deux. L'iPhone n'a pas été joué.
+fonction commune aux deux ; test attendu : la tâche partie d'un stockage rempli et de réglages non lus.
+L'iPhone passe par le même code et n'a pas été essayé.
 
 ### Sur Android, un rappel de cours peut sonner jusqu'à une heure en retard — relevé au banc le 2026-12-26
 
@@ -118,18 +119,6 @@ groupe favori existe. **Reste à voir sur un vrai Android 17 avec Google Agenda*
 (aucun compte Google sur l'émulateur) : la réparation et le premier passage sans geste ; l'écriture
 dans un calendrier Google choisi ensuite ; et si le refus « vrai » d'un fournisseur synchronisé
 (événement marqué supprimé, pas encore effacé) se lit bien comme un événement présent.
-
-### Application fermée, la tâche de fond ne synchronise rien et ne replanifie aucun rappel — relevé au banc et en lisant le code le 2026-12-26
-
-Sur le banc (`ukit`), la 6.4.0 telle qu'envoyée au store : synchronisation du calendrier et rappels
-allumés, processus tué, tâche lancée par le système. Elle s'exécute et conclut « synchro inactive,
-rappels sans-cours ». Dans `src/shared/services/entretien.ts`, `defineTask` appelle
-`jouerEntretien('tache')`, qui lit `SettingsManager` ; or `loadSettings()` n'est appelé que par
-`App.tsx`, au rendu, et un réveil sans interface n'en fait aucun. Les réglages valent alors leurs
-valeurs de départ. La tâche rend quand même « réussie », donc rien ne le signale. Une application
-encore en mémoire n'est pas touchée. L'iPhone passe par le même code, sans avoir été essayé. Remède
-attendu : charger les réglages et l'établissement avant l'entretien quand ils ne le sont pas, avec un
-test de la tâche partie d'un stockage rempli et de réglages non lus.
 
 ### Une panne signalée se joint sous « Réponse inattendue » — relevé au simulateur iPhone le 2026-12-25
 
