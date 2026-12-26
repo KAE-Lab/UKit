@@ -10,6 +10,14 @@ pas détaillées rétrospectivement. Leur contenu reste consultable dans les
 
 ## [Non publié]
 
+### Modifié
+
+- **L'application Android est plus légère** : son code passe de 31 à 8 Mo une fois installé, le reste
+  étant retiré à la construction parce que rien ne l'appelait. Google Play le demande avant février 2027
+  ([plateforme.md](docs/plateforme.md#r8-le-code-réduit-sur-android)).
+- La base borne ce que l'application lui envoie sans compte, sans rien changer pour les versions
+  installées.
+
 ### Corrigé
 
 - **La synchronisation de l'agenda se fait aussi application fermée**, sur Android : la tâche de fond lisait

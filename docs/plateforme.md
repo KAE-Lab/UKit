@@ -238,6 +238,50 @@ npm run build:ios         # eas build -p ios --profile preview
 `cli.appVersionSource: "remote"` : c'est **EAS qui fait autorité sur le numéro de build**, pas les
 `versionCode` du fichier de configuration.
 
+### R8, le code réduit sur Android
+
+Google Play demande que R8 retire, optimise et renomme chacun au moins 25 % du code d'un bundle, dès
+10 Mo de DEX ([la règle](https://developer.android.com/google/play/vitals/code-optimization)). La 6.4.0
+n'en faisait rien. Mesuré le 2026-12-26 sur deux bundles de production :
+
+| | 6.4.0, sans R8 | avec R8 |
+|---|---|---|
+| DEX non compressé | 31,3 Mo | 8,2 Mo |
+| Entrées du bundle pour un téléphone arm64, compressées | 25,7 Mo | 18,0 Mo |
+| Code retiré, optimisé, renommé (`android analyze`) | aucun | 75,1, 74,7 et 75,2 % |
+
+Les réglages sont dans [`app.config.ts`](../app.config.ts) et
+[`tools/expo/reduction-du-code.js`](../tools/expo/reduction-du-code.js) :
+
+- `expo-build-properties` active R8 et le tri des ressources. Seul il ne suffit pas : le gabarit d'Expo 57
+  emploie `proguard-android.txt`, qui interdit l'optimisation, et AGP 8.12.0 écrit des statistiques que
+  Google ignore. Le greffon du dépôt passe au fichier qui optimise et à AGP 8.12.3.
+- **Des règles `keep` pour ce qu'Expo atteint sans le nommer**, trouvées à l'essai : `RNHeadlessAppLoader`,
+  qui rouvre le JavaScript de la [tâche de fond](#tâche-de-fond) application fermée, et les annotations
+  `Field` et `Required`, lues par réflexion quand un objet JavaScript passe au code natif. Sans elles, la
+  synchronisation de l'agenda n'écrivait aucun événement.
+- **Une propriété de R8 pour les rappels déjà programmés.** expo-notifications les garde en objets Java
+  sérialisés, dont l'identifiant dépend de la visibilité des méthodes. R8 l'élargissait, même sur une classe
+  gardée : après la mise à jour, les rappels se perdaient jusqu'à la prochaine ouverture. La propriété n'est
+  pas documentée par Google ; si une montée d'AGP l'ignore, rien ne le dira sauf l'essai ci-dessous.
+
+Le `mapping.txt` part tout seul dans le bundle (`BUNDLE-METADATA/com.android.tools.build.obfuscation/`) : la
+Play Console y lit les vrais noms des piles d'erreur. Le build de développement n'est pas réduit, donc **un
+défaut de R8 ne s'y voit pas**. Il se cherche sur un build `preview` ou `production`, à chaque module natif
+ajouté et à chaque montée de SDK, avec trois gestes qu'aucune porte ne remplace :
+
+1. Installer la version publiée, programmer un rappel, installer la nouvelle par-dessus sans l'ouvrir : le
+   rappel doit sonner.
+2. Synchroniser l'agenda, et compter les événements écrits.
+3. Fermer l'application et lancer la tâche de fond : le journal doit dire `synchro jouee, rappels replanifies`.
+
+Joués le 2026-12-26 sur le banc (`ukit`, Android 15) : rappel posé par la 6.4.0 et sonné à l'heure après la
+mise à jour, 315 événements comme la référence, tâche de fond réussie application tuée. Planning, connexion
+Scolarité, cartes, « Nous écrire » et signalement jusqu'à l'envoi marchent aussi, sans aucun plantage.
+**Non vus sous R8** : les notes et le dossier, le portail étant en panne, à rejouer avant la sortie ; les
+notifications push, la biométrie et un téléphone arm64, que le banc ne permet pas ; l'envoi attesté par Play
+Integrity, qui ne se juge que sur un build installé depuis Google Play.
+
 ### Sur un Mac, dans le simulateur, sans EAS
 
 Il faut Xcode avec la plateforme iOS, et CocoaPods. Le dossier `ios/` se régénère à chaque fois :

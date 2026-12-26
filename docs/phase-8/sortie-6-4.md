@@ -47,10 +47,12 @@
   (*Declare your trader status*, sur l'accueil). Sans réponse, Google retire l'application. C'est une
   déclaration du propriétaire.
 - **Avant février 2027 aussi** : Android vitals classe la 6.3.2 en « Bad behavior » pour l'usage mémoire, et la
-  6.4.0 a la même note. R8 n'est pas activé : 31 Mo de code non optimisé, pour un seuil de 25 % qui vaut dès
-  10 Mo ([la règle](https://developer.android.com/google/play/vitals/code-optimization)). La suite que Google
-  donne après cette date n'est pas écrite sur la page. À faire dans la version suivante, par
-  `expo-build-properties`, et à essayer sur un vrai Android : R8 peut retirer du code utile.
+  6.4.0 a la même note, faute de R8. La suite que Google donne après cette date n'est pas écrite sur
+  [la page](https://developer.android.com/google/play/vitals/code-optimization). R8 est activé pour la version
+  suivante, scores mesurés autour de 75 % pour 25 % demandés, parcours joués sur le banc le 2026-12-26
+  ([plateforme.md](../plateforme.md#r8-le-code-réduit-sur-android)). **À rejouer avant la sortie** : les notes
+  et le dossier, le portail étant en panne ce jour-là. **À voir sur un build installé depuis Google Play** :
+  l'envoi attesté par Play Integrity et la note d'Android vitals.
 - **La déclaration *Advertising ID*** de la Play Console dit que l'application s'en sert ; le manifeste n'a pas
   la permission `AD_ID`. À corriger dans *App content*. Elle ne bloque pas une version.
 - **Deux jours après** : la page Usage de Supabase, ligne « Logs Ingest ».

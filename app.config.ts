@@ -131,7 +131,31 @@ export default {
 		["expo-notifications", { "icon": "./assets/icons/notification.png", "color": "#007AFF" }],
 		// Construite avec Xcode 27, une application du SDK 57 ne s'ouvre pas correctement sur iOS 27 sans
 		// le cycle de vie par scenes. A retirer au SDK 58, qui l'emploie d'office.
-		["expo-build-properties", { "ios": { "enableSceneSupport": true } }],
+		//
+		// Sur Android, R8 retire le code et les ressources inutiles des builds de production, ce que
+		// Google Play exige (docs/plateforme.md, « R8 ») ; le greffon qui suit regle ce que celui-ci ne
+		// sait pas regler.
+		["expo-build-properties", {
+			"ios": { "enableSceneSupport": true },
+			"android": {
+				"enableMinifyInReleaseBuilds": true,
+				"enableShrinkResourcesInReleaseBuilds": true,
+				// Ce que le code d'Expo atteint sans le nommer, et que R8 croit donc inutile. Expo porte
+				// depuis les trois premieres regles, absentes d'expo-modules-core 57.0.18 : elles sortent
+				// d'ici a la montee.
+				"extraProguardRules": [
+					// La classe qui rouvre le JavaScript pour la tache de fond, application fermee : nommee
+					// dans le seul manifeste, elle disparait et l'entretien s'arrete sans un mot (expo/expo#46920).
+					"-keep class expo.modules.adapters.react.apploader.RNHeadlessAppLoader { <init>(); }",
+					// Les annotations lues par reflexion a la conversion d'un objet JavaScript : sans elles,
+					// aucun evenement ne s'ecrit dans l'agenda (expo/expo#51206). `Required` est lue de meme.
+					"-keep interface expo.modules.kotlin.records.Record",
+					"-keep @interface expo.modules.kotlin.records.Field { *; }",
+					"-keep @interface expo.modules.kotlin.records.Required { *; }",
+				].join("\n"),
+			},
+		}],
+		"./tools/expo/reduction-du-code",
 		"expo-background-task",
 		"expo-secure-store",
 		// Le selecteur d'image du formulaire de retour (lot 3) : PHPicker sur iOS, le selecteur photo
