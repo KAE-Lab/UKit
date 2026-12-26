@@ -5,7 +5,7 @@ import { NotificationManager } from '../../../shared/services/NotificationServic
 
 import { AppContext, SettingsManager } from '../../../shared/services/AppCore';
 import { useCredentials } from '../../Scolarite/services/CredentialsContext';
-import { replanifierDepuisLeCache } from '../../../shared/services/entretien';
+import { appliquerLeReglageDesRappels } from '../../../shared/services/rappels';
 import {
     etablissementRetire,
     nomCourtEtablissement,
@@ -167,8 +167,8 @@ class Settings extends React.Component<SettingsProps, SettingsState> {
         }
         this.setState({ courseNotificationsEnabled: newValue }, async () => {
             SettingsManager.setCourseNotificationsEnabled(newValue);
-            // Depuis le cache, filtres d'UE compris : l'ecran passait la semaine brute (6.2.x).
-            if (newValue) void replanifierDepuisLeCache();
+            // Dans les deux sens : eteindre retire aussi les rappels deja poses.
+            void appliquerLeReglageDesRappels();
         });
     };
 
@@ -176,7 +176,7 @@ class Settings extends React.Component<SettingsProps, SettingsState> {
     choisirDelai = (minutes: number) => {
         this.setState({ courseNotificationDelay: minutes });
         SettingsManager.setCourseNotificationDelay(minutes);
-        if (this.state.courseNotificationsEnabled) void replanifierDepuisLeCache();
+        if (this.state.courseNotificationsEnabled) void appliquerLeReglageDesRappels();
     };
 
     choisirSombre = (sombre: boolean) => {

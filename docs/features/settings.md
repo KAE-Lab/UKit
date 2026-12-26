@@ -210,7 +210,7 @@ la préparation de l'écran aurait renommé toute l'année au passage suivant. U
 déclenche l'entretien comme un favori qui change (origine `filtres`), et la purge de fin d'écriture
 retire d'elle-même les cours masqués. Les rappels reprogrammés depuis les Réglages — rallumer
 l'interrupteur, changer le délai — passaient eux aussi le cache brut de la semaine ; ils passent par
-[`replanifierDepuisLeCache`](../../src/shared/services/entretien.ts), les mêmes cours que l'entretien. Ils ont **leur écran** depuis le 2026-08-30
+[`appliquerLeReglageDesRappels`](../../src/shared/services/rappels.ts), les mêmes cours que l'entretien. Ils ont **leur écran** depuis le 2026-08-30
 ([`FiltersScreen`](../../src/features/Settings/screens/FiltersScreen.tsx), route `Filters`), poussé
 comme les autres sous-pages : c'était une modale qui prenait tout l'écran — une sous-page qui ne
 disait pas son nom, sans en-tête de navigation ni geste de retour. L'écran parle le vocabulaire des
@@ -271,21 +271,25 @@ de filtres actifs : ce qui est masqué du planning se retrouve sans avoir à s'e
 Interrupteur activé
   └─ NotificationManager.requestPermissionsAsync()
   └─ SettingsManager.setCourseNotificationsEnabled(true)
-  └─ relecture du cache de la semaine courante  (<favoris>@Week<année ISO>-<n>)
-       └─ NotificationManager.scheduleCourseNotifications(data)
+  └─ appliquerLeReglageDesRappels()   (rappels.ts)
+       └─ la semaine courante, et la suivante à partir du jeudi : le cache
+          (<favoris>@Week<année ISO>-<n>), le réseau si elle n'y est pas
+            └─ NotificationManager.scheduleCourseNotifications(cours, ses sept jours)
 ```
 
 Le délai coché (`courseNotificationDelay`, en minutes) replanifie de la même façon (`choisirDelai`).
+**Éteindre retire les rappels déjà posés**, tout de suite.
 
 `scheduleCourseNotifications`
 ([`NotificationService.ts`](../../src/shared/services/NotificationService.ts)) :
 
-1. **annule toutes** les notifications programmées — c'est une reconstruction complète, pas un
-   ajout ;
-2. sort immédiatement si les rappels sont désactivés ;
+1. annule tout et sort si les rappels sont désactivés ;
+2. n'annule sinon que les rappels **des jours que la lecture connaît**
+   ([`rappelsProgrammes.ts`](../../src/shared/services/rappelsProgrammes.ts)) : la journée affichée, ou sa
+   semaine. Un rappel posé sous d'autres favoris, filtres, délai ou campus part toujours ;
 3. aplatit les données reçues (jour ou semaine) en une liste de cours ;
 4. ne garde que ceux dont l'heure de déclenchement (début moins le délai) est encore à venir ;
-5. trie chronologiquement et **plafonne à 20 notifications**, pour rester sous la limite de l'OS
+5. garde les **20 rappels les plus proches**, anciens et nouveaux confondus, pour rester sous la limite de l'OS
    (64 sur iOS) — et la section Notifications des Réglages le dit, depuis 6.1-C ;
 6. compose le message dans la langue de l'application (`NOTIFICATION_COURSE_IN`, traduit depuis
    6.1-C — il était en français en dur) : matière et salle, cette dernière déduite de la description par
@@ -458,7 +462,7 @@ système ne l'a jamais réveillé. Il fait deux choses :
 | | Quand | Quoi |
 |---|---|---|
 | **Synchroniser** | synchronisation active — et **tout de suite** quand on la rallume ou qu'on choisit la cible, sans attendre l'échéance | `syncCalendar(origine)`, avec la trace ci-dessus |
-| **Replanifier les rappels** | rappels actifs, favoris choisis | relit la semaine courante, applique les filtres d'UE comme le Planning, et reprogramme les vingt prochains rappels |
+| **Replanifier les rappels** | rappels actifs, favoris choisis | relit la semaine courante, et la suivante à partir du jeudi, applique les filtres d'UE comme le Planning, et reprogramme les vingt prochains rappels |
 
 Le second n'était pas dans le signalement, et il le mérite : une notification programmée sonne même
 application tuée, mais elle n'était **programmée** qu'en ouvrant le Planning, sur la semaine en cache
@@ -466,7 +470,9 @@ application tuée, mais elle n'était **programmée** qu'en ouvrant le Planning,
 
 La tâche elle-même passe par `expo-background-task` (WorkManager sur Android, BGTaskScheduler sur
 iOS) : elle est armée **à chaque lancement** selon les réglages — synchronisation ou rappels actifs —,
-attendue et rattrapée, et son verdict rendu au système est celui de la synchronisation. Elle se sonde
+attendue et rattrapée, et son verdict rendu au système est celui de la synchronisation. **Application
+fermée, aucun écran ne se monte** : la tâche relit elle-même les réglages, par le chargement qu'emploie
+`App.tsx` ([`chargement.ts`](../../src/shared/services/chargement.ts)), et ne demande aucune permission. Elle se sonde
 depuis le menu de développement, onglet Temps, bloc « Entretien » ([qualite.md](../qualite.md)) :
 l'état de la tâche, la dernière tentative, le dernier bilan, et deux gestes — jouer l'entretien tout
 de suite, ou faire réveiller la tâche par le système. **Sous Expo Go, la tâche n'existe pas** : le
@@ -716,6 +722,9 @@ réinitialiser serait un résidu, pas un service.
   rappel pour une UE filtrée.
 - Activer les notifications, régler le délai, vérifier avec le [mock temporel](../qualite.md) qu'une
   notification arrive bien avant un cours.
+- Rappels actifs, ouvrir le Planning en vue jour, puis fermer l'application : les rappels des jours suivants
+  restent (`adb shell dumpsys alarm` sur Android). Un vendredi, ceux de lundi y sont. Éteindre les rappels :
+  plus aucun.
 - Activer la synchronisation, choisir « UKit » : le calendrier doit être créé et peuplé. Relancer une
   synchronisation : aucun doublon.
 - Sans groupe favori, ou sans calendrier cible : « Forcer une synchronisation » doit dire **ce qui

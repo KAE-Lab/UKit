@@ -20,6 +20,7 @@ import { PlanningApiService as FetchManager, type PlanningEvent, type PlanningWe
 import { PlanningDataManager as DataManager } from '../services/PlanningDataManager';
 import { CourseManager, isArraysEquals, SettingsManager } from '../../../shared/services/AppCore';
 import { NotificationManager } from '../../../shared/services/NotificationService';
+import { couvertureDe } from '../../../shared/services/rappelsProgrammes';
 import { aDuContenu, fusionnerJour, fusionnerSemaine, joursDeLaSemaine, separerJourneeEntiere, TELEPHONE_VIDE, type TelephoneParJour } from '../services/FusionTelephone';
 import { assemblerSemaine } from '../services/PlanningAssembly';
 import { lireLeTelephoneEtLeCampus } from '../services/TelephoneSource';
@@ -396,7 +397,8 @@ export class ScheduleList extends React.Component<ScheduleListProps, ScheduleLis
             : (issue.data as PlanningWeekDay[]).map((jour) => this.computeScheduleWeek(jour, isFavorite));
 
         if (isFavorite && rappels) {
-            NotificationManager.scheduleCourseNotifications(schedule).catch(e => console.warn('Notification scheduling error:', e));
+            // Ses jours seulement : ouvrir la journee de lundi ne doit pas retirer les rappels de mardi.
+            NotificationManager.scheduleCourseNotifications(schedule, couvertureDe(this.joursAffiches())).catch(e => console.warn('Notification scheduling error:', e));
         }
 
         // Ce qui a change se pose apres les filtres, sur les cours affiches seulement (lot 6).

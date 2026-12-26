@@ -28,22 +28,25 @@ function hoteSansNotifications(): boolean {
     return isRunningInExpoGo() && Platform.OS === 'android';
 }
 
-let module: ModuleDeNotifications | null = null;
-let charge = false;
+let chargement: Promise<ModuleDeNotifications | null> | null = null;
 
 /**
  * Le module, ou `null` quand la plateforme ne le porte pas. Ne leve jamais, et ne reessaie pas :
- * un hote qui refuse le module une fois le refusera toujours.
+ * un hote qui refuse le module une fois le refusera toujours. C'est la **promesse** qui se garde : au
+ * demarrage, l'entretien et le Planning le demandent ensemble, et le second recevait `null`.
  */
-export async function notificationsNatives(): Promise<ModuleDeNotifications | null> {
-    if (charge) return module;
-    charge = true;
+export function notificationsNatives(): Promise<ModuleDeNotifications | null> {
+    chargement ??= charger();
+    return chargement;
+}
+
+async function charger(): Promise<ModuleDeNotifications | null> {
     if (hoteSansNotifications()) {
         console.info('[notifications] indisponibles sous Expo Go sur Android : il faut un build de developpement.');
         return null;
     }
     try {
-        module = await import('expo-notifications');
+        const module = await import('expo-notifications');
         // Ce que le systeme fait d'une notification qui arrive **application ouverte** : la montrer.
         // Sans ce gestionnaire, elle n'apparait pas au premier plan.
         module.setNotificationHandler({
@@ -58,9 +61,9 @@ export async function notificationsNatives(): Promise<ModuleDeNotifications | nu
                 shouldSetBadge: false,
             }),
         });
+        return module;
     } catch (erreur) {
         console.warn(`[notifications] module indisponible : ${erreur instanceof Error ? erreur.message : String(erreur)}`);
-        module = null;
+        return null;
     }
-    return module;
 }

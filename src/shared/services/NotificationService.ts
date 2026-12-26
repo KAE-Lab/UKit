@@ -10,6 +10,10 @@ import Translator from '../i18n/Translator';
 import { PlanningEvent, PlanningWeekDay } from '../../features/Planning/services/PlanningApiService';
 import { groupOverlappingCourses } from '../../features/Planning/components/ScheduleListUtils';
 import { indexConsulte, memoireCarrouselChargee } from '../../features/Planning/components/CourseGroupCarousel';
+import { repartirLesRappels, signatureDesRappels, type Couverture, type TraceDeRappel } from './rappelsProgrammes';
+
+/** Pour rester sous la limite du systeme : 64 notifications programmees sur iOS. */
+const PLAFOND_DES_RAPPELS = 20;
 
 // Le gestionnaire d'affichage au premier plan est pose par `notificationsNatives`, au premier
 // chargement du module : l'importer ici, statiquement, faisait tomber l'application sous Expo Go
@@ -93,8 +97,14 @@ function neGarderQueLeCoursConsulte(courses: PlanningEvent[]): PlanningEvent[] {
     return retenus;
 }
 
-function getFutureCourses(courses: PlanningEvent[], delayInMinutes: number, now: moment.Moment): Array<{ course: PlanningEvent, triggerTime: Date }> {
-    const futureCourses: Array<{ course: PlanningEvent, triggerTime: Date }> = [];
+interface RappelAPoser {
+    course: PlanningEvent;
+    debut: string;
+    triggerTime: Date;
+}
+
+function getFutureCourses(courses: PlanningEvent[], delayInMinutes: number, now: moment.Moment): RappelAPoser[] {
+    const futureCourses: RappelAPoser[] = [];
     for (const course of courses) {
         if (!course.date || !course.date.start) continue;
         // Une journee entiere — vacances, ferie, d'un export iCalendar — n'a pas d'heure : son debut est
@@ -107,6 +117,7 @@ function getFutureCourses(courses: PlanningEvent[], delayInMinutes: number, now:
         if (triggerTime.isAfter(now)) {
             futureCourses.push({
                 course,
+                debut: course.date.start,
                 triggerTime: triggerTime.toDate(),
             });
         }
@@ -182,29 +193,31 @@ class NotificationManagerService {
     /**
      * La file des passages de programmation : un seul a la fois.
      *
-     * Chaque passage annule TOUT puis reprogramme. Trois appelants (les deux vues du planning au
+     * Chaque passage annule puis reprogramme. Trois appelants (les deux vues du planning au
      * chargement, les reglages au changement) pouvaient donc s'entrelacer : annule, annule,
      * programme tout, programme tout — et chaque cours notifiait DEUX fois (constate sur appareil
      * le 2026-08-31). Les passages se suivent desormais ; l'etat final est celui du dernier appel.
      */
     private _passageEnCours: Promise<void> = Promise.resolve();
 
-    scheduleCourseNotifications(scheduleData: (PlanningEvent | PlanningWeekDay)[]): Promise<void> {
-        const passage = this._passageEnCours.then(() => this._reprogrammer(scheduleData));
+    /**
+     * Pose les rappels de `scheduleData`. `couverture` dit les jours que la lecture connait : les rappels
+     * des autres jours restent. Sans elle, la lecture vaut pour tout.
+     */
+    scheduleCourseNotifications(scheduleData: (PlanningEvent | PlanningWeekDay)[], couverture?: Couverture): Promise<void> {
+        const passage = this._passageEnCours.then(() => this._reprogrammer(scheduleData, couverture));
         // La file survit a un echec : le passage suivant repart d'une promesse resolue.
         this._passageEnCours = passage.catch(() => undefined);
         return passage;
     }
 
-    private async _reprogrammer(scheduleData: (PlanningEvent | PlanningWeekDay)[]): Promise<void> {
+    private async _reprogrammer(scheduleData: (PlanningEvent | PlanningWeekDay)[], couverture?: Couverture): Promise<void> {
         // Sans le module natif — Expo Go sur Android —, il n'y a ni rien a annuler ni rien a poser.
         const natives = await notificationsNatives();
         if (natives === null) return;
 
-        // Cancel all existing scheduled notifications first
-        await natives.cancelAllScheduledNotificationsAsync();
-
         if (!SettingsManager.getCourseNotificationsEnabled()) {
+            await natives.cancelAllScheduledNotificationsAsync();
             return;
         }
 
@@ -217,9 +230,14 @@ class NotificationManagerService {
         const courses = neGarderQueLeCoursConsulte(flattenScheduleData(scheduleData));
         const futureCourses = getFutureCourses(courses, delayInMinutes, now);
 
-        // Sort chronologically and limit to 20 notifications to stay within OS limits (iOS = 64)
-        futureCourses.sort((a, b) => a.triggerTime.getTime() - b.triggerTime.getTime());
-        const coursesToSchedule = futureCourses.slice(0, 20);
+        const signature = signatureDesRappels(
+            SettingsManager.getEtablissement(), SettingsManager.getFavoriteGroups(), SettingsManager.getFilters(), delayInMinutes,
+        );
+        const poses = (await natives.getAllScheduledNotificationsAsync()).map(({ identifier, content }) => ({ id: identifier, donnees: content.data }));
+        const { annuler, poser: coursesToSchedule } = repartirLesRappels(
+            poses, futureCourses, { couverture, signature, plafond: PLAFOND_DES_RAPPELS },
+        );
+        for (const id of annuler) await natives.cancelScheduledNotificationAsync(id);
 
         for (const item of coursesToSchedule) {
             const { course, triggerTime } = item;
@@ -235,7 +253,7 @@ class NotificationManagerService {
                 content: {
                     title: Translator.get('NOTIFICATION_COURSE_IN', delayInMinutes),
                     body: `${subject}\n${locationString}`,
-                    data: { courseId: course.id },
+                    data: { courseId: course.id, debut: item.debut, pour: signature } satisfies TraceDeRappel & { courseId: string },
                 },
                 trigger: { 
                     type: natives.SchedulableTriggerInputTypes.DATE, 

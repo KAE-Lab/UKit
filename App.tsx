@@ -16,18 +16,13 @@ import {
 } from '@expo/vector-icons';
 
 import RootContainer from './src/shared/navigation/rootContainer';
-import { SettingsManager } from './src/shared/services/AppCore'
+import { chargerLesReglages } from './src/shared/services/chargement';
 import { armerLEntretien } from './src/shared/services/entretien';
 import { brancherLesRetours } from './src/shared/retours';
 import { armerLaMesure } from './src/shared/mesure';
 import { armerLaReception } from './src/shared/push/reception';
 import { marquer } from './src/shared/services/Chrono';
 import { restaurerLesSimulations } from './src/shared/services/simulations';
-import { loadBuildings } from './src/shared/locations';
-import { loadVisuels } from './src/shared/visuels';
-import { chargerStatutTesteur } from './src/shared/testeur';
-import { chargerMessages } from './src/shared/messages';
-import { loadEdtsPersonnels, loadEtablissements, loadLiensEdt } from './src/shared/etablissements';
 import { PlanningDataManager } from './src/features/Planning/services/PlanningDataManager';
 import { CampusDataManager } from './src/features/Campus/services/CampusDataManager';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -65,33 +60,17 @@ function AnimatedAppLoader({ children }) {
 					SimpleLineIcons.font,
 					Entypo.font,
 				]);
-				// Les surcouches connues, depuis le cache et sans reseau : les batiments doivent etre
-				// complets des le premier rendu, et le catalogue doit pouvoir resoudre l'etablissement
-				// que `loadSettings` va poser juste apres. Les rafraichissements distants, eux,
-				// viennent apres (rootContainer).
-				await loadEtablissements();
-				await loadLiensEdt();
-				// L'emploi du temps personnel trouve dans le dossier se fusionne au referentiel du
-				// catalogue : il doit etre la avant que le premier ecran ne resolve un favori.
-				await loadEdtsPersonnels();
-				await loadBuildings();
-				// Les visuels publies suivent les batiments, et pour la meme raison : une photo
-				// corrigee ne doit pas redevenir fausse le temps qu'une requete revienne.
-				await loadVisuels();
-				// L'audience et les messages de service, depuis leur cache (jalon 6.1-B) : un incident
-				// en cours doit se montrer des le premier rendu, pas une seconde apres. Le statut de
-				// testeur vient d'abord, parce qu'il decide de ce que les messages laissent voir.
-				await chargerStatutTesteur();
-				await chargerMessages();
-
+				// Tout ce qui se relit du stockage, reglages compris, par le chemin que la tache de fond
+				// emprunte aussi (shared/services/chargement).
+				//
 				// **Les reglages avant les managers**, et l'ordre inverse etait un defaut : ils
-				// chargent des donnees qui appartiennent a un etablissement, et c'est `loadSettings`
-				// qui dit lequel. Un etudiant de Bordeaux INP dont le cache de groupes avait expire
+				// chargent des donnees qui appartiennent a un etablissement, et ce sont les reglages
+				// qui disent lequel. Un etudiant de Bordeaux INP dont le cache de groupes avait expire
 				// voyait donc partir, au demarrage, une requete vers le serveur de Bordeaux — la seule
 				// source que le catalogue connaisse tant que le code n'est pas restaure — et la reponse
 				// ecrasait sa liste. Corrige au jalon 6-J, avec le meme defaut trouve du cote de la
 				// bascule d'etablissement (PlanningDataManager).
-				await SettingsManager.loadSettings();
+				await chargerLesReglages();
 				await PlanningDataManager.loadData();
 				await CampusDataManager.loadData();
 				// L'entretien — la tache de fond armee selon le reglage, et la synchronisation du

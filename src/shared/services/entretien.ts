@@ -23,8 +23,8 @@
  *
  * Les rappels suivent la meme logique : une notification programmee sonne meme application tuee,
  * mais elle n'etait **programmee** qu'en ouvrant le Planning, sur la semaine en cache. Quatre jours
- * sans ouvrir l'application, et plus aucun rappel. L'entretien relit la semaine courante et
- * replanifie les vingt prochains, apres les filtres d'UE, comme le Planning le fait.
+ * sans ouvrir l'application, et plus aucun rappel. L'entretien relit la semaine courante — et la
+ * suivante a partir du jeudi — et replanifie les vingt prochains, apres les filtres d'UE (rappels.ts).
  *
  * ## Ce qu'il ne fait pas
  *
@@ -46,10 +46,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { isRunningInExpoGo } from 'expo';
 import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
-import moment from 'moment';
 
-import { CourseManager, SettingsManager } from './AppCore';
+import { SettingsManager } from './AppCore';
+import { assurerLesReglages } from './chargement';
 import { NotificationManager } from './NotificationService';
+import { replanifierLesRappels, type IssueDesRappels } from './rappels';
 import { deposerLeJeton, retirerLeJeton, type EtatDepot } from '../push';
 import { envoyerLesMesures, type EtatEnvoi } from '../mesure';
 import { relireLesReponses, viderLaBoite } from '../retours';
@@ -57,9 +58,7 @@ import { abonnerALAgenda } from '../evenements';
 import { abonnerALAgendaDesEpreuves } from '../examens';
 import { onRetourAuPremierPlan } from './premierPlan';
 import { maintenantMs } from './Temps';
-import { INTERVALLE_ENTRETIEN_MS, estDu, type OrigineSynchro, origineDuRun } from './calendrier/tentative';
-import { PlanningApiService } from '../../features/Planning/services/PlanningApiService';
-import { semaineIsoDe, type PlanningEvent } from '../../features/Planning/services/PlanningAssembly';
+import { INTERVALLE_ENTRETIEN_MS, estDu, type OrigineSynchro } from './calendrier/tentative';
 
 /** Le nom de la tache aupres du systeme. Il change avec le module : l'ancienne (`background-fetch`) est morte avec lui. */
 export const TACHE_ENTRETIEN = 'ukit-entretien';
@@ -83,7 +82,7 @@ export interface BilanEntretien {
     readonly at: number;
     /** `trop-tot` : la derniere tentative est trop recente ; `inutile` : rien a synchroniser. */
     readonly synchro: 'jouee' | 'echec' | 'inutile' | 'trop-tot' | 'inactive';
-    readonly rappels: 'replanifies' | 'inactifs' | 'sans-cours' | 'echec' | 'trop-tot';
+    readonly rappels: IssueDesRappels | 'trop-tot';
     /** Le depot du jeton push (6.1.x-E), joue a chaque passage : il ne coute rien quand rien n'a change. */
     readonly push: EtatDepot;
     /** L'envoi de la mesure (7-D), joue a chaque passage sauf au lancement : rien ne part au demarrage. */
@@ -156,44 +155,12 @@ async function synchroniser(origine: OrigineEntretien): Promise<BilanEntretien['
     return (await SettingsManager.syncCalendar(origine)) ? 'jouee' : 'echec';
 }
 
-async function replanifierLesRappels(origine: OrigineEntretien): Promise<BilanEntretien['rappels']> {
-    if (!SettingsManager.getCourseNotificationsEnabled()) return 'inactifs';
-    const favoris = SettingsManager.getFavoriteGroups();
-    if (favoris.length === 0) return 'sans-cours';
-
-    const courant = moment();
-    const semaine = await PlanningApiService.fetchCalendarWeek(favoris, { year: courant.isoWeekYear(), week: courant.isoWeek() }, { origine: origineDuRun(origine) });
-    if (semaine.ok === false) return 'echec';
-
-    // Les memes cours que le Planning notifie : les UE posees, le filtre des favoris applique.
-    const cours: PlanningEvent[] = semaine.week.flatMap((jour) => jour.courses);
-    await NotificationManager.scheduleCourseNotifications(
-        CourseManager.preparerPourAffichage(cours, true, SettingsManager.getFilters()),
-    );
-    return 'replanifies';
-}
-
-/**
- * Reprogramme les rappels depuis la semaine en cache, sans reseau : le geste des Reglages (rallumer
- * les rappels, changer le delai) doit repondre tout de suite. Les memes cours que l'entretien et le
- * Planning — les filtres d'UE appliques ; l'ecran des reglages passait le cache brut (6.2.x).
- */
-export async function replanifierDepuisLeCache(): Promise<void> {
-    const favoris = SettingsManager.getFavoriteGroups();
-    if (favoris.length === 0) return;
-    // La cle de `ScheduleList.cacheId`, annee ISO comprise.
-    const { week, year } = semaineIsoDe(moment());
-    const brut = await AsyncStorage.getItem(`${favoris.join('+')}@Week${year}-${week}`);
-    if (brut === null) return;
+/** Les rappels seuls, pour qui n'a pas la synchronisation : un groupe retire ne doit plus sonner. */
+async function rejouerLesRappels(origine: OrigineEntretien): Promise<void> {
     try {
-        const cache: unknown = JSON.parse(brut);
-        const data = typeof cache === 'object' && cache !== null ? (cache as { data?: unknown }).data : undefined;
-        if (!Array.isArray(data)) return;
-        await NotificationManager.scheduleCourseNotifications(
-            CourseManager.preparerPourAffichage(data as PlanningEvent[], true, SettingsManager.getFilters()),
-        );
+        journaliser(`${origine} : rappels ${await replanifierLesRappels(origine)}`);
     } catch (erreur) {
-        journaliser(`rappels non replanifies depuis le cache : ${erreur instanceof Error ? erreur.message : String(erreur)}`);
+        journaliser(`rappels non replanifies : ${erreur instanceof Error ? erreur.message : String(erreur)}`);
     }
 }
 
@@ -202,14 +169,15 @@ function differer(origine: OrigineEntretien): void {
     if (minuteurRafale !== null) clearTimeout(minuteurRafale);
     minuteurRafale = setTimeout(() => {
         minuteurRafale = null;
-        void jouerEntretien(origine);
+        void (SettingsManager.getCalendarSyncEnabled() ? jouerEntretien(origine) : rejouerLesRappels(origine));
     }, DELAI_RAFALE_MS);
 }
 
 async function jouer(origine: OrigineEntretien): Promise<BilanEntretien> {
     const at = Date.now();
-    // Hors echeance, et dans cet ordre : sans permission, il n'y a pas de jeton a deposer.
-    await demanderLaPermissionAuBesoin();
+    // Hors echeance, et dans cet ordre : sans permission, il n'y a pas de jeton a deposer. La tache de
+    // fond ne demande rien : il n'y a pas d'ecran ou poser l'invite, et la seule serait depensee.
+    if (origine !== 'tache') await demanderLaPermissionAuBesoin();
     const push = await deposerLeJeton();
     // La mesure part ici aussi, hors echeance — et jamais au lancement : rien ne part au demarrage.
     const mesure: BilanEntretien['mesure'] = origine === 'lancement' ? 'non-joue' : await envoyerLesMesures();
@@ -288,6 +256,11 @@ export async function etatDeLaTacheDeFond(): Promise<EtatTacheDeFond> {
     }
 }
 
+/** L'agenda ou les rappels suivent le Planning : un favori ou un filtre qui change les concerne. */
+function suitLePlanning(): boolean {
+    return SettingsManager.getCalendarSyncEnabled() || SettingsManager.getCourseNotificationsEnabled();
+}
+
 /**
  * Enregistre la tache si la synchronisation est active, la retire sinon.
  *
@@ -302,7 +275,7 @@ export async function armerLaTacheDeFond(): Promise<void> {
         journaliser('tache de fond indisponible sous Expo Go — un build de developpement la porte');
         return;
     }
-    const active = SettingsManager.getCalendarSyncEnabled() || SettingsManager.getCourseNotificationsEnabled();
+    const active = suitLePlanning();
     try {
         const enregistree = await TaskManager.isTaskRegisteredAsync(TACHE_ENTRETIEN);
         if (active && !enregistree) {
@@ -375,11 +348,11 @@ export function armerLEntretien(): void {
         void armerLaTacheDeFond();
     });
     SettingsManager.on('favoriteGroups', () => {
-        if (SettingsManager.getCalendarSyncEnabled()) differer('favoris');
+        if (suitLePlanning()) differer('favoris');
     });
     // Un filtre d'UE change ce que l'agenda doit porter, comme un favori (6.2.x).
     SettingsManager.on('filter', () => {
-        if (SettingsManager.getCalendarSyncEnabled()) differer('filtres');
+        if (suitLePlanning()) differer('filtres');
     });
     // Un evenement du campus ajoute, retire, deplace ou annule change l'agenda lui aussi (lot 5).
     abonnerALAgenda(() => {
@@ -394,7 +367,16 @@ export function armerLEntretien(): void {
 // Au niveau du module, comme le module l'exige : la tache doit etre definie avant que le systeme ne
 // la reveille, donc avant tout rendu. Le verdict rendu au systeme est celui de la synchronisation ;
 // des rappels non replanifies ne valent pas une relance de la tache.
+//
+// Les reglages d'abord : application fermee, `App.tsx` ne se monte pas, et sans eux la tache jouerait sur
+// les valeurs par defaut (chargement.ts). Illisibles, elle s'arrete la.
 TaskManager.defineTask(TACHE_ENTRETIEN, async () => {
+    try {
+        await assurerLesReglages();
+    } catch (erreur) {
+        journaliser(`tache abandonnee, reglages illisibles : ${erreur instanceof Error ? erreur.message : String(erreur)}`);
+        return BackgroundTask.BackgroundTaskResult.Failed;
+    }
     const bilan = await jouerEntretien('tache');
     return bilan.synchro === 'echec'
         ? BackgroundTask.BackgroundTaskResult.Failed
