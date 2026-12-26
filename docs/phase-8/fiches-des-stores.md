@@ -46,7 +46,9 @@ Les choix qui ne vont pas de soi, et leur raison :
 - **La clé de l'appareil est un *Device ID***, pas un *User ID* : elle désigne une installation, sans
   compte. L'empreinte d'adresse IP, gardée vingt-quatre heures pour les plafonds, se déclare au même
   titre : Apple demande de déclarer l'adresse selon son usage, et elle n'est pas jetée à la fin de la
-  requête. Le jeton de notification, gardé en base depuis 6.1.x-E, n'avait pas de ligne : il entre ici.
+  requête. Depuis le 2026-12-26, elle compte aussi les jetons et les compteurs neufs : même type, même
+  finalité, les fiches n'ont pas bougé. La mesure reste *not linked* parce que la ligne de l'empreinte ne porte
+  qu'un jour et des nombres, et qu'aucun compteur ne la porte. Le jeton de notification, gardé en base depuis 6.1.x-E, n'avait pas de ligne : il entre ici.
 - **Rien n'est « partagé »** (*shared*) au sens de Google : Supabase (la base), Expo (les
   notifications) et Google lui-même pour Play Integrity traitent pour le compte de KAE Lab, ce que la
   page de Google exclut du partage. App Attest est un service d'Apple : Apple ne demande pas de déclarer
