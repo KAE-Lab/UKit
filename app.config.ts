@@ -126,6 +126,9 @@ export default {
 		// Les rappels de cours a l'heure sur Android, qui s'accordait sinon jusqu'a une heure de retard
 		// (tools/expo/alarmes-exactes.js).
 		"./tools/expo/alarmes-exactes",
+		// Android ne garde que la transparence de l'icone d'une notification : celle de l'application, une
+		// image pleine, y devenait un carre blanc. Le « U » du logo, en blanc, a la couleur de la marque.
+		["expo-notifications", { "icon": "./assets/icons/notification.png", "color": "#007AFF" }],
 		// Construite avec Xcode 27, une application du SDK 57 ne s'ouvre pas correctement sur iOS 27 sans
 		// le cycle de vie par scenes. A retirer au SDK 58, qui l'emploie d'office.
 		["expo-build-properties", { "ios": { "enableSceneSupport": true } }],
