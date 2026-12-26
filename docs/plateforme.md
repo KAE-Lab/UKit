@@ -96,6 +96,7 @@ l'appareil.
 | Localisation | iOS `NSLocationWhenInUseUsageDescription` · Android `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` | distance aux restaurants CROUS et aux BU ([features/campus.md](features/campus.md)) |
 | Face ID / biométrie | iOS `NSFaceIDUsageDescription` + option du plugin | protection de l'onglet Scolarité |
 | Tâches en arrière-plan | iOS `UIBackgroundModes: ['processing']` + `BGTaskSchedulerPermittedIdentifiers`, greffon `expo-background-task` | l'entretien : synchronisation du calendrier et rappels de cours |
+| Alarmes exactes | Android `USE_EXACT_ALARM`, et `SCHEDULE_EXACT_ALARM` jusqu'à Android 12, greffon [`alarmes-exactes.js`](../tools/expo/alarmes-exactes.js) | les rappels de cours à l'heure. Accordées d'office. **Google Play réserve la première** aux réveils et aux agendas qui notifient leurs événements ([la règle](https://support.google.com/googleplay/android-developer/answer/16558241)) : la première version qui la porte la déclare dans la Play Console, *App content*. Refusée, il suffit de retirer le greffon : les rappels redeviennent approximatifs |
 | Notifications | demandée à l'exécution | rappels avant les cours, et depuis 6.1.x-E les messages de service en push — le jeton n'est déposé que si elle est accordée |
 
 Les permissions sont demandées **au moment de l'usage**, jamais au lancement : la localisation à
@@ -174,8 +175,11 @@ redémarrage. `minimumInterval` reste un **plancher**, pas une garantie — iOS 
 quand il veut, souvent la nuit, et Android planifie sans promesse d'heure. C'est pourquoi l'entretien
 se joue aussi à l'ouverture de l'application ([features/settings.md](features/settings.md#lentretien--la-tâche-de-fond-est-un-bonus-louverture-est-la-garantie)).
 
-Trois choses à savoir avant d'y toucher :
+Quatre choses à savoir avant d'y toucher :
 
+- **application fermée, `App.tsx` ne se monte pas.** Android réveille le JavaScript seul : ce que la tâche
+  lit doit être chargé par elle ([`chargement.ts`](../src/shared/services/chargement.ts)). Jusqu'à la 6.4.0
+  elle lisait les réglages par défaut et ne faisait rien, en se disant réussie ;
 - `expo-background-fetch` est **parti** au jalon [6.1.x-B](phase-6/6-1-x-b-signalements.md) :
   déprécié depuis le SDK 53. **Ni lui ni son remplaçant ne tournent sous Expo Go** — le JS
   d'`expo-background-task` rend `Restricted` dès qu'il s'y sait, mesuré sur iPhone le 2026-09-07 —,
