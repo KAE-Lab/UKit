@@ -19,6 +19,50 @@ de la leur laisser en travers.
 
 ## Ouverts
 
+### Sur Android, application fermée, la tâche de fond ne synchronise rien — relevé au banc le 2026-12-26
+
+Android 15, 6.4.0 : synchronisation et rappels actifs, processus tué, échéance de la tâche forcée. Le
+système la joue, elle se dit réussie, et le journal montre qu'elle n'a rien fait :
+
+```
+[entretien] tache : synchro inactive, rappels sans-cours, push simulateur, mesure trop-tot
+```
+
+**La cause, lue dans le code.** `SettingsManager.loadSettings()` n'est appelé que par `App.tsx`. Réveillée
+sans écran, l'application ne monte pas `App.tsx` : `TaskManager.defineTask`
+([entretien.ts](../src/shared/services/entretien.ts)) lit donc les réglages par défaut, où la
+synchronisation est éteinte et la liste des groupes vide. Encore en mémoire, elle a ses réglages et la
+synchronisation part.
+
+**Ce que ça coûte.** L'agenda et les rappels ne suivent un changement de cours qu'à la réouverture
+d'UKit. Rien n'est effacé : les rappels déjà posés restent, la fonction sort avant d'y toucher, et
+`saveSettings` reste fermée tant que les réglages ne sont pas chargés. C'est une cause possible des
+signalements de septembre 2026 ([l'entretien](features/settings.md#lentretien--la-tâche-de-fond-est-un-bonus-louverture-est-la-garantie)),
+non rapprochée des appareils concernés.
+
+**Piste, non essayée** : attendre, au début de la tâche, le même chargement que `App.tsx` et dans le même
+ordre (établissements, liens d'emploi du temps, emplois du temps personnels, puis réglages), par une
+fonction commune aux deux. L'iPhone n'a pas été joué.
+
+### Sur Android, un rappel de cours peut sonner jusqu'à une heure en retard — relevé au banc le 2026-12-26
+
+Android 15, 6.4.0. `dumpsys alarm` donne la tolérance du système : 5 minutes pour un rappel posé peu
+avant, une heure pour un rappel posé quatre heures avant. Retards mesurés : 4 min 20 et 1 min 30. L'heure
+entière se lit dans `dumpsys`, elle n'a pas été attendue, et un vrai téléphone, réveillé plus souvent, peut
+faire mieux.
+
+**La cause** : le manifeste ne déclare aucune permission d'alarme exacte. `ExpoSchedulingDelegate` passe
+alors par `setAndAllowWhileIdle`, qui laisse Android choisir le moment. **Deux voies** :
+`SCHEDULE_EXACT_ALARM`, que l'étudiant accorde dans les réglages du téléphone, ou `USE_EXACT_ALARM`,
+accordée d'office mais que Google Play réserve à certaines applications.
+
+### Sur Android, l'icône des notifications est un carré blanc — relevé au banc le 2026-12-26
+
+Un rappel qui sonne montre un carré blanc à la place du logo. Aucune icône de notification n'est déclarée
+dans `app.config.ts` : expo-notifications prend l'icône de l'application, dont Android ne garde que la
+transparence, et une image pleine devient un carré. **À faire** : déclarer le greffon
+`expo-notifications` avec une icône blanche sur fond transparent, 96 × 96, à dessiner.
+
 ### ~~Un téléphone dont le calendrier cible a disparu ne se synchronise plus, quel que soit le choix suivant~~ — rapporté avec des captures, reproduit au banc et corrigé le 2026-12-04
 
 Une utilisatrice, Pixel 6a sous Android 17, application 6.3.x : aucune synchronisation réussie depuis
